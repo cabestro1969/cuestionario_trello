@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navegación segura · Actividades por parejas</title>
+<style>
+:root{--c:#2f6fed;--ink:#1c2430;--mut:#5b6677;--bg:#f3f5fa;--card:#fff;--ok:#12805c;--okbg:#e6f6ef;--bad:#c62828;--badbg:#fdeaea;--r:16px;--sh:0 2px 10px rgba(20,35,60,.09)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit}
+.top{background:#12263f;color:#fff;padding:.7rem 1.1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.top strong{font-size:1.05rem;letter-spacing:.2px}
+.top .sp{flex:1}
+.top a,.top button{background:rgba(255,255,255,.14);color:#fff;border:0;padding:.45rem .8rem;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+.top a:hover,.top button:hover{background:rgba(255,255,255,.28)}
+main{max-width:1000px;margin:0 auto;padding:1rem 1rem 4rem}
+h1,h2,h3{line-height:1.2;margin:0 0 .5rem}
+h2{font-size:1.5rem;margin-top:1.8rem}
+.hero{background:linear-gradient(135deg,#12263f,#2f6fed);color:#fff;border-radius:22px;padding:2rem 1.6rem;margin-top:1rem;box-shadow:var(--sh)}
+.hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem)}
+.hero p{max-width:60ch;opacity:.95;margin:.4rem 0 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-top:1.3rem}
+.steps div{background:rgba(255,255,255,.14);border-radius:14px;padding:.8rem .9rem;font-size:.95rem}
+.steps b{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;background:#fff;color:#12263f;border-radius:50%;margin-right:.4rem}
+.card{background:var(--card);border-radius:var(--r);padding:1.2rem;box-shadow:var(--sh)}
+.team{margin-top:1.2rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+label.f{display:block;font-size:.85rem;font-weight:600;color:var(--mut)}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;padding:.6rem .7rem;border:2px solid #d5dbe7;border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c)}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end;margin-top:.9rem}
+.btn{background:var(--c);color:#fff;border:0;border-radius:12px;padding:.65rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:#fff;color:var(--c);border:2px solid var(--c);box-shadow:none}
+.btn:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.acard{border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--sh);display:flex;flex-direction:column;cursor:pointer;border:0;text-align:left;font:inherit;color:inherit;padding:0;transition:transform .15s}
+.acard:hover{transform:translateY(-3px)}
+.acard .cover{height:120px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:3rem;color:#fff}
+.acard .body{padding:.9rem 1rem 1.1rem}
+.acard h3{font-size:1.1rem}
+.acard small{color:var(--mut)}
+.acard .go{display:inline-block;margin-top:.6rem;color:#fff;font-weight:700;padding:.3rem .8rem;border-radius:999px;font-size:.88rem}
+.banner{border-radius:22px;color:#fff;padding:1.6rem;margin-top:1rem;background-color:var(--c);background-size:cover;background-position:center;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--c) 30%,transparent 130%);opacity:.92}
+.banner>*{position:relative}
+.banner h1{font-size:clamp(1.5rem,4vw,2.2rem)}
+.banner .ic{font-size:2.4rem}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.chip{background:rgba(255,255,255,.2);padding:.25rem .7rem;border-radius:999px;font-size:.85rem}
+.sticky{position:sticky;top:0;z-index:20;background:rgba(243,245,250,.96);backdrop-filter:blur(4px);padding:.55rem 0;display:flex;align-items:center;gap:.8rem}
+.bar{flex:1;height:14px;background:#d9dfec;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);border-radius:999px;transition:width .3s}
+#barlabel{font-weight:700;font-size:.9rem;min-width:7.5rem;text-align:right}
+.task{background:var(--card);border-radius:var(--r);padding:1.2rem;margin:1.1rem 0;border-left:8px solid var(--c);box-shadow:var(--sh)}
+.th{display:flex;gap:.8rem;align-items:flex-start;margin-bottom:.8rem}
+.num{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800}
+.task.done .num::after{content:"✓";position:absolute;margin:-1.7rem -1.7rem 0 0;background:var(--ok);width:1.1rem;height:1.1rem;border-radius:50%;font-size:.7rem;display:grid;place-items:center;transform:translate(1.2rem,.1rem)}
+.th h3{font-size:1.2rem}
+.desc{margin:.2rem 0 0;color:var(--mut);font-size:.95rem}
+.item{border:2px solid #e3e8f2;border-radius:12px;padding:.7rem .85rem;margin:.55rem 0;background:#fbfcff}
+.item p{margin:.1rem 0 .5rem}
+.item.ok{border-color:var(--ok);background:var(--okbg)}
+.item.bad{border-color:var(--bad);background:var(--badbg)}
+.vf{display:flex;gap:.5rem}
+.vf button{flex:1;max-width:170px;padding:.5rem;border-radius:10px;border:2px solid #cfd7e6;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.vf button.sel{background:var(--c);border-color:var(--c);color:#fff}
+.fb{margin-top:.5rem;font-size:.92rem}
+.pg{display:inline-block;background:#eef2fb;color:#344;border-radius:999px;padding:.1rem .6rem;font-size:.78rem;font-weight:600;margin-left:.3rem;white-space:nowrap}
+.chk{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer}
+.chk input{width:1.25rem;height:1.25rem;margin-top:.2rem;accent-color:var(--c);flex:none}
+.res{display:inline-block;margin-left:.6rem;font-weight:800}
+.ctx{background:#fff7e0;border-left:5px solid #f2b705;border-radius:8px;padding:.7rem .9rem;margin:.4rem 0 .6rem;font-size:.97rem}
+.hint{background:#eef6ff;border-radius:10px;padding:.6rem .8rem;margin:.4rem 0;font-size:.92rem}
+.mini{background:none;border:0;color:var(--c);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;padding:.2rem 0}
+.count{font-size:.8rem;color:var(--mut);text-align:right}
+.teacher{background:#fff3cd;border:2px dashed #d6a600;border-radius:10px;padding:.6rem .8rem;margin-top:.6rem;font-size:.9rem}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem;margin:.6rem 0}
+.thumb{border:3px solid transparent;border-radius:12px;padding:0;background:#fff;cursor:pointer;overflow:hidden;aspect-ratio:4/3;box-shadow:var(--sh)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.sel{border-color:var(--c)}
+.own{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem;margin-top:.8rem}
+.own .oi{background:#fbfcff;border:2px solid #e3e8f2;border-radius:12px;padding:.5rem}
+.own img{width:100%;height:130px;object-fit:cover;border-radius:8px}
+.own input{margin:.4rem 0;padding:.4rem .5rem;font-size:.88rem}
+.poster{--pc:var(--c);border-radius:18px;overflow:hidden;border:4px solid var(--pc);background:#fff;max-width:520px;margin:.8rem auto}
+.poster .ps{background:var(--pc);color:#fff;padding:1rem;font-weight:900;font-size:1.5rem;line-height:1.15;text-align:center;text-transform:uppercase}
+.poster .pi{height:230px;background:#e9edf5;display:grid;place-items:center;color:#8a94a8;font-size:.9rem}
+.poster .pi img{width:100%;height:100%;object-fit:cover}
+.poster ul{margin:0;padding:1rem 1.2rem 1rem 2.2rem}
+.poster li{margin:.2rem 0;font-weight:600}
+.poster .pf{background:#f0f3f9;padding:.4rem .8rem;font-size:.78rem;color:var(--mut);text-align:center}
+.help{background:#12263f;color:#fff;border-radius:var(--r);padding:1.1rem 1.2rem;margin:1.2rem 0}
+.help h3{color:#fff}
+.help ul{margin:.4rem 0 0;padding-left:1.1rem}
+.help li{margin:.2rem 0}
+.finish{text-align:center;background:linear-gradient(135deg,#fff,#eaf0ff);border:3px solid var(--c)}
+.finish .big{font-size:2.2rem;font-weight:900;color:var(--c)}
+.note{font-size:.88rem;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(150%);background:#12263f;color:#fff;padding:.7rem 1.1rem;border-radius:12px;max-width:90vw;transition:transform .3s;z-index:50;font-size:.92rem}
+#toast.on{transform:translateX(-50%) translateY(0)}
+@media print{.top,.sticky,.btn,.mini,.vf button,#toast,.noprint{display:none!important}body{background:#fff}.task,.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top">
+  <strong>🛡️ Navegación segura</strong>
+  <span class="sp"></span>
+  <a id="guiaLink" href="#" target="_blank" rel="noopener">📖 Abrir la guía</a>
+  <button id="homeBtn" type="button">🏠 Inicio</button>
+</div>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   CONFIGURACIÓN (lo único que normalmente tendrás que tocar)
+   ===================================================================== */
+const CONFIG = {
+  centro: "",                          // Nombre del centro (aparece en el PDF si lo rellenas)
+  guiaPDF: "guia-navegacion-segura.pdf", // Sube la guía a la misma carpeta con este nombre (o pon una URL)
+  carpetaImg: "img/"                   // Carpeta de imágenes en el repositorio
+};
+/* Imágenes que sube el profesorado (cada una es opcional; si no existe, no se muestra):
+   img/portada-1.jpg … portada-4.jpg   -> imagen de cabecera de cada actividad
+   img/a1-1.jpg … a1-6.jpg             -> galería de la actividad 1 (a2-…, a3-…, a4-…)
+   Valen .jpg, .jpeg, .png y .webp (con ese mismo nombre base). */
+const GALERIA_N = 6;
+
+const AYUDA = {
+  anar:{t:"Fundación ANAR (niños y adolescentes)",v:"900 20 20 10",a:[1,2,3,4]},
+  incibe:{t:"INCIBE · Internet Segura for Kids",v:"017",a:[1,2,3,4]},
+  em:{t:"Emergencias",v:"112",a:[1,2,4]},
+  cam:{t:"Línea de ayuda a niños y adolescentes (Comunidad de Madrid)",v:"116111",a:[2,4]},
+  genero:{t:"Atención a víctimas de violencia de género",v:"016",a:[4]},
+  muj:{t:"Atención a mujeres adolescentes víctimas de violencia de género",v:"116",a:[4]},
+  gdt:{t:"Guardia Civil · Grupo de Delitos Telemáticos",v:"www.gdt.guardiacivil.es",a:[3,4]},
+  pol:{t:"Policía Nacional",v:"participa@policia.es",a:[3,4]},
+  aepd:{t:"Agencia Española de Protección de Datos · canal prioritario",v:"900 293 621",a:[4]},
+  mal:{t:"Verificar bulos",v:"maldita.es · verifica.efe.com · osi.es/es/actualidad/avisos",a:[3]},
+  s024:{t:"Línea de atención a la conducta suicida",v:"024",a:[2,4]}
+};
+
+/* =====================================================================
+   CONTENIDO DE LAS ACTIVIDADES (basado en la guía, con páginas de referencia)
+   ===================================================================== */
+const ROLES=["Agresor/a","Víctima","Palmero/a","Testigo mudo","Testigo valiente"];
+
+const ACTS = {
+1:{id:1,short:"Roles",title:"¿Y tú a qué juegas?",sub:"Agresor, víctima, palmero y testigos",icon:"🎭",color:"#2f6fed",
+ refs:"Guía · cap. 1 y 2 (págs. 10-15) y cap. 6 (págs. 41-42)",
+ intro:"En el ciberacoso nadie es “solo espectador”. Vuestra misión: reconocer qué papel juega cada persona, entender qué responsabilidad tiene (también legal) y decidir cómo actuar como <b>testigos valientes</b>.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>. Si falláis, buscad la respuesta en la guía.",items:[
+  {q:"Pedir ayuda es de débiles.",a:false,why:"Pedir ayuda es de valientes; pedirla tarde es mejor que no pedirla nunca.",p:"pág. 10"},
+  {q:"A partir de los 14 años tienes responsabilidad penal.",a:true,why:"Desde los 14 se aplica la Ley de Responsabilidad Penal del Menor.",p:"págs. 10 y 41"},
+  {q:"Si reenvías un contenido ilegal, eres igual de culpable que quien lo envió por primera vez.",a:true,why:"Reenviar convierte en cómplice; la difusión puede ser peor que la acción en sí.",p:"págs. 11 y 15"},
+  {q:"El testigo mudo no tiene ninguna responsabilidad porque no hace nada.",a:false,why:"Es responsable de no denunciar: todos estamos obligados a denunciar los delitos.",p:"pág. 15"},
+  {q:"La víctima debe sentir vergüenza y callarse para no empeorarlo.",a:false,why:"La víctima nunca es la culpable ni debe sentir vergüenza; debe pedir ayuda cuanto antes.",p:"págs. 13-14"},
+  {q:"Internet no es un mundo virtual: lo que pasa en la web tiene consecuencias fuera de la red.",a:true,why:"Es el mensaje central de la guía: Internet es el mundo real.",p:"págs. 8 y 11"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿quién es quién?",desc:"Relacionad cada descripción con su rol (mirad el esquema “Diferente rol, diferente acción”).",options:ROLES,items:[
+  {q:"Inicia la acción y la continúa en el tiempo. No es el héroe, es el villano.",a:"Agresor/a",p:"pág. 15"},
+  {q:"Sufre la acción, no es responsable de lo que le pasa y a veces no sabe cómo pedir ayuda.",a:"Víctima",p:"pág. 15"},
+  {q:"No inicia la agresión, pero se ríe y la aplaude; gracias a esas personas los matones se crecen.",a:"Palmero/a",p:"pág. 15"},
+  {q:"No se ríe ni aplaude, pero mira para otro lado y no denuncia.",a:"Testigo mudo",p:"pág. 15"},
+  {q:"Para la agresión: reacciona, interviene o pide ayuda.",a:"Testigo valiente",p:"pág. 15"}]},
+ {id:"t3",type:"select",title:"Detective de roles",desc:"¿Qué rol interpreta cada persona en estas situaciones?",options:ROLES,items:[
+  {q:"Marta reenvía a todo el grupo un vídeo humillante de una compañera y escribe “jajaja”.",a:"Palmero/a",p:"pág. 15"},
+  {q:"Dani ve cómo insultan a un compañero en el chat de clase, lo lee y no dice nada.",a:"Testigo mudo",p:"pág. 15"},
+  {q:"Lucía hace capturas de los insultos, bloquea a quien los manda y se lo cuenta a su tutora.",a:"Testigo valiente",p:"págs. 14-15"},
+  {q:"Iván crea un grupo para dejar fuera a Pablo y le manda memes ofensivos cada día.",a:"Agresor/a",p:"pág. 15"},
+  {q:"Pablo recibe esos mensajes y no sabe cómo hacer que todo pare.",a:"Víctima",p:"pág. 15"}]},
+ {id:"t4",type:"multi",title:"¿Qué haría un testigo valiente?",desc:"Marcad <b>solo</b> las acciones correctas.",p:"págs. 14, 19 y 33",items:[
+  {q:"Bloquear y denunciar a quien agrede en la propia red.",ok:true,why:"Es lo que recomienda la guía: bloquear y denunciar."},
+  {q:"Guardar pruebas (capturas de pantalla) por si se decide denunciar.",ok:true,why:"Guardar todas las pruebas es clave."},
+  {q:"Avisar a la víctima si aún no sabe lo que está pasando.",ok:true,why:"La guía indica avisar al afectado si aún no lo sabe."},
+  {q:"Pedir ayuda a un adulto de confianza o al centro escolar.",ok:true,why:"Siempre se puede y se debe pedir ayuda."},
+  {q:"Reenviar el vídeo “solo a uno o dos amigos”.",ok:false,why:"Reenviar te hace igual de culpable."},
+  {q:"Reírse para que no la tomen con él o con ella.",ok:false,why:"Eso es hacer de palmero: ayuda a que el agresor se crezca."},
+  {q:"Mirar para otro lado porque no va contigo.",ok:false,why:"Eso es ser testigo mudo."},
+  {q:"Responder con insultos y amenazas.",ok:false,why:"La violencia nunca es la solución."}]},
+ {id:"t5",type:"open",title:"Caso para analizar",desc:"Leed el caso y responded con vuestras palabras usando la información de la guía.",min:60,items:[
+  {ctx:"En el grupo de WhatsApp de clase alguien sube un vídeo en el que se burlan de Pablo. Varios compañeros ponen risas y lo reenvían a otros grupos. Un chico lo lee, no dice nada y apaga el móvil. Una chica hace capturas, bloquea a quien lo subió y se lo cuenta a su tutora.",
+   q:"Identificad los roles (agresor, víctima, palmero, testigo mudo, testigo valiente) y explicad en una frase qué hace cada uno.",
+   hint:"Repasad el esquema de roles.",p:"pág. 15",
+   model:"Agresor: quien sube el vídeo. Víctima: Pablo. Palmeros: quienes ríen y reenvían. Testigo mudo: el chico que lo lee y no actúa. Testigo valiente: la chica que guarda pruebas, bloquea y avisa."},
+  {q:"Si alguno de los implicados tiene más de 14 años, ¿qué consecuencias legales puede tener? ¿Qué pasa con quienes reenviaron el vídeo?",
+   hint:"Mirad la Ley de Responsabilidad Penal del Menor y los recuadros “OJO”.",p:"págs. 13, 41 y 42",
+   model:"Desde los 14 años responden penalmente (Ley de Responsabilidad Penal del Menor); pueden imponerse medidas y los padres pagar indemnizaciones. Quien reenvía es igual de culpable; ayudar al autor es ser cómplice; todos deben denunciar un delito (art. 450 CP)."},
+  {q:"Escribid un mensaje de 3 o 4 líneas dirigido a un “palmero” para convencerle de que cambie de rol.",
+   hint:"Pensad en lo que dice la guía sobre quién hace crecerse a los matones.",p:"págs. 13-14",
+   model:"Respuesta libre: debe explicar que reírse o reenviar alimenta la agresión, que tiene consecuencias legales y que puede pasar a ser testigo valiente."}]}
+ ],
+ poster:{suggest:"Todos cuidamos de todos",tips:["No te rías ni reenvíes","Guarda pruebas, bloquea y denuncia","Pide ayuda: es de valientes"]}},
+
+2:{id:2,short:"Ciberbullying",title:"Ciberbullying y happy slapping",sub:"Cuándo hay acoso, cómo se nota y qué hacer",icon:"💬",color:"#e8590c",
+ refs:"Guía · cap. 5 (págs. 30-34) y tabla de la pág. 19",
+ intro:"No todo conflicto en la red es ciberbullying, pero el ciberbullying <b>no se acaba al salir del colegio</b>. Vuestra misión: aprender a identificarlo, detectar señales de alerta y saber cómo actuar según tu papel.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"Un insulto aislado en un chat siempre es ciberbullying.",a:false,why:"Para que lo sea, la agresión debe ser repetida y alargarse en el tiempo. “No todo es ciberbullying”.",p:"pág. 30"},
+  {q:"Agresor y víctima suelen conocerse en el mundo analógico, posiblemente del colegio.",a:true,why:"Es un tipo de acoso escolar que se produce entre iguales.",p:"págs. 30-31"},
+  {q:"El ciberbullying termina cuando acaba la jornada escolar.",a:false,why:"No tiene fin: es atemporal (24 horas, 7 días) y los mensajes llegan de forma inmediata y permanente.",p:"pág. 31"},
+  {q:"Si se hace “de broma”, no hay intención de hacer daño.",a:false,why:"El agresor tiene la intención de hacer daño; puede disfrazarlo de bromas, pero no lo son.",p:"pág. 31"},
+  {q:"Grabar una agresión para difundirla (happy slapping) es solo un juego entre amigos.",a:false,why:"Es una grave forma de violencia física y digital, aunque se perciba como un juego.",p:"pág. 34"},
+  {q:"Las víctimas suelen denunciar enseguida.",a:false,why:"Suele no atreverse porque está amenazada; los espectadores callan por miedo a represalias.",p:"pág. 31"}]},
+ {id:"t2",type:"select",title:"Investiga: los elementos del ciberbullying",desc:"Completad cada frase eligiendo la palabra correcta.",options:["digital","repetida","tiempo","superior","espectadores","anónimo","esporádica"],items:[
+  {q:"Se da en un contexto ______ .",a:"digital",p:"pág. 30"},
+  {q:"La agresión debe ser ______ .",a:"repetida",p:"pág. 30"},
+  {q:"La agresión tiene que alargarse en el ______ .",a:"tiempo",p:"pág. 30"},
+  {q:"El acosador se siente ______ (física y psicológicamente) y la víctima, indefensa.",a:"superior",p:"pág. 30"},
+  {q:"Además de agresor y víctima, hay una tercera parte: los ______ .",a:"espectadores",p:"págs. 30-31 y 37"}]},
+ {id:"t3",type:"select",title:"¿Qué derecho se vulnera?",desc:"Clasificad cada conducta según la tabla “¿Qué hacer si el mal ya está hecho?”.",options:["Contra el honor","Contra la intimidad","Contra la propia imagen","Delito de odio"],items:[
+  {q:"Insultos, comentarios hirientes o memes ofensivos.",a:"Contra el honor",p:"págs. 19 y 33"},
+  {q:"Publicar detalles íntimos o privados de otras personas sin su consentimiento.",a:"Contra la intimidad",p:"págs. 19 y 33"},
+  {q:"Publicar fotos de otras personas sin su consentimiento.",a:"Contra la propia imagen",p:"págs. 19 y 33"},
+  {q:"Atacar la dignidad de otras personas o promover su discriminación por raza, género, orientación sexual…",a:"Delito de odio",p:"págs. 19 y 33"}]},
+ {id:"t4",type:"multi",title:"Señales de alerta",desc:"¿Cuáles de estos cambios pueden indicar que alguien sufre ciberacoso? Marcad <b>solo</b> las señales de la guía.",p:"pág. 32",items:[
+  {q:"Está triste y ha cambiado su estado de ánimo.",ok:true,why:"Es una de las señales de la guía."},
+  {q:"Está muy irritable (antes no lo estaba).",ok:true,why:"Cambios injustificados de carácter."},
+  {q:"Ya no queda con amigos ni sale en sus tiempos de ocio.",ok:true,why:"Aislamiento: la guía lo señala."},
+  {q:"Pone excusas para faltar al centro escolar.",ok:true,why:"Señal citada en la guía."},
+  {q:"Tiene lesiones con explicaciones poco convincentes (“me caí, me tropecé”).",ok:true,why:"La guía lo incluye como señal."},
+  {q:"Se ha comprado un móvil nuevo.",ok:false,why:"No es una señal de alerta por sí misma."},
+  {q:"Le ha empezado a gustar otro grupo de música.",ok:false,why:"No es una señal de alerta."}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {ctx:"Laura lleva tres semanas excluida del grupo de WhatsApp de clase. Cada día le llegan memes con su foto y mensajes que se burlan de ella. Todos los del grupo la conocen del instituto.",
+   q:"¿Es ciberbullying? Comprobad uno a uno los elementos de la definición y justificad vuestra respuesta.",hint:"Contexto digital, repetición, duración, desequilibrio, intención de dañar.",p:"págs. 30-31",
+   model:"Sí: contexto digital (WhatsApp), agresión repetida y prolongada (3 semanas), desequilibrio (grupo contra una persona), intención de dañar (burlas, exclusión, memes con su foto) y se conocen del instituto."},
+  {ctx:"Dos amigos discuten por un videojuego y se insultan en un chat un viernes por la tarde. El lunes ya se han reconciliado.",
+   q:"¿Es ciberbullying? Explicad por qué “no todo es ciberbullying” y qué convendría hacer igualmente.",hint:"Pensad en repetición, duración y desequilibrio.",p:"pág. 30",
+   model:"No: es un conflicto puntual entre iguales, sin repetición ni desequilibrio. Conviene aprender a identificarlo para actuar pronto y no acusar falsamente a otros; y no insultar en la red."},
+  {q:"Con vuestras palabras: si el daño ya está hecho, ¿qué debe hacer la víctima, qué el agresor y qué el testigo?",hint:"Mirad la tabla “¿Qué hacer si el daño ya está hecho?”.",p:"págs. 19 y 33",
+   model:"Víctima: bloquear, no contestar, denunciar en la red, guardar pruebas, avisar al centro, pedir ayuda. Agresor: borrar, pedir perdón, asumir consecuencias, evitar más daño. Testigo: no reenviar ni aplaudir, denunciar, avisar al afectado, pedir ayuda y actuar."}]}
+ ],
+ poster:{suggest:"No te calles, no aplaudas, no te rías, no mires para otro lado",tips:["Ser valiente es una opción; denunciar, un deber","Observa los cambios injustificados","Pide ayuda: cuidamos de ti"]}},
+
+3:{id:3,short:"Desinformación y estafas",title:"Información, bulos y ciberestafas",sub:"Aprende a no dejarte engañar",icon:"🔎",color:"#0b8a6f",
+ refs:"Guía · cap. 4 (págs. 21-28)",
+ intro:"Cada día circulan miles de bulos y estafas diseñados para que reenvíes, pinches o pagues <b>con prisa</b>. Vuestra misión: convertiros en detectives de la información y de las estafas.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"Las fake news nacen sin ningún propósito concreto: simplemente se hacen virales.",a:false,why:"Nacen con un propósito concreto (manipular, conseguir beneficios, atacar a otros…) y nunca es bueno.",p:"pág. 22"},
+  {q:"Si una noticia llamativa solo aparece en un medio y nadie más la recoge, hay que reenviarla rápido.",a:false,why:"Hay que rechazar noticias importantes que no se recogen en más medios y reenviar solo si estás seguro.",p:"pág. 23"},
+  {q:"Según Unicef, el uso medio diario de pantallas entre jóvenes en España es de unas 3 horas (5 en fin de semana).",a:true,why:"Es un dato citado en la guía.",p:"pág. 21"},
+  {q:"Los bancos nunca solicitan información bancaria por email o SMS.",a:true,why:"Por eso un mensaje así es sospechoso.",p:"pág. 27"},
+  {q:"Antes de comprar, hay que comprobar que el enlace empiece por “https”.",a:true,why:"Es el “sello de seguridad” que recomienda la guía.",p:"pág. 27"},
+  {q:"Si te infecta un ransomware, lo mejor es pagar el rescate para recuperar tus archivos.",a:false,why:"La guía lo dice claramente: no pagues NUNCA el rescate.",p:"pág. 27"}]},
+ {id:"t2",type:"select",title:"Investiga: “Ojo a…”",desc:"¿A qué aspecto de la tabla “Y más concretamente” corresponde cada hábito?",options:["Ojo al emisor","Ojo al autor","Ojo a los detalles","Ojo a las fuentes","Ojo a las imágenes","Verificación"],items:[
+  {q:"Compruebo quién me envía el mensaje y si es suyo o reenviado.",a:"Ojo al emisor",p:"pág. 23"},
+  {q:"Miro la sección “Quiénes somos” y compruebo que el nombre del medio y su URL están bien escritos.",a:"Ojo al autor",p:"pág. 23"},
+  {q:"Me fijo en que la fecha esté actualizada, en la ortografía y en si hay datos concretos.",a:"Ojo a los detalles",p:"pág. 23"},
+  {q:"Desconfío de noticias basadas en “el primo de la amiga de un amigo”.",a:"Ojo a las fuentes",p:"pág. 23"},
+  {q:"Observo la ropa, la luz, las insignias y si la imagen está manipulada o sacada de contexto.",a:"Ojo a las imágenes",p:"pág. 23"},
+  {q:"Contrasto la información en páginas como Maldita.es, OSI o Verifica EFE.",a:"Verificación",p:"págs. 21 y 23"}]},
+ {id:"t3",type:"select",title:"Estafas y términos nuevos",desc:"Relacionad cada descripción con su nombre (págs. 26-28).",options:["Phishing","Tienda fraudulenta","Ransomware","FOMO","Phubbing"],items:[
+  {q:"Correo o mensaje falso que imita a tu banco para conseguir contraseñas y datos bancarios.",a:"Phishing",p:"pág. 26"},
+  {q:"Web que imita una tienda, con precios muy baratos, donde el producto nunca llega o es una falsificación.",a:"Tienda fraudulenta",p:"pág. 26"},
+  {q:"“Virus” escondido en un archivo que bloquea tus datos y pide dinero para devolvértelos.",a:"Ransomware",p:"pág. 26"},
+  {q:"Miedo a perderse algo si no estás conectado todo el tiempo (“fear of missing out”).",a:"FOMO",p:"págs. 24 y 28"},
+  {q:"Ignorar lo que te rodea porque estás pendiente del móvil.",a:"Phubbing",p:"pág. 28"}]},
+ {id:"t4",type:"multi",title:"Señales de una tienda online fraudulenta",desc:"Marcad <b>solo</b> las señales de alarma.",p:"pág. 27",items:[
+  {q:"No facilita información de la empresa (dirección, CIF/NIF…).",ok:true,why:"Es una señal de alarma."},
+  {q:"Ofrece productos o servicios a precios extremadamente bajos.",ok:true,why:"Señal de la guía."},
+  {q:"Los textos legales (términos, privacidad…) no se facilitan o están mal redactados.",ok:true,why:"Señal de la guía."},
+  {q:"Dice ofrecer varias formas de pago, pero en realidad solo acepta tarjeta de crédito.",ok:true,why:"Señal de la guía."},
+  {q:"No hay comentarios en ningún foro ni referencias en otro lugar de la Red.",ok:true,why:"Señal de la guía."},
+  {q:"Te mete una prisa excesiva para que compres antes de que acabe la oferta.",ok:true,why:"Las prisas no te dejan pensar con claridad."},
+  {q:"Muestra dirección, CIF y datos de contacto que puedes comprobar.",ok:false,why:"Es justo lo contrario de una señal de alarma."},
+  {q:"Tiene opiniones y referencias en otros lugares de la Red.",ok:false,why:"Es una señal de confianza."}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {ctx:"Llega a todos los grupos este mensaje: “¡¡URGENTE!! Mañana se suspenden las clases en toda España por una alerta. Me lo ha dicho el primo de una amiga de mi hermana. ¡Reenvíalo a todos tus contactos antes de que lo borren!”",
+   q:"Aplicad los “ojos” (emisor, autor, detalles, fuentes, imágenes, verificación): ¿qué señales de bulo veis? ¿Qué haríais?",hint:"Fijaos en la fuente, en la urgencia y en lo que pide el mensaje.",p:"págs. 22-23",
+   model:"Fuente indeterminada (“primo de una amiga”), sin medio ni fecha, urgencia, pide reenviar masivamente y no cita datos. No reenviar; contrastar en canales oficiales y en verificadores; si es bulo, avisar a quien lo envió."},
+  {ctx:"Recibes un SMS: “Su cuenta bancaria será bloqueada en 24 horas. Entre en www.banco-seguro-ya.example y confirme sus datos.”",
+   q:"¿De qué estafa se trata, qué señales ves y qué medidas tomarías?",hint:"Mirad la tabla de consecuencias y cómo prevenir.",p:"págs. 26-27",
+   model:"Phishing: urgencia, enlace extraño, pide datos. No pinchar; los bancos no piden datos por SMS/email; teclear la URL oficial; revisar cuentas, cambiar contraseñas, mantener antivirus actualizado; pedir ayuda (INCIBE 017)."},
+  {q:"Retos virales: dad tres razones para NO participar en un reto que ponga en riesgo vuestra salud por conseguir un “like”.",hint:"Recordad el apartado sobre retos o “challenge”.",p:"pág. 25",
+   model:"Poner en riesgo la vida por un reto no es de valientes; la presión social no es motivo; las consecuencias pueden ser graves para ti y tu familia; nadie que te aprecie te lo pediría; ante la duda, pedir ayuda y denunciar."}]}
+ ],
+ poster:{suggest:"Antes de reenviar, verifica",tips:["Mira quién lo envía y de dónde viene","Si dudas, NO lo reenvíes","Contrasta en Maldita.es o Verifica EFE"]}},
+
+4:{id:4,short:"Ciberviolencia sexual",title:"Ciberviolencia sexual y de género",sub:"Sexting, grooming, sextorsión y control digital",icon:"🔒",color:"#8a3ffc",
+ refs:"Guía · cap. 5 (págs. 34-39) y cap. 6 (págs. 41-42)",
+ intro:"Tu intimidad es tuya. Vuestra misión: reconocer las distintas formas de ciberviolencia sexual y de género, saber cómo prevenirlas y qué hacer —con quién hablar y cómo actuar— si ocurren. <b>Si algo de esto te afecta personalmente, pide ayuda a una persona adulta de confianza o a los teléfonos de la ficha final.</b>",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"Una vez que envías una imagen íntima, pierdes el control sobre ella.",a:true,why:"Dejas tu intimidad en manos de otra persona, que puede traicionarte o descuidar sus dispositivos.",p:"pág. 34"},
+  {q:"Si en las imágenes aparecen menores, basta con tener la foto o el vídeo en el dispositivo para que pueda ser delito.",a:true,why:"Puede ser pornografía infantil, un delito muy grave.",p:"pág. 34"},
+  {q:"Difundir fotos o vídeos íntimos sin consentimiento es delito aunque hubiera acuerdo para crearlos.",a:true,why:"El problema surge al difundirlos sin consentimiento.",p:"pág. 36"},
+  {q:"Si te chantajean con una imagen, lo mejor es ceder para que acabe.",a:false,why:"Nunca cedas al chantaje: pide ayuda y guarda pruebas.",p:"pág. 36"},
+  {q:"Con un perfil anónimo no se puede rastrear a nadie.",a:false,why:"Aunque estés solo frente a tu pantalla y uses perfiles anónimos, eres rastreable.",p:"pág. 17"},
+  {q:"Si no quieres que una foto se difunda, lo más seguro es no hacértela.",a:true,why:"Y si decides hacerla, ponla a buen recaudo y no la envíes nunca.",p:"págs. 35-36"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cómo se llama?",desc:"Relacionad cada descripción con su término.",options:["Sexting","Grooming","Sextorsión","Pornovenganza","Ciberstalking","Ciberviolencia de género"],items:[
+  {q:"Envío de mensajes sexuales (eróticos o pornográficos) por móviles, ordenadores o tabletas.",a:"Sexting",p:"pág. 34"},
+  {q:"Una persona adulta gana la confianza de un menor por Internet para obtener concesiones de índole sexual.",a:"Grooming",p:"pág. 35"},
+  {q:"Chantaje con imágenes íntimas para obtener más contenido sexual u otros beneficios.",a:"Sextorsión",p:"pág. 36"},
+  {q:"Difundir imágenes íntimas para vengarse tras la ruptura de una relación.",a:"Pornovenganza",p:"pág. 36"},
+  {q:"Acecho obsesivo y continuado: seguir, llamar o escribir constantemente a una persona.",a:"Ciberstalking",p:"pág. 36"},
+  {q:"Maniobras digitales para ejercer dominio y control sobre una mujer, generalmente su pareja o expareja.",a:"Ciberviolencia de género",p:"pág. 37"}]},
+ {id:"t3",type:"multi",title:"Prevención y reducción de riesgos",desc:"Marcad <b>solo</b> las medidas que recomienda la guía.",p:"págs. 35 y 38",items:[
+  {q:"No enviar por internet fotos ni vídeos de carácter sexual.",ok:true,why:"Recomendación expresa de la guía."},
+  {q:"Desconfiar de quienes no conoces en el mundo analógico.",ok:true,why:"En la red cada uno puede ser quien quiera ser."},
+  {q:"Si vas a quedar con alguien que conociste en Internet, contárselo a un adulto de confianza y que sepa dónde vas.",ok:true,why:"Nunca se sabe qué te puedes encontrar."},
+  {q:"Tapar la cámara de los dispositivos cuando no la estés utilizando.",ok:true,why:"Incluida en la tabla de reducción de riesgos."},
+  {q:"Configurar las opciones de privacidad de las aplicaciones.",ok:true,why:"Para no perder el control de la información que guardas."},
+  {q:"Bloquear y denunciar a quien ejerza este tipo de violencia, no importa la relación que tengáis.",ok:true,why:"No lo consientas."},
+  {q:"Aceptar a cualquier persona desconocida si tiene muchos seguidores.",ok:false,why:"Hay que asegurarse de su identidad antes de aceptar."},
+  {q:"Conservar las imágenes íntimas que te envíen “para protegerlas”.",ok:false,why:"Nunca debes conservarlas ni reenviarlas; poseer imágenes privadas de otros puede ser un delito."},
+  {q:"Negociar con quien te chantajea para ganar tiempo.",ok:false,why:"Nunca cedas al chantaje."}]},
+ {id:"t4",type:"select",title:"¿Qué hago según mi papel?",desc:"Según la tabla “¿Qué hacer si el daño ya está hecho?”, ¿a qué papel corresponde cada consejo?",options:["Víctima","Agresor/a","Palmero/a","Quien mira para otro lado"],items:[
+  {q:"Pide ayuda a quien sea, pero YA, guarda todas las pruebas y comunícalo al centro escolar.",a:"Víctima",p:"pág. 39"},
+  {q:"Lo primero: para la agresión, borra todas las imágenes y asume las consecuencias.",a:"Agresor/a",p:"pág. 39"},
+  {q:"Si has reenviado o conservas imágenes, eres igual de culpable; haz lo posible por parar la agresión.",a:"Palmero/a",p:"pág. 39"},
+  {q:"Todos estamos obligados a denunciar un hecho así: avisa a la víctima si no se ha dado cuenta y pide ayuda.",a:"Quien mira para otro lado",p:"pág. 39"}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía. Son casos ficticios.",min:60,items:[
+  {ctx:"Un chico recibe de su pareja una foto íntima. Se la enseña a un amigo, que la reenvía a un grupo; varios la guardan y alguien la sube a una red social.",
+   q:"¿Qué conductas pueden ser delito y quién responde? ¿Qué debería hacer cada persona implicada?",hint:"Pensad en difusión sin consentimiento, reenviar, conservar, y en los papeles de agresor, palmero y víctima.",p:"págs. 34-36 y 39",
+   model:"La difusión sin consentimiento es delito; reenviar y conservar también (y más si hay menores). Responden quien difunde, quien reenvía y quien ayuda. Deben parar la agresión, borrar, avisar y denunciar; la víctima debe pedir ayuda y guardar pruebas."},
+  {ctx:"Alguien amenaza con publicar una foto íntima de una persona si no le envía más imágenes.",
+   q:"¿Cómo se llama esta situación? Indicad al menos tres acciones que debería hacer y a quién puede pedir ayuda.",hint:"Mirad sextorsión y la tabla de ayuda del capítulo 7.",p:"págs. 36, 39 y 44-45",
+   model:"Sextorsión. No ceder; guardar pruebas (capturas) sin borrar nada; bloquear y denunciar; contárselo a un adulto de confianza o al centro. Ayuda: ANAR 900 20 20 10, 112, INCIBE 017, Policía/Guardia Civil."},
+  {q:"A partir de los 14 años hay responsabilidad penal. Explicad con vuestras palabras qué medidas pueden imponerse a menores de 14 a 18 años y por qué “no conocer la ley no exime de su cumplimiento”.",
+   hint:"Mirad la tabla de medidas del capítulo 6.",p:"págs. 41-42",
+   model:"Internamiento (cerrado, semiabierto, abierto), libertad vigilada, prestaciones en beneficio de la comunidad, tareas socioeducativas, amonestación, prohibición de aproximarse o comunicarse… Desconocer la ley no evita su aplicación."}]}
+ ],
+ poster:{suggest:"Tu intimidad es tuya: no la envíes, no la compartas, no cedas al chantaje",tips:["Si no quieres que se difunda, no te la hagas","Nunca cedas al chantaje: pide ayuda","Si te llega, no lo reenvíes: denuncia"]}}
+};
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DOC = /[?&]docente=1/.test(location.search);
+const KEY = 'ciberguia_v1';
+const app = $('#app');
+let warned = false;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),4200);}
+
+function blank(){return {pair:{n1:'',n2:'',curso:'',num:''},view:'home',act:null,byAct:{}};}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.pair)return j;}catch(e){}return blank();}
+let S = load();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));}
+  catch(e){
+    try{const c=JSON.parse(JSON.stringify(S));Object.values(c.byAct).forEach(a=>{a.images=[];});localStorage.setItem(KEY,JSON.stringify(c));
+      if(!warned){warned=true;toast('Las imágenes pesan mucho para guardarse en el navegador: no cierres la página antes de descargar el PDF.');}
+    }catch(e2){}
+  }
+}
+function A(n){n=n||S.act;if(!S.byAct[n])S.byAct[n]={answers:{},checked:{},score:{},attempts:{},hints:{},images:[],poster:{slogan:'',tips:['','',''],img:null},conc:{aprendido:'',compromiso:''}};return S.byAct[n];}
+
+function tryLoad(base,cb){
+  const ex=['jpg','jpeg','png','webp'];let i=0;
+  (function next(){if(i>=ex.length)return;const src=base+'.'+ex[i++];const im=new Image();im.onload=()=>cb(src,im);im.onerror=next;im.src=src;})();
+}
+const GAL={};
+function loadGallery(n){
+  if(GAL[n])return;GAL[n]=[];
+  for(let k=1;k<=GALERIA_N;k++){
+    tryLoad(`${CONFIG.carpetaImg}a${n}-${k}`,src=>{GAL[n].push({k,src});GAL[n].sort((a,b)=>a.k-b.k);if(S.view==='act'&&S.act===n)refreshChooser();});
+  }
+}
+
+/* =====================================================================
+   VISTA: INICIO
+   ===================================================================== */
+function pairHTML(){
+  const p=S.pair;
+  return `<div class="fields">
+   <div><label class="f">Alumno/a 1<input type="text" data-do="pair" data-f="n1" value="${esc(p.n1)}" placeholder="Nombre y apellidos"></label></div>
+   <div><label class="f">Alumno/a 2<input type="text" data-do="pair" data-f="n2" value="${esc(p.n2)}" placeholder="Nombre y apellidos"></label></div>
+   <div><label class="f">Curso y grupo<input type="text" data-do="pair" data-f="curso" value="${esc(p.curso)}" placeholder="Ej.: 1.º Bach. A"></label></div>
+  </div>`;
+}
+function cardHTML(n){
+  const a=ACTS[n];
+  return `<button class="acard" data-do="go" data-act="${n}" style="--c:${a.color}">
+    <div class="cover" id="cov${n}" style="background-color:${a.color}"><span>${a.icon}</span></div>
+    <div class="body"><small>Actividad ${n}</small><h3>${esc(a.title)}</h3><small>${esc(a.sub)}</small><br><span class="go" style="background:${a.color}">Empezar →</span></div>
+  </button>`;
+}
+function homeHTML(){
+  return `
+  <section class="hero">
+    <h1>Navegación segura: ¡de la guía a la acción!</h1>
+    <p>Trabajaréis por parejas con la <b>Guía para el alumnado sobre una navegación segura</b>. Cada pareja tiene una actividad: la completáis con la información de la guía y al final descargáis un PDF para entregar.</p>
+    <div class="steps">
+      <div><b>1</b>Escribid vuestros nombres</div>
+      <div><b>2</b>Obtened vuestra actividad</div>
+      <div><b>3</b>Completad las tareas con la guía abierta</div>
+      <div><b>4</b>Descargad el PDF y entregadlo</div>
+    </div>
+  </section>
+  <section class="card team">
+    <h2 style="margin-top:0">👥 Vuestra pareja</h2>
+    ${pairHTML()}
+    <div class="row">
+      <div style="max-width:200px"><label class="f">Nº de pareja (os lo dirá el profesorado)<input type="number" min="1" max="99" data-do="pair" data-f="num" value="${esc(S.pair.num)}"></label></div>
+      <button class="btn" data-do="assign">🎯 Asignarme mi actividad</button>
+      ${S.act?`<button class="btn alt" data-do="go" data-act="${S.act}">↩ Continuar con la actividad ${S.act}</button>`:''}
+    </div>
+    <p class="note">La actividad se asigna según el nº de pareja (1→A1, 2→A2, 3→A3, 4→A4, 5→A1…). También podéis pulsar directamente una tarjeta si el profesorado os lo indica. Vuestro avance se guarda automáticamente en este navegador.</p>
+  </section>
+  <h2>Las cuatro actividades</h2>
+  <div class="grid">${[1,2,3,4].map(cardHTML).join('')}</div>
+  <section class="card" style="margin-top:1.4rem">
+    <h3>¿Cómo se trabaja?</h3>
+    <ul><li>Repartíos el trabajo: <b>una persona lidera las tareas 1-3 y la otra las siguientes</b>, pero revisad todo juntos.</li>
+    <li>Tendréis tareas <b>autocorregibles</b>, <b>casos</b> para razonar, un <b>cartel</b> para vuestra campaña y la opción de <b>adjuntar imágenes</b>.</li>
+    <li>Usad siempre la guía: en cada tarea veréis la página donde encontrar la información.</li></ul>
+  </section>`;
+}
+
+/* =====================================================================
+   VISTA: ACTIVIDAD
+   ===================================================================== */
+function pg(p){return p?`<span class="pg">📖 ${esc(p)}</span>`:'';}
+function head(t,i){return `<div class="th"><span class="num">${i+1}</span><div><h3>${esc(t.title)}</h3>${t.desc?`<p class="desc">${t.desc}</p>`:''}</div></div>`;}
+function key(t){return S.act+'.'+t.id;}
+
+function taskHTML(t,i){
+  const k=key(t),a=A(),chk=a.checked[k],ans=a.answers[k]||{};
+  let body='';
+  if(t.type==='tf'){
+    body=t.items.map((it,j)=>{const v=ans[j];const st=chk&&v!==undefined?(v===it.a?'ok':'bad'):'';
+      return `<div class="item ${st}"><p><b>${j+1}.</b> ${esc(it.q)}</p>
+       <div class="vf"><button data-do="tf" data-k="${k}" data-i="${j}" data-v="1" class="${v===true?'sel':''}">Verdadero</button><button data-do="tf" data-k="${k}" data-i="${j}" data-v="0" class="${v===false?'sel':''}">Falso</button></div>
+       ${st?`<div class="fb">${st==='ok'?'✅ <b>Correcto.</b>':'❌ <b>Revisa esta.</b>'} ${esc(it.why)} ${pg(it.p)}</div>`:''}</div>`;}).join('');
+  }else if(t.type==='select'){
+    const att=a.attempts[k]||0;
+    body=t.items.map((it,j)=>{const v=ans[j]||'';const st=chk&&v?(v===it.a?'ok':'bad'):'';
+      return `<div class="item ${st}"><p><b>${j+1}.</b> ${esc(it.q)}</p>
+       <select data-do="sel" data-k="${k}" data-i="${j}"><option value="">— elige —</option>${t.options.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>
+       ${st?`<div class="fb">${st==='ok'?'✅ <b>Correcto.</b>':`❌ Vuelve a mirar la guía ${pg(it.p)}${att>=2?` · Respuesta: <b>${esc(it.a)}</b>`:''}`}</div>`:''}</div>`;}).join('');
+  }else if(t.type==='multi'){
+    body=`<p class="note">${pg(t.p)}</p>`+t.items.map((it,j)=>{const v=!!ans[j];const st=chk?((v===it.ok)?'ok':'bad'):'';
+      return `<div class="item ${st}"><label class="chk"><input type="checkbox" data-do="mul" data-k="${k}" data-i="${j}" ${v?'checked':''}><span>${esc(it.q)}</span></label>
+       ${st?`<div class="fb">${st==='ok'?'✅':'❌'} ${esc(it.why)}</div>`:''}</div>`;}).join('');
+  }else if(t.type==='open'){
+    body=t.items.map((it,j)=>{const v=ans[j]||'';const hk=k+'.'+j;
+      return `<div class="item">${it.ctx?`<div class="ctx">${esc(it.ctx)}</div>`:''}<p><b>${j+1}.</b> ${esc(it.q)} ${pg(it.p)}</p>
+       <textarea data-do="open" data-k="${k}" data-i="${j}" placeholder="Escribid aquí vuestra respuesta (mínimo ${t.min} caracteres)…">${esc(v)}</textarea>
+       <div class="count"><span id="c-${k}-${j}">${v.trim().length}</span>/${t.min} mín.</div>
+       <button class="mini" data-do="hint" data-k="${hk}">💡 ${a.hints[hk]?'Ocultar pista':'Ver pista'}</button>
+       ${a.hints[hk]?`<div class="hint">${esc(it.hint)}</div>`:''}
+       ${DOC?`<div class="teacher"><b>Solución orientativa (docente):</b> ${esc(it.model)}</div>`:''}</div>`;}).join('');
+  }
+  let foot='';
+  if(t.type!=='open'){
+    const s=a.score[k];
+    foot=`<div class="row" style="margin-top:.6rem"><button class="btn" data-do="check" data-k="${k}">✔ Comprobar</button>${chk&&s?`<span class="res" style="color:${s.ok===s.total?'var(--ok)':'var(--bad)'}">${s.ok}/${s.total} aciertos${s.ok===s.total?' 🎉':''}</span>`:''}</div>`;
+    if(DOC)foot+=`<div class="teacher"><b>Solución (docente):</b> ${solText(t)}</div>`;
+  }
+  return `<section class="task ${isDone(t)?'done':''}" id="task-${k}">${head(t,i)}${body}${foot}</section>`;
+}
+function solText(t){
+  if(t.type==='tf')return t.items.map((x,i)=>`${i+1}→${x.a?'V':'F'}`).join(' · ');
+  if(t.type==='select')return t.items.map((x,i)=>`${i+1}→${esc(x.a)}`).join(' · ');
+  if(t.type==='multi')return t.items.map((x,i)=>`${i+1}→${x.ok?'sí':'no'}`).join(' · ');
+  return '';
+}
+function isDone(t){
+  const a=A(),k=key(t),ans=a.answers[k]||{};
+  if(t.type==='tf'||t.type==='select')return !!a.checked[k]&&t.items.every((_,j)=>ans[j]!==undefined&&ans[j]!=='');
+  if(t.type==='multi')return !!a.checked[k];
+  if(t.type==='open')return t.items.every((_,j)=>(ans[j]||'').trim().length>=t.min);
+  return false;
+}
+function posterDone(){const p=A().poster;return p.slogan.trim().length>=5&&p.tips.filter(x=>x.trim().length>2).length>=2;}
+function concDone(){const c=A().conc;return c.aprendido.trim().length>=30&&c.compromiso.trim().length>=30;}
+function progress(){
+  const act=ACTS[S.act];let done=act.tasks.filter(isDone).length;if(posterDone())done++;if(concDone())done++;
+  const total=act.tasks.length+2;return {done,total,pct:Math.round(done/total*100)};
+}
+function updateProgress(){
+  if(S.view!=='act')return;const p=progress();
+  const f=$('#barfill'),l=$('#barlabel');if(f)f.style.width=p.pct+'%';if(l)l.textContent=`${p.done}/${p.total} · ${p.pct}%`;
+  const fp=$('#finPct');if(fp)fp.textContent=p.pct+'%';
+  const fs=$('#finScore');if(fs){const s=scoreTotals();fs.textContent=s.total?`${s.ok}/${s.total}`:'—';}
+}
+function scoreTotals(){const a=A(),act=ACTS[S.act];let ok=0,total=0;act.tasks.forEach(t=>{const s=a.score[key(t)];if(s){ok+=s.ok;total+=s.total;}});return {ok,total};}
+
+function posterHTML(){
+  const act=ACTS[S.act],p=A().poster,src=posterImgSrc();
+  const tips=p.tips.filter(x=>x.trim());
+  return `<div class="poster" style="--pc:${act.color}"><div class="ps">${esc(p.slogan||act.poster.suggest)}</div>
+   <div class="pi">${src?`<img src="${src}" alt="Imagen del cartel">`:'Elegid una imagen (opcional)'}</div>
+   <ul>${(tips.length?tips:act.poster.tips).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="pf">${esc([S.pair.n1,S.pair.n2].filter(Boolean).join(' y ')||'Nuestro equipo')} · ${esc(act.title)}</div></div>`;
+}
+function posterImgSrc(){
+  const a=A(),im=a.poster.img;if(!im)return '';
+  if(im.kind==='gallery')return im.src;
+  const o=a.images.find(x=>x.id===im.id);return o?o.data:'';
+}
+function chooserHTML(){
+  const a=A(),g=GAL[S.act]||[],im=a.poster.img;
+  const items=g.map(x=>`<button class="thumb ${im&&im.kind==='gallery'&&im.src===x.src?'sel':''}" data-do="pickg" data-src="${esc(x.src)}" title="Usar esta imagen"><img src="${esc(x.src)}" alt="Imagen ${x.k}"></button>`).join('')
+   +a.images.map(x=>`<button class="thumb ${im&&im.kind==='own'&&im.id===x.id?'sel':''}" data-do="picko" data-id="${x.id}" title="Usar tu imagen"><img src="${x.data}" alt="${esc(x.name)}"></button>`).join('');
+  return items?`<div class="thumbs">${items}</div>`:`<p class="note">Aún no hay imágenes en la galería. Podéis adjuntar las vuestras en el apartado siguiente.</p>`;
+}
+function ownHTML(){
+  const a=A();
+  return a.images.length?a.images.map(x=>`<div class="oi"><img src="${x.data}" alt="${esc(x.name)}"><input type="text" data-do="cap" data-id="${x.id}" value="${esc(x.caption)}" placeholder="Pie de imagen (qué muestra)"><div style="display:flex;gap:.4rem"><button class="btn alt" style="padding:.3rem .6rem;font-size:.82rem" data-do="picko" data-id="${x.id}">Usar en el cartel</button><button class="btn alt" style="padding:.3rem .6rem;font-size:.82rem;color:var(--bad);border-color:var(--bad)" data-do="delimg" data-id="${x.id}">Quitar</button></div></div>`).join(''):'';
+}
+function refreshChooser(){const c=$('#chooser');if(c)c.innerHTML=chooserHTML();const o=$('#own');if(o)o.innerHTML=ownHTML();const pp=$('#posterPrev');if(pp)pp.innerHTML=posterHTML();}
+
+function helpHTML(){
+  const n=S.act;const list=Object.values(AYUDA).filter(x=>x.a.includes(n));
+  return `<section class="help"><h3>📞 ¿Dónde pedir ayuda?</h3><p style="margin:.2rem 0">Pedir ayuda es de valientes. Guardad esta ficha (págs. 44-45 de la guía):</p><ul>${list.map(x=>`<li>${esc(x.t)}: <b>${esc(x.v)}</b></li>`).join('')}</ul></section>`;
+}
+
+function actHTML(){
+  const act=ACTS[S.act],a=A(),p=progress();
+  const tasks=act.tasks.map((t,i)=>taskHTML(t,i)).join('');
+  const n=act.tasks.length;
+  return `<div style="--c:${act.color}">
+  <section class="banner" id="banner"><div class="ic">${act.icon}</div><small>ACTIVIDAD ${act.id}</small><h1>${esc(act.title)}</h1><p style="max-width:62ch;margin:.3rem 0">${act.intro}</p>
+   <div class="chips"><span class="chip">${esc(act.refs)}</span><span class="chip">👥 Trabajo en pareja</span></div></section>
+  <section class="card team"><h3>👥 Equipo</h3>${pairHTML()}
+   <p class="note" style="margin-bottom:0">💡 Reparto sugerido: Alumno/a 1 lidera las tareas 1 a 3; Alumno/a 2, las demás; el cartel y las conclusiones, juntos.</p></section>
+  <div class="sticky"><div class="bar"><i id="barfill" style="width:${p.pct}%"></i></div><span id="barlabel">${p.done}/${p.total} · ${p.pct}%</span></div>
+  ${tasks}
+  <section class="task ${posterDone()?'done':''}" id="task-poster"><div class="th"><span class="num">${n+1}</span><div><h3>Vuestro cartel de campaña</h3><p class="desc">Resumid lo aprendido en un cartel para el resto de la clase: un lema, tres consejos y (opcionalmente) una imagen.</p></div></div>
+   <div class="fields"><div style="grid-column:1/-1"><label class="f">Lema<input type="text" data-do="slogan" value="${esc(a.poster.slogan)}" placeholder="Ej.: ${esc(act.poster.suggest)}"></label></div>
+   ${[0,1,2].map(i=>`<div><label class="f">Consejo ${i+1}<input type="text" data-do="tip" data-i="${i}" value="${esc(a.poster.tips[i])}" placeholder="${esc(act.poster.tips[i])}"></label></div>`).join('')}</div>
+   <p class="f" style="margin:.8rem 0 0;font-weight:600;color:var(--mut);font-size:.85rem">Imagen del cartel (galería de la actividad y vuestras imágenes)</p>
+   <div id="chooser">${chooserHTML()}</div>
+   <div class="row" style="margin-top:0"><button class="mini" data-do="noimg">Quitar imagen del cartel</button></div>
+   <div id="posterPrev">${posterHTML()}</div></section>
+  <section class="task" id="task-img"><div class="th"><span class="num">${n+2}</span><div><h3>Adjuntad imágenes</h3><p class="desc">Opcional: añadid capturas (sin datos personales ni de otras personas), dibujos, esquemas o fotos de vuestro trabajo. Aparecerán en el PDF con su pie de imagen.</p></div></div>
+   <input type="file" id="fileIn" accept="image/*" multiple class="noprint">
+   <div class="own" id="own">${ownHTML()}</div>
+   <p class="note">⚠️ No subáis imágenes de personas reales sin su permiso ni datos personales.</p></section>
+  <section class="task ${concDone()?'done':''}" id="task-conc"><div class="th"><span class="num">${n+3}</span><div><h3>Conclusiones y compromiso</h3></div></div>
+   <label class="f">Lo más importante que hemos aprendido<textarea data-do="conc" data-f="aprendido" placeholder="Mínimo 30 caracteres">${esc(a.conc.aprendido)}</textarea></label>
+   <label class="f" style="margin-top:.6rem">Nuestro compromiso como pareja (¿qué haremos distinto a partir de ahora?)<textarea data-do="conc" data-f="compromiso" placeholder="Mínimo 30 caracteres">${esc(a.conc.compromiso)}</textarea></label></section>
+  ${helpHTML()}
+  <section class="card finish"><h3>🏁 Entrega</h3><div class="big" id="finPct">${p.pct}%</div><p style="margin:0">completado · aciertos en tareas autocorregibles: <b id="finScore">—</b></p>
+   <p class="note">Cuando acabéis, descargad el PDF y entregadlo como indique vuestro profesor o profesora. Podéis volver y editar antes de generarlo.</p>
+   <div class="row" style="justify-content:center"><button class="btn" id="pdfBtn" data-do="pdf">⬇ Descargar PDF</button><button class="btn alt" data-do="print">🖨 Imprimir</button><button class="btn alt" data-do="reset">🗑 Empezar esta actividad de cero</button></div></section>
+  </div>`;
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  if(S.view==='act'&&S.act){app.innerHTML=actHTML();loadGallery(S.act);refreshChooser();
+    tryLoad(`${CONFIG.carpetaImg}portada-${S.act}`,src=>{const b=$('#banner');if(b)b.style.backgroundImage=`url(${src})`;});
+    updateProgress();
+  }else{S.view='home';app.innerHTML=homeHTML();
+    [1,2,3,4].forEach(n=>tryLoad(`${CONFIG.carpetaImg}portada-${n}`,src=>{const c=$('#cov'+n);if(c){c.style.backgroundImage=`url(${src})`;c.innerHTML='';}}));
+  }
+}
+function go(n){S.act=n;S.view='act';save();render();window.scrollTo(0,0);}
+function refreshTask(k){
+  const act=ACTS[S.act],i=act.tasks.findIndex(t=>key(t)===k);if(i<0)return;
+  const el=document.getElementById('task-'+k);if(el)el.outerHTML=taskHTML(act.tasks[i],i);updateProgress();
+}
+function taskByKey(k){return ACTS[S.act].tasks.find(t=>key(t)===k);}
+
+/* =====================================================================
+   EVENTOS
+   ===================================================================== */
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-do]');if(!b)return;const d=b.dataset.do,a=S.act?A():null;
+  if(d==='go'){go(+b.dataset.act);}
+  else if(d==='assign'){const n=parseInt(S.pair.num,10);if(!n||n<1){toast('Escribe el número de pareja que te ha dado el profesorado.');return;}go(((n-1)%4)+1);toast('Vuestra actividad es la nº '+(((n-1)%4)+1));}
+  else if(d==='tf'){const k=b.dataset.k;a.answers[k]=a.answers[k]||{};a.answers[k][b.dataset.i]=b.dataset.v==='1';a.checked[k]=false;save();refreshTask(k);}
+  else if(d==='check'){const k=b.dataset.k,t=taskByKey(k),ans=a.answers[k]||{};
+    if(t.type==='multi'){if(!t.items.some((_,j)=>ans[j])){toast('Marca al menos una opción.');return;}}
+    else if(!t.items.every((_,j)=>ans[j]!==undefined&&ans[j]!=='')){toast('Responded a todas las preguntas antes de comprobar.');return;}
+    let ok=0;t.items.forEach((it,j)=>{if(t.type==='tf'&&ans[j]===it.a)ok++;else if(t.type==='select'&&ans[j]===it.a)ok++;else if(t.type==='multi'&&!!ans[j]===it.ok)ok++;});
+    a.checked[k]=true;a.score[k]={ok,total:t.items.length};a.attempts[k]=(a.attempts[k]||0)+1;save();refreshTask(k);}
+  else if(d==='hint'){a.hints[b.dataset.k]=!a.hints[b.dataset.k];save();const k=b.dataset.k.split('.').slice(0,2).join('.');
+    // conservar lo escrito antes de repintar
+    refreshTask(k);}
+  else if(d==='pickg'){a.poster.img={kind:'gallery',src:b.dataset.src};save();refreshChooser();}
+  else if(d==='picko'){a.poster.img={kind:'own',id:b.dataset.id};save();refreshChooser();toast('Imagen elegida para el cartel.');}
+  else if(d==='noimg'){a.poster.img=null;save();refreshChooser();}
+  else if(d==='delimg'){a.images=a.images.filter(x=>x.id!==b.dataset.id);if(a.poster.img&&a.poster.img.kind==='own'&&a.poster.img.id===b.dataset.id)a.poster.img=null;save();refreshChooser();}
+  else if(d==='pdf'){makePDF(b);}
+  else if(d==='print'){window.print();}
+  else if(d==='reset'){if(confirm('¿Seguro? Se borrarán las respuestas de esta actividad.')){delete S.byAct[S.act];save();render();window.scrollTo(0,0);}}
+});
+app.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset.do;if(!d)return;
+  if(d==='pair'){S.pair[t.dataset.f]=t.value;save();const pp=$('#posterPrev');if(pp&&S.act)pp.innerHTML=posterHTML();}
+  else if(d==='open'){const a=A(),k=t.dataset.k,i=t.dataset.i;a.answers[k]=a.answers[k]||{};a.answers[k][i]=t.value;save();
+    const c=document.getElementById(`c-${k}-${i}`);if(c)c.textContent=t.value.trim().length;
+    const el=document.getElementById('task-'+k);if(el)el.classList.toggle('done',isDone(taskByKey(k)));updateProgress();}
+  else if(d==='slogan'){A().poster.slogan=t.value;save();$('#posterPrev').innerHTML=posterHTML();$('#task-poster').classList.toggle('done',posterDone());updateProgress();}
+  else if(d==='tip'){A().poster.tips[+t.dataset.i]=t.value;save();$('#posterPrev').innerHTML=posterHTML();$('#task-poster').classList.toggle('done',posterDone());updateProgress();}
+  else if(d==='conc'){A().conc[t.dataset.f]=t.value;save();$('#task-conc').classList.toggle('done',concDone());updateProgress();}
+  else if(d==='cap'){const o=A().images.find(x=>x.id===t.dataset.id);if(o){o.caption=t.value;save();}}
+});
+app.addEventListener('change',async e=>{
+  const t=e.target,d=t.dataset.do;
+  if(d==='sel'){const a=A(),k=t.dataset.k;a.answers[k]=a.answers[k]||{};a.answers[k][t.dataset.i]=t.value;a.checked[k]=false;save();refreshTask(k);}
+  else if(d==='mul'){const a=A(),k=t.dataset.k;a.answers[k]=a.answers[k]||{};a.answers[k][t.dataset.i]=t.checked;a.checked[k]=false;save();}
+  else if(t.id==='fileIn'){
+    const a=A();const files=[...t.files].slice(0,8);
+    for(const f of files){const o=await readImage(f);if(o)a.images.push(o);else toast('No se pudo leer '+f.name);}
+    t.value='';save();refreshChooser();
+  }
+});
+$('#homeBtn').addEventListener('click',()=>{S.view='home';save();render();window.scrollTo(0,0);});
+const gl=$('#guiaLink');gl.href=CONFIG.guiaPDF;
+
+function readImage(file){return new Promise(res=>{
+  const fr=new FileReader();
+  fr.onload=()=>{const im=new Image();
+    im.onload=()=>{const max=1100;let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+      res({id:'i'+Date.now()+Math.random().toString(36).slice(2,6),name:file.name,caption:'',data:c.toDataURL('image/jpeg',0.82),w,h});};
+    im.onerror=()=>res(null);im.src=fr.result;};
+  fr.onerror=()=>res(null);fr.readAsDataURL(file);});}
+
+/* =====================================================================
+   PDF
+   ===================================================================== */
+function clean(s){return String(s==null?'':s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2026/g,'...').replace(/[\u2022]/g,'-').replace(/\u00B7/g,'-').replace(/[^\n\u0020-\u007E\u00A1-\u00FF]/g,'');}
+function imgToData(src){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);res({d:c.toDataURL('image/jpeg',0.85),w:im.naturalWidth,h:im.naturalHeight});}catch(e){res(null);}};
+  im.onerror=()=>res(null);im.src=src;});}
+
+async function makePDF(btn){
+  if(!(S.pair.n1.trim()||S.pair.n2.trim())){toast('Escribid al menos un nombre en el apartado Equipo antes de generar el PDF.');window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(!window.jspdf){toast('No se ha podido cargar el generador de PDF. Se abre la impresión: elige “Guardar como PDF”.');window.print();return;}
+  btn.disabled=true;const old=btn.textContent;btn.textContent='Generando PDF…';
+  try{
+    const act=ACTS[S.act],a=A(),{jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4'});
+    const W=210,H=297,M=16,CW=W-2*M;
+    const C=[1,3,5].map(i=>parseInt(act.color.substr(i,2),16));
+    let y=0;
+    const band=()=>{doc.setFillColor(...C);doc.rect(0,0,W,11,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(clean(`Navegación segura · Actividad ${act.id}: ${act.short}`),M,7.2);};
+    const newPage=()=>{doc.addPage();band();y=21;};
+    const ensure=h=>{if(y+h>H-16)newPage();};
+    function para(s,o){o=o||{};const size=o.size||10;doc.setFont('helvetica',o.bold?'bold':(o.italic?'italic':'normal'));doc.setFontSize(size);doc.setTextColor(...(o.color||[35,35,35]));
+      const ind=o.indent||0,lines=doc.splitTextToSize(clean(s),CW-ind),lh=size*0.3528*1.35;
+      lines.forEach(l=>{ensure(lh);doc.text(l,M+ind,y);y+=lh;});y+=(o.gap==null?1.6:o.gap);}
+    function h2(s){ensure(14);y+=3;doc.setDrawColor(...C);doc.setLineWidth(0.6);para(s,{size:12.5,bold:true,color:C,gap:1});doc.line(M,y,W-M,y);y+=3;}
+    function addImg(o,maxW,maxH){let w=maxW,h=w*o.h/o.w;if(h>maxH){h=maxH;w=h*o.w/o.h;}ensure(h+3);doc.addImage(o.d,'JPEG',M,y,w,h);y+=h+2;}
+
+    // Portada / cabecera
+    band();y=24;
+    para('Navegación segura',{size:11,bold:true,color:C,gap:0});
+    para(act.title,{size:21,bold:true,gap:1});
+    para(act.sub,{size:11,italic:true,color:[90,100,115],gap:4});
+    doc.setFillColor(243,245,250);doc.roundedRect(M,y,CW,30,2,2,'F');y+=6;
+    const hdr=[['Equipo',[S.pair.n1,S.pair.n2].filter(Boolean).join(' y ')],['Curso / grupo',S.pair.curso],['Pareja nº',S.pair.num],['Fecha',new Date().toLocaleDateString('es-ES')]];
+    if(CONFIG.centro)hdr.unshift(['Centro',CONFIG.centro]);
+    hdr.forEach(([k,v])=>{para(`${k}: ${v||'-'}`,{size:10,indent:4,gap:0.6});});
+    y+=6;
+    const pr=progress(),sc=scoreTotals();
+    para(`Completado: ${pr.pct}% (${pr.done} de ${pr.total} apartados)  ·  Aciertos en tareas autocorregibles: ${sc.total?sc.ok+' de '+sc.total:'sin comprobar'}`,{size:10,bold:true,gap:3});
+
+    // Tareas
+    act.tasks.forEach((t,i)=>{
+      const k=key(t),ans=a.answers[k]||{};
+      h2(`${i+1}. ${t.title}`);
+      if(t.type==='tf'){
+        t.items.forEach((it,j)=>{const v=ans[j];para(`${j+1}. ${it.q}`,{size:9.5,gap:0.4});
+          const r=v===undefined?'Sin responder':(v?'Verdadero':'Falso');
+          const okk=a.checked[k]&&v!==undefined?(v===it.a?'  [correcto]':'  [a revisar]'):'';
+          para(`Respuesta: ${r}${okk}`,{size:9.5,bold:true,indent:5,color:(v===it.a&&a.checked[k])?[18,128,92]:[60,60,60],gap:1.6});});
+      }else if(t.type==='select'){
+        t.items.forEach((it,j)=>{const v=ans[j]||'(sin responder)';para(`${j+1}. ${it.q}`,{size:9.5,gap:0.4});
+          const okk=a.checked[k]&&ans[j]?(ans[j]===it.a?'  [correcto]':'  [a revisar]'):'';
+          para(`Respuesta: ${v}${okk}`,{size:9.5,bold:true,indent:5,color:(ans[j]===it.a&&a.checked[k])?[18,128,92]:[60,60,60],gap:1.6});});
+      }else if(t.type==='multi'){
+        t.items.forEach((it,j)=>{const v=!!ans[j];const okk=a.checked[k]?(v===it.ok?'  [correcto]':'  [a revisar]'):'';
+          para(`[${v?'X':' '}] ${it.q}${okk}`,{size:9.5,gap:1.2,color:(a.checked[k]&&v===it.ok)?[18,128,92]:[35,35,35]});});
+      }else if(t.type==='open'){
+        t.items.forEach((it,j)=>{if(it.ctx)para('Caso: '+it.ctx,{size:9,italic:true,color:[110,90,20],gap:0.8});
+          para(`${j+1}. ${it.q}`,{size:9.5,bold:true,gap:0.8});
+          para(ans[j]&&ans[j].trim()?ans[j]:'(sin respuesta)',{size:10,indent:4,gap:3});});
+      }
+    });
+
+    // Cartel
+    h2('Nuestro cartel de campaña');
+    const slogan=(a.poster.slogan||act.poster.suggest).toUpperCase();
+    doc.setFont('helvetica','bold');doc.setFontSize(16);
+    const sl=doc.splitTextToSize(clean(slogan),CW-12),sh=sl.length*7+10;
+    ensure(sh+70);
+    doc.setFillColor(...C);doc.roundedRect(M,y,CW,sh,2,2,'F');doc.setTextColor(255,255,255);
+    sl.forEach((l,i)=>doc.text(l,W/2,y+9+i*7,{align:'center'}));y+=sh+3;
+    const psrc=posterImgSrc();
+    if(psrc){const o=psrc.indexOf('data:')===0?await new Promise(res=>{const im=new Image();im.onload=()=>res({d:psrc,w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>res(null);im.src=psrc;}):await imgToData(psrc);
+      if(o)addImg(o,CW*0.7,60);else para('(No se pudo incluir la imagen del cartel. Si abres el HTML desde un archivo local, súbelo a un servidor/GitHub Pages.)',{size:8.5,italic:true,gap:2});}
+    (a.poster.tips.filter(x=>x.trim()).length?a.poster.tips.filter(x=>x.trim()):act.poster.tips).forEach(x=>para('- '+x,{size:11,bold:true,indent:3,gap:1.2}));
+
+    // Imágenes adjuntas
+    if(a.images.length){
+      h2('Imágenes adjuntas');
+      for(const im of a.images){addImg({d:im.data,w:im.w,h:im.h},CW*0.6,70);para(im.caption?('Figura: '+im.caption):'(sin pie de imagen)',{size:9,italic:true,gap:3});}
+    }
+
+    // Conclusiones
+    h2('Conclusiones y compromiso');
+    para('Lo más importante que hemos aprendido:',{bold:true,size:10,gap:0.6});para(a.conc.aprendido||'(sin respuesta)',{indent:4,gap:3});
+    para('Nuestro compromiso como pareja:',{bold:true,size:10,gap:0.6});para(a.conc.compromiso||'(sin respuesta)',{indent:4,gap:3});
+
+    // Ayuda
+    h2('Dónde pedir ayuda');
+    Object.values(AYUDA).filter(x=>x.a.includes(act.id)).forEach(x=>para(`- ${x.t}: ${x.v}`,{size:9.5,gap:0.8}));
+
+    // Pies de página
+    const n=doc.getNumberOfPages();
+    for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120,128,140);
+      doc.text(clean('Basado en la "Guía para el alumnado sobre una navegación segura" (Consejo Escolar de la Comunidad de Madrid, 2022)'),M,H-8);
+      doc.text(`Página ${i} de ${n}`,W-M,H-8,{align:'right'});}
+
+    const slug=[S.pair.n1,S.pair.n2].filter(Boolean).join('_').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'-').slice(0,40)||'equipo';
+    doc.save(`Actividad${act.id}_${slug}.pdf`);
+    toast('PDF generado. Revisad que se ha descargado correctamente.');
+  }catch(err){console.error(err);toast('Hubo un problema al generar el PDF. Probad con “Imprimir” y elegid Guardar como PDF.');}
+  btn.disabled=false;btn.textContent=old;
+}
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+(function init(){
+  const m=location.search.match(/[?&]a=([1-4])/);
+  if(m){S.act=+m[1];S.view='act';}
+  render();
+})();
+})();
+</script>
+</body>
+</html>
