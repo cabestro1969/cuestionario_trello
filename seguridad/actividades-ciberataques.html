@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciberataques · Actividades por parejas</title>
+<style>
+:root{--c:#e8590c;--ink:#1c2430;--mut:#5b6677;--bg:#f3f5fa;--card:#fff;--ok:#12805c;--okbg:#e6f6ef;--bad:#c62828;--badbg:#fdeaea;--r:16px;--sh:0 2px 10px rgba(20,35,60,.09)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.top{background:#10151f;color:#fff;padding:.7rem 1.1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.top strong{font-size:1.05rem;letter-spacing:.2px}
+.top .sp{flex:1}
+.top a,.top button{background:rgba(255,255,255,.14);color:#fff;border:0;padding:.45rem .8rem;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+.top a:hover,.top button:hover{background:rgba(255,255,255,.28)}
+main{max-width:1040px;margin:0 auto;padding:1rem 1rem 4rem}
+h1,h2,h3{line-height:1.2;margin:0 0 .5rem}
+h2{font-size:1.5rem;margin-top:1.8rem}
+.hero{background:linear-gradient(135deg,#10151f,#e8590c);color:#fff;border-radius:22px;padding:2rem 1.6rem;margin-top:1rem;box-shadow:var(--sh)}
+.hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem)}
+.hero p{max-width:62ch;opacity:.95;margin:.4rem 0 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-top:1.3rem}
+.steps div{background:rgba(255,255,255,.14);border-radius:14px;padding:.8rem .9rem;font-size:.95rem}
+.steps b{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;background:#fff;color:#10151f;border-radius:50%;margin-right:.4rem}
+.card{background:var(--card);border-radius:var(--r);padding:1.2rem;box-shadow:var(--sh)}
+.team{margin-top:1.2rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+label.f{display:block;font-size:.85rem;font-weight:600;color:var(--mut)}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;padding:.6rem .7rem;border:2px solid #d5dbe7;border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c)}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end;margin-top:.9rem}
+.btn{background:var(--c);color:#fff;border:0;border-radius:12px;padding:.65rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:#fff;color:var(--c);border:2px solid var(--c);box-shadow:none}
+.btn:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.acard{border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--sh);display:flex;flex-direction:column;cursor:pointer;border:0;text-align:left;font:inherit;color:inherit;padding:0;transition:transform .15s}
+.acard:hover{transform:translateY(-3px)}
+.acard .cover{height:110px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:3rem;color:#fff}
+.acard .body{padding:.9rem 1rem 1.1rem}
+.acard h3{font-size:1.08rem}
+.acard small{color:var(--mut)}
+.acard .go{display:inline-block;margin-top:.6rem;color:#fff;font-weight:700;padding:.3rem .8rem;border-radius:999px;font-size:.88rem}
+.banner{border-radius:22px;color:#fff;padding:1.6rem;margin-top:1rem;background-color:var(--c);background-size:cover;background-position:center;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--c) 30%,transparent 130%);opacity:.93}
+.banner>*{position:relative}
+.banner h1{font-size:clamp(1.5rem,4vw,2.2rem)}
+.banner .ic{font-size:2.4rem}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.chip{background:rgba(255,255,255,.22);padding:.25rem .7rem;border-radius:999px;font-size:.85rem}
+.sticky{position:sticky;top:0;z-index:20;background:rgba(243,245,250,.96);backdrop-filter:blur(4px);padding:.55rem 0;display:flex;align-items:center;gap:.8rem}
+.bar{flex:1;height:14px;background:#d9dfec;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);border-radius:999px;transition:width .3s}
+#barlabel{font-weight:700;font-size:.9rem;min-width:7.5rem;text-align:right}
+.task{background:var(--card);border-radius:var(--r);padding:1.2rem;margin:1.1rem 0;border-left:8px solid var(--c);box-shadow:var(--sh)}
+.th{display:flex;gap:.8rem;align-items:flex-start;margin-bottom:.8rem}
+.num{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800}
+.task.done{border-left-color:var(--ok)}
+.task.done .num{background:var(--ok)}
+.th h3{font-size:1.2rem}
+.desc{margin:.2rem 0 0;color:var(--mut);font-size:.95rem}
+.item{border:2px solid #e3e8f2;border-radius:12px;padding:.7rem .85rem;margin:.55rem 0;background:#fbfcff}
+.item p{margin:.1rem 0 .5rem}
+.item.ok{border-color:var(--ok);background:var(--okbg)}
+.item.bad{border-color:var(--bad);background:var(--badbg)}
+.vf{display:flex;gap:.5rem}
+.vf button{flex:1;max-width:170px;padding:.5rem;border-radius:10px;border:2px solid #cfd7e6;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.vf button.sel{background:var(--c);border-color:var(--c);color:#fff}
+.fb{margin-top:.5rem;font-size:.92rem}
+.pg{display:inline-block;background:#eef2fb;color:#344;border-radius:999px;padding:.1rem .6rem;font-size:.78rem;font-weight:600;margin-left:.3rem;white-space:nowrap}
+.chk{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer}
+.chk input{width:1.25rem;height:1.25rem;margin-top:.2rem;accent-color:var(--c);flex:none}
+.res{display:inline-block;margin-left:.6rem;font-weight:800}
+.ctx{background:#fff7e0;border-left:5px solid #f2b705;border-radius:8px;padding:.7rem .9rem;margin:.4rem 0 .6rem;font-size:.97rem}
+.hint{background:#eef6ff;border-radius:10px;padding:.6rem .8rem;margin:.4rem 0;font-size:.92rem}
+.mini{background:none;border:0;color:var(--c);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;padding:.2rem 0}
+.count{font-size:.8rem;color:var(--mut);text-align:right}
+.teacher{background:#fff3cd;border:2px dashed #d6a600;border-radius:10px;padding:.6rem .8rem;margin-top:.6rem;font-size:.9rem}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem;margin:.6rem 0}
+.thumb{border:3px solid transparent;border-radius:12px;padding:0;background:#fff;cursor:pointer;overflow:hidden;aspect-ratio:4/3;box-shadow:var(--sh)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.sel{border-color:var(--c)}
+.own{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem;margin-top:.8rem}
+.own .oi{background:#fbfcff;border:2px solid #e3e8f2;border-radius:12px;padding:.5rem}
+.own img{width:100%;height:130px;object-fit:cover;border-radius:8px}
+.own input{margin:.4rem 0;padding:.4rem .5rem;font-size:.88rem}
+.poster{--pc:var(--c);border-radius:18px;overflow:hidden;border:4px solid var(--pc);background:#fff;max-width:520px;margin:.8rem auto}
+.poster .ps{background:var(--pc);color:#fff;padding:1rem;font-weight:900;font-size:1.5rem;line-height:1.15;text-align:center;text-transform:uppercase}
+.poster .pi{height:230px;background:#e9edf5;display:grid;place-items:center;color:#8a94a8;font-size:.9rem}
+.poster .pi img{width:100%;height:100%;object-fit:cover}
+.poster ul{margin:0;padding:1rem 1.2rem 1rem 2.2rem}
+.poster li{margin:.2rem 0;font-weight:600}
+.poster .pf{background:#f0f3f9;padding:.4rem .8rem;font-size:.78rem;color:var(--mut);text-align:center}
+.help{background:#10151f;color:#fff;border-radius:var(--r);padding:1.1rem 1.2rem;margin:1.2rem 0}
+.help h3{color:#fff}
+.help ul{margin:.4rem 0 0;padding-left:1.1rem}
+.help li{margin:.2rem 0}
+.finish{text-align:center;background:linear-gradient(135deg,#fff,#fff1e8);border:3px solid var(--c)}
+.finish .big{font-size:2.2rem;font-weight:900;color:var(--c)}
+.note{font-size:.88rem;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(150%);background:#10151f;color:#fff;padding:.7rem 1.1rem;border-radius:12px;max-width:90vw;transition:transform .3s;z-index:50;font-size:.92rem}
+#toast.on{transform:translateX(-50%) translateY(0)}
+@media print{.top,.sticky,.btn,.mini,.vf button,#toast,.noprint{display:none!important}body{background:#fff}.task,.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top">
+  <strong>🛡️ Ciberataques</strong>
+  <span class="sp"></span>
+  <a id="guiaLink" href="#" target="_blank" rel="noopener">📖 Abrir la guía</a>
+  <button id="homeBtn" type="button">🏠 Inicio</button>
+</div>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   CONFIGURACIÓN (lo único que normalmente tendrás que tocar)
+   ===================================================================== */
+const CONFIG = {
+  centro: "",                                 // Nombre del centro (aparece en el PDF si lo rellenas)
+  guiaPDF: "guia-ciberataques.pdf",           // Sube la guía a la misma carpeta con este nombre (o pon una URL)
+  carpetaImg: "img-ciberataques/"             // Carpeta de imágenes (distinta de la de la otra actividad)
+};
+/* Imágenes opcionales que sube el profesorado a la carpeta anterior:
+   portada-1.jpg … portada-8.jpg   -> cabecera de cada actividad
+   a1-1.jpg … a1-6.jpg             -> galería de la actividad 1 (a2-…, a3-…, hasta a8-…)
+   Valen .jpg, .jpeg, .png y .webp. Si un archivo no existe, simplemente no se muestra. */
+const GALERIA_N = 6;
+const NACT = 8;
+
+const AYUDA = [
+  {t:"INCIBE · línea gratuita de ayuda en ciberseguridad",v:"017"},
+  {t:"Oficina de Seguridad del Internauta (OSI)",v:"www.osi.es"},
+  {t:"Instituto Nacional de Ciberseguridad (INCIBE)",v:"www.incibe.es"}
+];
+
+/* =====================================================================
+   CONTENIDO (extraído de la «Guía de ciberataques» de INCIBE-OSI).
+   Las páginas citadas son las impresas en la propia guía.
+   ===================================================================== */
+const ACTS = {
+
+1:{id:1,short:"Contraseñas",title:"Tu contraseña, tu primera defensa",sub:"Fuerza bruta, diccionario y malas prácticas",icon:"🔑",color:"#e8590c",
+ refs:"Guía · págs. 4-6 y 45",
+ intro:"Las contraseñas son la llave de tu correo, tus redes y tu dinero. Los ciberdelincuentes tienen técnicas para adivinarlas… y nosotros les ayudamos con ciertas malas prácticas. Vuestra misión: descubrir cuáles son, cómo atacan y cómo protegerse.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>. Si falláis, buscad la respuesta en la guía.",items:[
+  {q:"Usar la misma contraseña para distintos servicios es una mala práctica.",a:true,why:"Es la primera mala práctica que recoge la guía.",p:"pág. 4"},
+  {q:"Usar tu fecha de nacimiento como contraseña es seguro porque solo tú la conoces.",a:false,why:"Utilizar información personal a modo de contraseña es una mala práctica.",p:"pág. 4"},
+  {q:"Apuntar las contraseñas en notas o archivos sin cifrar es una práctica segura.",a:false,why:"Apuntarlas en notas o archivos sin cifrar pone en peligro nuestra seguridad.",p:"pág. 4"},
+  {q:"En un ataque de fuerza bruta el atacante adivina la contraseña a base de ensayo y error.",a:true,why:"Consiste exactamente en eso: probar combinaciones hasta dar con el patrón correcto.",p:"pág. 5"},
+  {q:"El ataque por diccionario se hace a mano, probando una contraseña cada vez.",a:false,why:"Se utiliza un software que, de forma automática, trata de averiguar la contraseña.",p:"pág. 6"},
+  {q:"Siempre que el servicio lo permita, conviene aplicar el factor de autenticación múltiple.",a:true,why:"Es una de las medidas de protección que recomienda la guía.",p:"págs. 5-6"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cómo se llama?",desc:"Relacionad cada descripción con su concepto.",options:["Fuerza bruta","Ataque por diccionario","Patrón sencillo","Autenticación múltiple","Gestor de contraseñas"],items:[
+  {q:"Probar combinaciones de nuestros datos personales y luego de nombres, letras y números al azar hasta dar con la contraseña.",a:"Fuerza bruta",p:"pág. 5"},
+  {q:"Software automático que empieza con letras simples como “a”, “AA” o “AAA” y va pasando a palabras más complejas.",a:"Ataque por diccionario",p:"pág. 6"},
+  {q:"Primera letra en mayúscula, seguida de 4 o 5 minúsculas y 1 o 2 números o un carácter especial.",a:"Patrón sencillo",p:"pág. 4"},
+  {q:"Medida de protección que conviene aplicar siempre que el servicio lo permita.",a:"Autenticación múltiple",p:"págs. 5-6"},
+  {q:"Herramienta que se recomienda utilizar en lugar de guardar las contraseñas en el navegador.",a:"Gestor de contraseñas",p:"págs. 5 y 23"}]},
+ {id:"t3",type:"multi",title:"Malas prácticas con las contraseñas",desc:"Marcad <b>solo</b> las malas prácticas que cita la guía.",p:"pág. 4",items:[
+  {q:"Utilizar la misma contraseña para distintos servicios.",ok:true,why:"Mala práctica recogida en la guía."},
+  {q:"Utilizar contraseñas débiles, fáciles de recordar y de atacar.",ok:true,why:"Mala práctica recogida en la guía."},
+  {q:"Utilizar información personal, como la fecha de nacimiento.",ok:true,why:"Mala práctica recogida en la guía."},
+  {q:"Apuntarlas en notas o archivos sin cifrar.",ok:true,why:"Mala práctica recogida en la guía."},
+  {q:"Guardarlas en webs o en el navegador.",ok:true,why:"Mala práctica recogida en la guía."},
+  {q:"Hacer uso de patrones sencillos que acaban popularizándose.",ok:true,why:"Facilitan aún más la tarea a los ciberdelincuentes."},
+  {q:"Usar una contraseña robusta distinta para cada cuenta.",ok:false,why:"Es justo lo que recomienda la guía."},
+  {q:"Activar la verificación en dos pasos cuando el servicio lo permite.",ok:false,why:"Es una medida de protección, no una mala práctica."}]},
+ {id:"t4",type:"select",title:"¿Qué error se está cometiendo?",desc:"Identificad la mala práctica de cada situación.",options:["Misma contraseña en varios servicios","Contraseña débil","Información personal como contraseña","Anotada en un archivo sin cifrar","Patrón sencillo"],items:[
+  {q:"Pablo usa su fecha de nacimiento como clave del correo.",a:"Información personal como contraseña",p:"pág. 4"},
+  {q:"Ana tiene en el escritorio un archivo “claves.txt” con todas sus contraseñas.",a:"Anotada en un archivo sin cifrar",p:"pág. 4"},
+  {q:"Iván usa la misma clave para su correo, su red social y su tienda online.",a:"Misma contraseña en varios servicios",p:"pág. 4"},
+  {q:"Marta usa “Marta123”: mayúscula inicial, minúsculas y unos números.",a:"Patrón sencillo",p:"pág. 4"},
+  {q:"Sara usa “1234” porque es fácil de recordar.",a:"Contraseña débil",p:"pág. 4"}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con vuestras palabras usando la guía.",min:60,items:[
+  {ctx:"Un atacante consigue la contraseña de la red social de Carlos. Carlos usa esa misma contraseña para su correo electrónico y para su cuenta bancaria.",
+   q:"Según la guía, ¿qué puede conseguir el atacante en cada tipo de cuenta (correo, red social, banco)? ¿Qué error ha cometido Carlos?",hint:"Mirad el apartado “¿Cuál es su objetivo?” de la fuerza bruta.",p:"pág. 5",
+   model:"Correo: datos personales y contactos. Red social: suplantar la identidad. Banco: transferencias o compras sin consentimiento. Error: usar la misma contraseña para distintos servicios."},
+  {q:"Explicad con vuestras palabras la diferencia entre fuerza bruta y ataque por diccionario, y citad tres medidas de protección que propone la guía.",hint:"Comparad las páginas 5 y 6.",p:"págs. 5-6",
+   model:"Fuerza bruta: ensayo y error con datos personales y combinaciones al azar. Diccionario: software automático que va de letras simples a palabras más complejas. Protección: contraseñas robustas, autenticación múltiple y gestores de contraseñas."},
+  {q:"Escribid tres consejos para que un compañero de 1.º de ESO cuide mejor sus contraseñas.",hint:"Usad lo que habéis visto en las tareas anteriores y la pág. 45.",p:"págs. 4-5 y 45",
+   model:"Respuesta libre: contraseñas robustas y distintas, no usar datos personales ni patrones, no apuntarlas sin cifrar, usar gestor y verificación en dos pasos."}]}
+ ],
+ poster:{suggest:"Tu contraseña es tu llave: no la repitas ni la regales",tips:["Una contraseña distinta y robusta para cada cuenta","Nada de fechas de nacimiento ni patrones","Activa la verificación en dos pasos"]}},
+
+2:{id:2,short:"Phishing y spam",title:"Cebos en el móvil y el correo",sub:"Phishing, vishing, smishing y spam",icon:"🎣",color:"#2f6fed",
+ refs:"Guía · págs. 7-9 y 13",
+ intro:"Un mensaje urgente, un premio increíble, un banco que te pide datos… Son <b>cebos</b> para que bajes la guardia. Vuestra misión: aprender a distinguir los tres tipos de mensajes fraudulentos y el spam, y a no picar.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"El phishing suele emplear el correo electrónico, las redes sociales o aplicaciones de mensajería instantánea.",a:true,why:"Ese es su canal habitual.",p:"pág. 8"},
+  {q:"El vishing se lleva a cabo mediante SMS.",a:false,why:"El vishing son llamadas de teléfono; los SMS son el canal del smishing.",p:"pág. 8"},
+  {q:"Estos mensajes suelen ser urgentes o atractivos para que no apliquemos el sentido común.",a:true,why:"Buscan que no nos lo pensemos dos veces.",p:"pág. 8"},
+  {q:"El spear phishing es un ataque dirigido a una persona en concreto.",a:true,why:"Recaban información previa sobre ella para maximizar el éxito.",p:"pág. 8"},
+  {q:"Si un correo promete un premio muy atractivo, lo mejor es pulsar el enlace para comprobar si es verdad.",a:false,why:"Una promoción demasiado atractiva es muy probablemente un fraude.",p:"pág. 9"},
+  {q:"Para evitar el spam conviene registrarse en ofertas con el correo principal.",a:false,why:"Nunca hay que utilizar la cuenta de correo principal para registrarse en ofertas o promociones.",p:"pág. 13"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cómo se llama?",desc:"Relacionad cada descripción con su ataque.",options:["Phishing","Vishing","Smishing","Spear phishing","Spam"],items:[
+  {q:"El engaño se realiza mediante llamadas de teléfono.",a:"Vishing",p:"pág. 8"},
+  {q:"El canal utilizado son los SMS.",a:"Smishing",p:"pág. 8"},
+  {q:"Suele emplear correo electrónico, redes sociales o mensajería instantánea.",a:"Phishing",p:"pág. 8"},
+  {q:"Ataque dirigido a una persona concreta, tras recabar información sobre ella.",a:"Spear phishing",p:"pág. 8"},
+  {q:"Envío de grandes cantidades de mensajes no solicitados, casi siempre publicitarios.",a:"Spam",p:"pág. 13"}]},
+ {id:"t3",type:"multi",title:"¿Cómo me protejo?",desc:"Marcad <b>solo</b> las pautas que recomienda la guía frente al phishing.",p:"pág. 9",items:[
+  {q:"Detectar errores gramaticales en el mensaje.",ok:true,why:"Pauta de la guía."},
+  {q:"Revisar que el enlace coincide con la dirección a la que apunta.",ok:true,why:"Pauta de la guía."},
+  {q:"Escribir nosotros la URL directamente en el navegador.",ok:true,why:"Sin copiar y pegar, según la guía."},
+  {q:"Comprobar el remitente o asegurarnos de que el teléfono es legítimo.",ok:true,why:"Pauta de la guía."},
+  {q:"No descargar adjuntos sin analizarlos previamente con el antivirus.",ok:true,why:"Pauta de la guía."},
+  {q:"No contestar nunca al mensaje y eliminarlo.",ok:true,why:"Pauta de la guía."},
+  {q:"En un caso de vishing, no ceder el control del equipo con ningún software de control remoto.",ok:true,why:"Lo indica la guía expresamente."},
+  {q:"Responder al mensaje para pedir más información.",ok:false,why:"La guía dice que no hay que contestar nunca."},
+  {q:"Copiar y pegar el enlace del mensaje en el navegador.",ok:false,why:"Hay que escribir la URL nosotros directamente."}]},
+ {id:"t4",type:"select",title:"¿Qué ataque es?",desc:"Identificad el ataque de cada situación.",options:["Phishing","Vishing","Smishing","Spear phishing","Spam"],items:[
+  {q:"Recibes un SMS de “tu banco” con un enlace para desbloquear tu cuenta.",a:"Smishing",p:"pág. 8"},
+  {q:"Te llaman diciendo que son del servicio técnico y te piden instalar un programa de control remoto.",a:"Vishing",p:"págs. 8-9"},
+  {q:"Un correo con el logo de una red social te pide, con urgencia, verificar tu cuenta en un enlace.",a:"Phishing",p:"pág. 8"},
+  {q:"A la directora de una empresa le llega un correo personalizado, con datos de su cargo y su trabajo, que le pide una transferencia urgente.",a:"Spear phishing",p:"pág. 8"},
+  {q:"Tu bandeja se llena de correos publicitarios que nunca has pedido.",a:"Spam",p:"pág. 13"}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {ctx:"Llega este mensaje: “¡HAS GANADO UN MÓVIL! Pulsa aquí en las próximas 24 horas para reclamar tu premio y confirma tus datos bancarios.”",
+   q:"¿Qué señales de alarma tiene el mensaje? ¿Qué haríais paso a paso?",hint:"Pensad en la urgencia, la promoción y las pautas de la pág. 9.",p:"págs. 8-9",
+   model:"Urgencia, promoción demasiado atractiva y petición de datos. No pulsar el enlace, revisar remitente y errores, no descargar nada, no contestar y eliminarlo."},
+  {q:"Explicad por qué no debemos usar nuestro correo principal para registrarnos en ofertas y qué otras medidas propone la guía contra el spam.",hint:"Mirad “¿Cómo me protejo?” de la pág. 13.",p:"pág. 13",
+   model:"Porque aumenta la probabilidad de recibir spam, que puede llevar phishing o malware. Además: configurar el filtro antispam e ignorar y eliminar los mensajes no deseados en otros medios."},
+  {q:"Redactad un protocolo de 4 pasos para actuar ante un mensaje sospechoso.",hint:"Combinad las pautas de la pág. 9.",p:"pág. 9",
+   model:"Respuesta libre: leer con calma, comprobar remitente y enlace, no descargar ni contestar, eliminarlo."}]}
+ ],
+ poster:{suggest:"Si te mete prisa, desconfía",tips:["Comprueba el remitente y el enlace","No descargues adjuntos sin analizarlos","No contestes: elimina el mensaje"]}},
+
+3:{id:3,short:"Ingeniería social",title:"Engaños dentro y fuera de la pantalla",sub:"Baiting, shoulder surfing, dumpster diving y fraudes online",icon:"🕵️",color:"#0c8599",
+ refs:"Guía · págs. 7 y 10-12, 14",
+ intro:"No todos los ataques empiezan con un virus: muchos empiezan con <b>engaño y manipulación</b>, a veces en el mundo físico. Vuestra misión: reconocer estas técnicas de ingeniería social y saber cómo protegerse.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"Los ataques de ingeniería social buscan que revelemos información personal o permitamos tomar control de nuestros dispositivos.",a:true,why:"Se basan en el engaño y la manipulación.",p:"pág. 7"},
+  {q:"El baiting usa un medio físico y nuestra curiosidad o avaricia.",a:true,why:"Se sirve de un cebo para que infectemos nuestros equipos o compartamos información.",p:"pág. 10"},
+  {q:"Es buena idea conectar a nuestro ordenador un USB que nos hemos encontrado, para ver de quién es.",a:false,why:"Hay que evitar conectar dispositivos desconocidos de almacenamiento externo.",p:"pág. 10"},
+  {q:"El shoulder surfing consiste en mirar “por encima del hombro” mientras usamos nuestros dispositivos.",a:true,why:"Definición de la guía.",p:"pág. 11"},
+  {q:"El dumpster diving solo busca documentos en papel, nunca dispositivos electrónicos.",a:false,why:"También buscan dispositivos electrónicos desechados con información sin borrar correctamente.",p:"pág. 12"},
+  {q:"Un filtro “anti-espía” en la pantalla ayuda a evitar que otros vean nuestro contenido.",a:true,why:"Es una medida física que recomienda la guía.",p:"pág. 11"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cómo se llama?",desc:"Relacionad cada descripción con su técnica.",options:["Baiting o gancho","Shoulder surfing","Dumpster diving","Fraudes online","Ingeniería social"],items:[
+  {q:"Buscar en nuestra basura información útil sobre nuestra persona o nuestra empresa.",a:"Dumpster diving",p:"pág. 12"},
+  {q:"Dejar USB infectados en lugares públicos con mucha afluencia de personas.",a:"Baiting o gancho",p:"pág. 10"},
+  {q:"Mirar la pantalla o el teclado de alguien en cafeterías, transportes o cajeros.",a:"Shoulder surfing",p:"pág. 11"},
+  {q:"Falsos préstamos, tiendas fraudulentas, falsos alquileres, falso soporte técnico o sextorsión.",a:"Fraudes online",p:"pág. 14"},
+  {q:"Conjunto de técnicas basadas en el engaño y la manipulación, a menudo paso previo a un ataque por malware.",a:"Ingeniería social",p:"pág. 7"}]},
+ {id:"t3",type:"multi",title:"Medidas de protección",desc:"Marcad <b>solo</b> las medidas que recomienda la guía para estas técnicas.",p:"págs. 10-12",items:[
+  {q:"No conectar a nuestros equipos dispositivos USB desconocidos.",ok:true,why:"Mejor defensa contra el baiting."},
+  {q:"Mantener el sistema y el antivirus actualizados y activados.",ok:true,why:"Recomendado contra el baiting."},
+  {q:"Desconfiar de promociones demasiado atractivas o promesas de webs poco fiables.",ok:true,why:"Válido para todos los ataques de ingeniería social."},
+  {q:"Comprobar que no hay nadie mirando, sobre todo al introducir datos personales.",ok:true,why:"Contra el shoulder surfing."},
+  {q:"Usar un gestor de contraseñas y la verificación en dos pasos.",ok:true,why:"Añaden una capa extra de seguridad."},
+  {q:"Destruir los documentos con una trituradora de papel.",ok:true,why:"Es la eliminación segura de información en formato físico."},
+  {q:"Seguir los pasos para eliminar de forma segura la información digital.",ok:true,why:"Es la única medida contra el dumpster diving."},
+  {q:"Tirar a la basura documentos con datos personales sin romperlos.",ok:false,why:"Es justo lo que aprovecha el dumpster diving."},
+  {q:"Aceptar premios de webs de concursos dando nuestros datos.",ok:false,why:"Es el cebo del baiting."}]},
+ {id:"t4",type:"select",title:"¿Qué técnica es?",desc:"Identificad la técnica de cada situación.",options:["Baiting o gancho","Shoulder surfing","Dumpster diving","Fraude online"],items:[
+  {q:"En el hall de un centro aparecen pendrives con la etiqueta “Notas finales” y alguien los conecta a su ordenador.",a:"Baiting o gancho",p:"pág. 10"},
+  {q:"Una persona sentada detrás de ti en el autobús apunta las claves que tecleas en tu móvil.",a:"Shoulder surfing",p:"pág. 11"},
+  {q:"Alguien recoge de un contenedor un ordenador viejo al que no se le borró bien la información.",a:"Dumpster diving",p:"pág. 12"},
+  {q:"Una web te ofrece un préstamo inmediato en menos de 24 horas a cambio de tus datos.",a:"Fraude online",p:"pág. 14"},
+  {q:"Un anuncio dice “¡Has ganado!” y te pide los datos para participar en un concurso.",a:"Baiting o gancho",p:"pág. 10"}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {ctx:"Lucas encuentra un pendrive en la puerta de un centro comercial. Tiene curiosidad y piensa conectarlo en casa para ver qué hay.",
+   q:"¿Qué ataque es? ¿Qué podría conseguir el atacante? ¿Qué debería hacer Lucas?",hint:"Mirad “¿Cuál es su objetivo?” y “¿Cómo me protejo?” del baiting.",p:"pág. 10",
+   model:"Baiting. Ejecutar malware para robar datos, tomar control del equipo o infectar la red. Lucas no debe conectarlo; mantener sistema y antivirus actualizados."},
+  {ctx:"Alba hace los deberes en una cafetería concurrida y, en su portátil, entra en la cuenta del banco con la gente sentada a su alrededor.",
+   q:"¿Qué riesgo corre y qué medidas recomienda la guía?",hint:"Mirad el apartado “¿Cómo me protejo?” del shoulder surfing.",p:"pág. 11",
+   model:"Shoulder surfing: pueden ver sus credenciales o datos. Evitar compartir información personal o acceder a cuentas en sitios públicos, comprobar que nadie mira, usar filtro anti-espía, gestor de contraseñas y verificación en dos pasos."},
+  {q:"Vuestro centro va a tirar ordenadores viejos y carpetas con papeles. Proponed un protocolo de eliminación segura de información.",hint:"Pensad en formato físico y en formato digital.",p:"pág. 12",
+   model:"Papel: trituradora. Dispositivos: eliminación segura de la información digital, sin quedarse con datos sin borrar correctamente."}]}
+ ],
+ poster:{suggest:"El mejor antivirus es tu sentido común",tips:["No conectes USB desconocidos","Cuidado con quien mira tu pantalla","Destruye lo que tiras: papel y datos"]}},
+
+4:{id:4,short:"Wifi y redes",title:"Cuidado con la wifi gratis",sub:"Redes trampa, man in the middle y sniffing",icon:"📶",color:"#8a3ffc",
+ refs:"Guía · págs. 15-16 y 28-29",
+ intro:"Una wifi pública parece un regalo… pero a veces es una trampa. Vuestra misión: aprender cómo los atacantes se interponen en nuestras conexiones y qué hábitos te mantienen a salvo cuando navegas fuera de casa.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"Una red wifi trampa se crea con un nombre igual o muy similar al de una red legítima.",a:true,why:"Es una red gemela de otra legítima y segura.",p:"pág. 16"},
+  {q:"Estos ataques suelen darse en lugares con una red wifi pública y mucha afluencia de usuarios.",a:true,why:"Así la red falsa pasa desapercibida.",p:"pág. 16"},
+  {q:"Si tras conectarte las webs solo usan http, debes detener tu actividad y desconectarte.",a:true,why:"Es uno de los indicativos de red falsa.",p:"pág. 16"},
+  {q:"Es recomendable que el móvil se conecte automáticamente a redes abiertas.",a:false,why:"Hay que desconectar la función de conexión automática a redes abiertas.",p:"pág. 16"},
+  {q:"En un ataque man in the middle, el atacante se sitúa entre nosotros y el servidor con el que nos comunicamos.",a:true,why:"Es lo que requiere este ataque.",p:"pág. 28"},
+  {q:"Los sniffers son virus que se reproducen por sí mismos.",a:false,why:"No son virus y por ello no pueden reproducirse por sí mismos.",p:"pág. 29"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cómo se llama?",desc:"Relacionad cada descripción con su concepto.",options:["Red trampa","Man in the middle","Sniffing","VPN","Protocolo https"],items:[
+  {q:"Red wifi gemela de una legítima, creada con software y hardware para que nos conectemos a ella.",a:"Red trampa",p:"pág. 16"},
+  {q:"El atacante intercepta, lee o manipula los datos que intercambiamos: mensajes, credenciales, transferencias.",a:"Man in the middle",p:"pág. 28"},
+  {q:"Técnica para escuchar todo lo que ocurre dentro de una red usando herramientas llamadas sniffers.",a:"Sniffing",p:"pág. 29"},
+  {q:"Opción recomendada si, en caso de necesidad, tenemos que conectarnos por una red wifi pública.",a:"VPN",p:"págs. 16 y 28"},
+  {q:"Protocolo que, junto con el certificado digital, deben tener las webs a las que accedamos.",a:"Protocolo https",p:"pág. 28"}]},
+ {id:"t3",type:"multi",title:"Señales y medidas",desc:"Marcad <b>solo</b> lo que la guía recoge como señal de red falsa o medida de protección.",p:"págs. 16 y 28",items:[
+  {q:"Existen dos redes con nombres iguales o muy similares (por ejemplo, una con la palabra “gratis”).",ok:true,why:"Primer indicativo de red falsa."},
+  {q:"Es probable que la red esté abierta o permita introducir cualquier contraseña.",ok:true,why:"Señal citada en la guía."},
+  {q:"Desconectar la conexión automática a redes abiertas.",ok:true,why:"Medida preventiva."},
+  {q:"No usar redes públicas para intercambiar información sensible, como datos bancarios.",ok:true,why:"Medida recomendada."},
+  {q:"Usar una VPN si necesitamos conectarnos.",ok:true,why:"Medida recomendada."},
+  {q:"Mantener el dispositivo y el software actualizados y usar contraseñas robustas.",ok:true,why:"Recomendado contra el man in the middle."},
+  {q:"Acceder solo a webs con https y certificado digital.",ok:true,why:"Buena práctica de navegación segura."},
+  {q:"Conectarse a la red que tenga más señal, sea cual sea.",ok:false,why:"No es una medida de la guía."},
+  {q:"Entrar en la cuenta del banco desde la wifi gratuita porque es rápido.",ok:false,why:"Es lo que la guía desaconseja."}]},
+ {id:"t4",type:"select",title:"¿Qué ataque es?",desc:"Identificad el ataque de cada situación.",options:["Red trampa","Man in the middle","Sniffing"],items:[
+  {q:"En un aeropuerto ves dos redes: “AEROPUERTO” y “AEROPUERTO gratis”, y te conectas a la segunda.",a:"Red trampa",p:"pág. 16"},
+  {q:"En un hotel, un atacante en la misma red intercepta los mensajes y credenciales que viajan entre tu móvil y el servidor.",a:"Man in the middle",p:"pág. 28"},
+  {q:"Un programa instalado en la red captura los paquetes de datos que circulan por ella para analizarlos.",a:"Sniffing",p:"pág. 29"},
+  {q:"Tras conectarte a una wifi de un centro comercial, las webs que abres solo usan http.",a:"Red trampa",p:"pág. 16"}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {ctx:"Nerea está en una estación con el móvil casi sin datos. Tiene que enviar un trabajo urgente y también quiere consultar su cuenta bancaria. Hay una wifi abierta llamada “Estación Gratis”.",
+   q:"¿Qué riesgos corre? ¿Qué le aconsejaríais según la guía?",hint:"Mirad los apartados de redes trampa y de man in the middle.",p:"págs. 16 y 28",
+   model:"Puede ser una red trampa o un man in the middle que robe datos bancarios o credenciales. No usar redes públicas para información sensible; si es una emergencia, usar VPN y solo webs https."},
+  {q:"Explicad en qué se parecen y en qué se diferencian la red trampa, el man in the middle y el sniffing.",hint:"Pensad en dónde se sitúa el atacante y qué busca.",p:"págs. 16, 28 y 29",
+   model:"Se parecen en que interceptan o espían nuestra actividad en una red para robar datos. Red trampa: wifi falsa gemela. MitM: el atacante se interpone. Sniffing: captura el tráfico con sniffers."},
+  {q:"Escribid una lista de 5 pasos que haréis siempre antes de conectaros a una wifi pública.",hint:"Usad las medidas de la tarea 3.",p:"págs. 16 y 28",
+   model:"Respuesta libre: comprobar nombres duplicados, no conectar automáticamente, evitar datos sensibles, usar VPN si es necesario, webs https."}]}
+ ],
+ poster:{suggest:"Wifi gratis, riesgo asegurado",tips:["Dos redes con el mismo nombre: sospecha","Nada de datos bancarios en wifi pública","Si tienes que conectarte, usa VPN y https"]}},
+
+5:{id:5,short:"Spoofing",title:"Identidades falsas",sub:"IP, web, email y DNS spoofing",icon:"🎭",color:"#c2255c",
+ refs:"Guía · págs. 17-21",
+ intro:"En el spoofing alguien <b>se hace pasar por otro</b>: una persona, una web o una entidad. Vuestra misión: conocer las cuatro modalidades y descubrir cómo detectarlas y evitarlas.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"El spoofing consiste en suplantar la identidad de una persona, una web o una entidad.",a:true,why:"Mediante técnicas de hacking de forma maliciosa.",p:"pág. 17"},
+  {q:"El spoofing se basa en tres partes: el atacante, la víctima y el sistema o entidad que se falsifica.",a:true,why:"Así lo explica la guía.",p:"pág. 17"},
+  {q:"En el IP spoofing el atacante falsea su dirección IP y la hace pasar por otra.",a:true,why:"Así se salta restricciones del router o del servidor.",p:"pág. 18"},
+  {q:"En el web spoofing, la web falsa puede usar una URL muy similar a la original.",a:true,why:"Es una copia del diseño de la web real.",p:"pág. 19"},
+  {q:"Si una web tiene https, ya no hace falta comprobar nada más.",a:false,why:"Aun teniéndolo, hay que comprobar que se trata de la web que dice ser.",p:"pág. 19"},
+  {q:"En el DNS spoofing, aunque escribas la URL correcta, el navegador puede llevarte a una web fraudulenta.",a:true,why:"El atacante habría modificado la DNS.",p:"pág. 21"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cuál es?",desc:"Relacionad cada descripción con su modalidad de spoofing.",options:["IP spoofing","Web spoofing","Email spoofing","DNS spoofing"],items:[
+  {q:"Suplantar la dirección de correo de una persona o entidad de confianza.",a:"Email spoofing",p:"pág. 20"},
+  {q:"Copia del diseño de una web real, incluso con una URL muy similar, para robar credenciales.",a:"Web spoofing",p:"pág. 19"},
+  {q:"Falsear la dirección IP para saltarse restricciones del router o del servidor.",a:"IP spoofing",p:"pág. 18"},
+  {q:"Modificar la DNS del router para redirigirnos siempre a una web elegida por el atacante.",a:"DNS spoofing",p:"pág. 21"},
+  {q:"Suele utilizarse para ataques DDoS.",a:"IP spoofing",p:"pág. 18"}]},
+ {id:"t3",type:"select",title:"¿Qué medida de protección corresponde?",desc:"Relacionad cada situación con la protección que recomienda la guía.",options:["Filtrar las direcciones IP en el firewall del router","Revisar con cuidado la URL y desconfiar de webs sin https","Usar firma digital o cifrado en los correos","Blindar el router: restringir conexiones remotas y cambiar contraseñas por defecto"],items:[
+  {q:"IP spoofing",a:"Filtrar las direcciones IP en el firewall del router",p:"pág. 18"},
+  {q:"Web spoofing",a:"Revisar con cuidado la URL y desconfiar de webs sin https",p:"pág. 19"},
+  {q:"Email spoofing",a:"Usar firma digital o cifrado en los correos",p:"pág. 20"},
+  {q:"DNS spoofing",a:"Blindar el router: restringir conexiones remotas y cambiar contraseñas por defecto",p:"pág. 21"}]},
+ {id:"t4",type:"multi",title:"Cómo reconocer una web falsa",desc:"Marcad <b>solo</b> los consejos correctos según la guía.",p:"pág. 19",items:[
+  {q:"Revisar con mucho cuidado la URL para identificar diferencias con la original.",ok:true,why:"Es la recomendación principal."},
+  {q:"Desconfiar de las webs sin https ni certificados digitales.",ok:true,why:"Recomendado en la guía."},
+  {q:"Aunque tenga https y certificado, comprobar que se trata de la web que dice ser.",ok:true,why:"Recomendado en la guía."},
+  {q:"Confiar en una web porque su diseño es idéntico al de la original.",ok:false,why:"La web falsa es precisamente una copia del diseño."},
+  {q:"Pulsar el enlace recibido para ver si funciona antes de revisarlo.",ok:false,why:"Suele llegar en forma de enlace: se debe revisar antes."}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {ctx:"Un correo que parece de un banco te pide entrar en “www.mi-banco-segur0.example” para confirmar tus claves.",
+   q:"¿Qué tipos de spoofing pueden estar implicados? ¿Qué revisaríais?",hint:"Pensad en el remitente y en la URL.",p:"págs. 19-20",
+   model:"Email spoofing (suplanta al remitente) y web spoofing (URL parecida). Revisar remitente, URL (“segur0”), https/certificado y analizar el contenido como un phishing."},
+  {ctx:"Un compañero dice que, aunque escribe bien la dirección de su banco, siempre le sale otra web distinta.",
+   q:"¿Qué puede estar pasando? ¿Qué medidas aplicaríais?",hint:"Mirad el DNS spoofing.",p:"pág. 21",
+   model:"DNS spoofing: el router puede estar infectado y la DNS modificada. Blindar el router, restringir conexiones remotas, cambiar contraseñas por defecto e identificar webs fraudulentas."},
+  {q:"Explicad con un ejemplo cotidiano qué es suplantar una identidad y cómo se relaciona con la ingeniería social.",hint:"Recordad que el web spoofing se apoya en otros ataques.",p:"págs. 17 y 19",
+   model:"Respuesta libre: p. ej. alguien que se hace pasar por tu banco; el atacante se sirve de la ingeniería social para que accedamos al enlace falso."}]}
+ ],
+ poster:{suggest:"No todo el que se parece a tu banco es tu banco",tips:["Revisa la URL letra a letra","Comprueba el remitente de los correos","Blinda tu router"]}},
+
+6:{id:6,short:"Ataques a webs y redes",title:"Galletas, avalanchas y puertas abiertas",sub:"Cookies, DDoS, inyección SQL y escaneo de puertos",icon:"🍪",color:"#a67c00",
+ refs:"Guía · págs. 22-27",
+ intro:"Detrás de cada web hay cookies, servidores, bases de datos y puertos. Vuestra misión: entender cómo se ataca cada uno de ellos, qué consecuencias tiene para los usuarios y qué podemos hacer (¡y qué no!) para protegernos.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"Las cookies son pequeños ficheros con información de las páginas que hemos visitado.",a:true,why:"Ayudan a navegar de forma más rápida.",p:"pág. 22"},
+  {q:"El robo de cookies aprovecha la falta de seguridad de los protocolos http.",a:true,why:"Así el atacante puede identificarse como la víctima.",p:"pág. 23"},
+  {q:"El envenenamiento de cookies permite, por ejemplo, modificar el precio pagado por un artículo en una tienda online.",a:true,why:"Es el ejemplo que da la guía.",p:"pág. 23"},
+  {q:"Un ataque DDoS se lanza desde un único equipo.",a:false,why:"Se ataca el servidor desde muchos equipos diferentes al mismo tiempo.",p:"pág. 24"},
+  {q:"Como usuarios podemos hacer mucho para prevenir una inyección SQL.",a:false,why:"No podemos hacer mucho: depende de la seguridad implantada por el servicio web.",p:"pág. 26"},
+  {q:"El escaneo de puertos analiza qué puertos de una máquina están abiertos, cerrados o protegidos.",a:true,why:"Es el proceso de portscan.",p:"pág. 27"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cómo se llama?",desc:"Relacionad cada descripción con su ataque.",options:["Ataque a cookies","Ataque DDoS","Inyección SQL","Escaneo de puertos"],items:[
+  {q:"Insertar líneas de código malicioso en una aplicación web vinculada a una base de datos.",a:"Inyección SQL",p:"pág. 26"},
+  {q:"Atacar un servidor desde muchos equipos al mismo tiempo para que deje de funcionar.",a:"Ataque DDoS",p:"pág. 24"},
+  {q:"Robo o modificación de la información almacenada en pequeños ficheros de navegación.",a:"Ataque a cookies",p:"pág. 22"},
+  {q:"Analizar automáticamente los puertos de una máquina conectada a la red.",a:"Escaneo de puertos",p:"pág. 27"},
+  {q:"No se propaga: se lanza desde dispositivos previamente infectados.",a:"Ataque DDoS",p:"pág. 24"}]},
+ {id:"t3",type:"multi",title:"Cuidado con las cookies",desc:"Marcad <b>solo</b> las pautas que recomienda la guía.",p:"pág. 23",items:[
+  {q:"Mantener actualizado el navegador y sus complementos, descargándolos de sitios oficiales.",ok:true,why:"Pauta de la guía."},
+  {q:"Eliminar cada cierto tiempo los datos de navegación (cookies, historial, caché).",ok:true,why:"Pauta de la guía."},
+  {q:"Revisar detenidamente las notificaciones o mensajes antes de aceptarlos.",ok:true,why:"Pauta de la guía."},
+  {q:"Usar el modo incógnito para intercambiar información sensible.",ok:true,why:"Pauta de la guía."},
+  {q:"No guardar las contraseñas en el navegador y usar un gestor de contraseñas.",ok:true,why:"Pauta de la guía."},
+  {q:"Aceptar todas las notificaciones que aparecen al entrar en una web.",ok:false,why:"Hay que revisarlas antes de aceptarlas."},
+  {q:"Guardar todas las contraseñas en el navegador para ir más rápido.",ok:false,why:"Es lo contrario de lo que recomienda la guía."}]},
+ {id:"t4",type:"select",title:"¿Qué ataque es?",desc:"Identificad el ataque de cada situación.",options:["Ataque a cookies","Ataque DDoS","Inyección SQL","Escaneo de puertos"],items:[
+  {q:"Una web de venta de entradas deja de funcionar porque recibe peticiones de miles de equipos a la vez.",a:"Ataque DDoS",p:"pág. 24"},
+  {q:"Aprovechando que una web usa http, un atacante recibe la cookie de tu sesión y se hace pasar por ti.",a:"Ataque a cookies",p:"pág. 23"},
+  {q:"Un atacante introduce código malicioso en una aplicación web y accede a la base de datos de usuarios.",a:"Inyección SQL",p:"pág. 26"},
+  {q:"Un programa comprueba qué puertos están abiertos en el router de una casa.",a:"Escaneo de puertos",p:"pág. 27"}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {q:"Explicad cómo podemos convertirnos en cómplices de un ataque DDoS sin saberlo y qué consecuencias tiene para un servicio web.",hint:"Pensad en las botnets y en las consecuencias para los servicios.",p:"pág. 24",
+   model:"Si nuestro equipo está infectado puede formar parte de una botnet. Para el servicio: pérdida de reputación, suspensión del servicio y pérdidas económicas."},
+  {q:"Vuestra familia tiene un router en casa. Enumerad medidas para protegerlo frente al escaneo de puertos.",hint:"Mirad “¿Cómo me protejo?” de la pág. 27.",p:"pág. 27",
+   model:"Configurarlo correctamente, filtrado MAC, firewall activado, controlar los puertos abiertos y mantenerlo actualizado."},
+  {q:"Un compañero afirma que “las cookies son virus”. Corregidle con ayuda de la guía.",hint:"Qué son las cookies y cuándo suponen un riesgo.",p:"págs. 22-23",
+   model:"Las cookies son pequeños ficheros con información de navegación para ir más rápido; el riesgo aparece con protocolos http, donde pueden robarse o modificarse."}]}
+ ],
+ poster:{suggest:"Tu router y tu navegador también necesitan protección",tips:["Borra de vez en cuando tus cookies","Usa modo incógnito para lo sensible","Router actualizado y firewall activado"]}},
+
+7:{id:7,short:"Malware I",title:"Virus, gusanos y otros bichos",sub:"Virus, adware, spyware, gusano, rootkit, botnet y criptojacking",icon:"🦠",color:"#2b8a3e",
+ refs:"Guía · págs. 30-33, 39-41 y 43",
+ intro:"El <b>malware</b> son programas maliciosos que dañan un sistema y atentan contra nuestra privacidad. Cada tipo actúa de una forma distinta. Vuestra misión: conocer a siete de estos “bichos”, cómo se propagan y qué hábitos los frenan.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"Los ataques por malware se sirven de programas maliciosos que realizan acciones dañinas en un sistema y contra nuestra privacidad.",a:true,why:"Definición de la guía.",p:"pág. 30"},
+  {q:"Las medidas de protección son muy similares para todos los tipos de malware.",a:true,why:"Se basan en mantener activas y actualizadas las herramientas de protección antimalware.",p:"pág. 30"},
+  {q:"Un virus está diseñado para copiarse a sí mismo y propagarse a tantos dispositivos como pueda.",a:true,why:"Definición de la guía.",p:"pág. 31"},
+  {q:"El adware suele instalarse junto con otros programas legítimos que aceptamos sin darnos cuenta.",a:true,why:"Es su vía de propagación.",p:"pág. 32"},
+  {q:"El criptojacking busca robar nuestros datos personales.",a:false,why:"No tiene interés en nuestros datos: usa nuestros recursos para minar criptomonedas.",p:"pág. 43"},
+  {q:"Un gusano se replica, infecta otros dispositivos y consume recursos del sistema.",a:true,why:"Puede reducir el rendimiento o empeorar la conexión.",p:"pág. 39"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cómo se llama?",desc:"Relacionad cada descripción con su tipo de malware.",options:["Virus","Adware","Spyware","Gusano","Rootkit","Botnet","Criptojacking"],items:[
+  {q:"Software diseñado para mostrarnos anuncios no deseados de forma masiva.",a:"Adware",p:"pág. 32"},
+  {q:"Supervisa toda nuestra actividad y la comparte con un usuario remoto; puede grabar con la cámara o el micrófono.",a:"Spyware",p:"pág. 33"},
+  {q:"Conjunto de herramientas para acceder de forma ilícita a un sistema y ocultar archivos, procesos o credenciales.",a:"Rootkit",p:"pág. 40"},
+  {q:"Red de dispositivos infectados y controlados de forma remota por uno o varios ciberdelincuentes.",a:"Botnet",p:"pág. 41"},
+  {q:"Utiliza nuestros dispositivos sin consentimiento para extraer criptomonedas.",a:"Criptojacking",p:"pág. 43"},
+  {q:"Se replica e infecta otros dispositivos; puede notarse en un menor rendimiento o peor conexión.",a:"Gusano",p:"pág. 39"},
+  {q:"Copia de sí mismo que se propaga por aplicaciones, correo o memorias USB y puede eliminar o corromper archivos.",a:"Virus",p:"pág. 31"}]},
+ {id:"t3",type:"multi",title:"Consecuencias de una infección",desc:"Marcad <b>solo</b> las consecuencias que recoge la guía para estos tipos de malware.",p:"págs. 31-33, 39-43",items:[
+  {q:"Modificar o eliminar archivos almacenados en el equipo.",ok:true,why:"Consecuencia de los virus."},
+  {q:"Bajada de rendimiento y mal funcionamiento del dispositivo.",ok:true,why:"Consecuencia del adware."},
+  {q:"Capturas de aplicaciones, historial de navegación y grabaciones con cámara o micrófono.",ok:true,why:"Consecuencia del spyware."},
+  {q:"Consumo del ancho de banda y peor conexión.",ok:true,why:"Consecuencia de los gusanos."},
+  {q:"Ocultación de archivos, procesos o credenciales para que no podamos encontrarlos.",ok:true,why:"Objetivo del rootkit."},
+  {q:"Aumento de la factura de la luz o reducción de la vida útil del dispositivo.",ok:true,why:"Consecuencia del criptojacking."},
+  {q:"El ordenador va más rápido porque el malware lo optimiza.",ok:false,why:"Todo lo contrario: suele reducirse el rendimiento."},
+  {q:"Los virus solo se transmiten por internet, nunca por memorias USB.",ok:false,why:"También se transmiten por dispositivos extraíbles, como memorias USB."}]},
+ {id:"t4",type:"select",title:"¿Qué malware es?",desc:"Identificad el malware de cada situación.",options:["Virus","Adware","Spyware","Gusano","Botnet","Criptojacking","Rootkit"],items:[
+  {q:"Tras instalar un programa gratuito, el navegador se llena de anuncios y ventanas emergentes.",a:"Adware",p:"pág. 32"},
+  {q:"Una web usa sin permiso el ancho de banda de tu equipo para extraer criptomonedas y todo va lentísimo.",a:"Criptojacking",p:"pág. 43"},
+  {q:"Tu equipo participa, sin que lo sepas, en un ataque a un servidor porque forma parte de una red de dispositivos infectados.",a:"Botnet",p:"pág. 41"},
+  {q:"Un programa registra tu actividad, hace capturas y la envía a un atacante.",a:"Spyware",p:"pág. 33"},
+  {q:"Un atacante mantiene acceso a un sistema y oculta archivos y procesos para que no podamos encontrarlos.",a:"Rootkit",p:"pág. 40"}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {ctx:"Marcos instala un programa descargado de una web no oficial. Desde entonces su ordenador muestra anuncios sin parar y va más lento.",
+   q:"¿Qué ha pasado? ¿Cómo podía haberlo evitado? ¿Qué debe mirar durante una instalación?",hint:"Mirad “¿Cómo me protejo?” del adware.",p:"pág. 32",
+   model:"Adware que se instaló junto al programa. Evitar descargas de sitios no oficiales o software pirata, prestar atención a los pasos y casillas de programas adicionales (Instalación avanzada), mantener herramientas de protección actualizadas."},
+  {q:"El criptojacking no roba datos personales, pero sigue siendo un problema. Explicad por qué.",hint:"Pensad en recursos, rendimiento y consumo.",p:"pág. 43",
+   model:"Consume recursos que pueden paralizar otros procesos, impedir usar el equipo con normalidad, aumentar la factura de la luz o reducir la vida útil del dispositivo."},
+  {q:"Diseñad un plan de 5 medidas comunes para protegernos de todos estos tipos de malware.",hint:"Repasad las secciones “¿Cómo me protejo?” de las págs. 30-33 y 39-43.",p:"págs. 30-43",
+   model:"Antivirus y firewall activos y actualizados, sistema actualizado, no descargar archivos maliciosos, evitar webs fraudulentas y wifi públicas, contraseñas robustas."}]}
+ ],
+ poster:{suggest:"Antivirus activo, sistema al día",tips:["No descargues de sitios no oficiales","Mira bien los pasos de instalación","Mantén antivirus y firewall actualizados"]}},
+
+8:{id:8,short:"Malware II",title:"Troyanos y falsos amigos",sub:"Troyanos, backdoors, keyloggers, stealers, ransomware, rogueware y apps maliciosas",icon:"🐴",color:"#c92a2a",
+ refs:"Guía · págs. 34-38, 42, 44 y 45",
+ intro:"Algunos programas maliciosos se <b>disfrazan</b> de algo legítimo: una película, un antivirus, una app famosa. Vuestra misión: reconocer a estos falsos amigos y aprender las buenas prácticas con las que la guía cierra el tema.",
+ tasks:[
+ {id:"t1",type:"tf",title:"Calentamiento: ¿verdadero o falso?",desc:"Decidid en pareja y pulsad <b>Comprobar</b>.",items:[
+  {q:"Los troyanos suelen camuflarse como un software legítimo.",a:true,why:"Así infectan nuestro equipo.",p:"pág. 34"},
+  {q:"Un backdoor permite al ciberdelincuente tomar el control del equipo de forma remota.",a:true,why:"Se suele usar para formar una botnet.",p:"pág. 35"},
+  {q:"Un keylogger puede estar basado en software o en hardware, como un USB.",a:true,why:"Registra cada tecla pulsada sin nuestro consentimiento.",p:"pág. 36"},
+  {q:"El ransomware cifra el acceso al dispositivo o a los discos duros y exige un rescate.",a:true,why:"A cambio de recuperar el control y la información.",p:"pág. 38"},
+  {q:"El rogueware simula ser un antivirus y nos invita a descargar un supuesto software que soluciona un problema.",a:true,why:"Definición de la guía.",p:"pág. 42"},
+  {q:"Las apps maliciosas nunca pueden saltarse los filtros de seguridad de las tiendas oficiales.",a:false,why:"En ocasiones pueden saltárselos, por eso hay que revisar los permisos.",p:"pág. 44"}]},
+ {id:"t2",type:"select",title:"Investiga: ¿cómo se llama?",desc:"Relacionad cada descripción con su tipo de malware.",options:["Troyano","Backdoor","Keylogger","Stealer","Ransomware","Rogueware","App maliciosa"],items:[
+  {q:"Se camufla como software legítimo para infectar nuestro equipo.",a:"Troyano",p:"pág. 34"},
+  {q:"Puerta trasera que permite controlar el equipo remotamente y crear una red zombi.",a:"Backdoor",p:"pág. 35"},
+  {q:"Registra cada tecla que se pulsa en un equipo.",a:"Keylogger",p:"pág. 36"},
+  {q:"Analiza los programas instalados y las credenciales almacenadas para compartirlas con el atacante.",a:"Stealer",p:"pág. 37"},
+  {q:"Cifra el acceso al dispositivo y pide un rescate.",a:"Ransomware",p:"pág. 38"},
+  {q:"Simula ser un antivirus y alerta de un problema que hay que corregir.",a:"Rogueware",p:"pág. 42"},
+  {q:"Se hace pasar por una app legítima o emula una de éxito y pide permisos abusivos.",a:"App maliciosa",p:"pág. 44"}]},
+ {id:"t3",type:"multi",title:"Buenas prácticas",desc:"Marcad <b>solo</b> lo que la guía recomienda (págs. 34-45).",p:"págs. 34-45",items:[
+  {q:"Mantener el equipo actualizado y el antivirus activado.",ok:true,why:"Medida común contra los troyanos."},
+  {q:"Evitar ejecutar archivos o enlaces y utilizar USB de dudosa procedencia.",ok:true,why:"Medida contra los troyanos."},
+  {q:"Confiar solo en herramientas de seguridad legítimas.",ok:true,why:"Mejor protección contra el rogueware."},
+  {q:"Descargar aplicaciones solo de sitios oficiales como Google Play o App Store.",ok:true,why:"Imprescindible frente a las apps maliciosas."},
+  {q:"Dar solo los permisos imprescindibles a las aplicaciones.",ok:true,why:"Lo recuerda el decálogo."},
+  {q:"Si se sospecha de una app maliciosa, desinstalarla del dispositivo.",ok:true,why:"Es lo primero que indica la guía."},
+  {q:"Hacer copias de seguridad de la información.",ok:true,why:"Minimizan el impacto de un posible ciberataque."},
+  {q:"Pulsar en el aviso “Tu equipo está infectado” para solucionarlo.",ok:false,why:"Es justo lo que busca el rogueware."},
+  {q:"Descargar apps desde enlaces que llegan por mensajes.",ok:false,why:"Deben descargarse solo de tiendas oficiales."}]},
+ {id:"t4",type:"select",title:"¿Qué malware es?",desc:"Identificad el malware de cada situación.",options:["Troyano","Backdoor","Keylogger","Stealer","Ransomware","Rogueware","App maliciosa"],items:[
+  {q:"Mientras navegas, una ventana dice “Su equipo está infectado, pulse aquí para limpiarlo” y te hace descargar un programa.",a:"Rogueware",p:"pág. 42"},
+  {q:"Todos los archivos de tu ordenador aparecen cifrados y recibes un correo con instrucciones para pagar.",a:"Ransomware",p:"pág. 38"},
+  {q:"Descargas desde una web externa una app “gemela” de otra famosa y te pide permisos que no necesita.",a:"App maliciosa",p:"pág. 44"},
+  {q:"Un USB que conectaste registra todo lo que escribes.",a:"Keylogger",p:"pág. 36"},
+  {q:"Un programa descargado con una película pirata analiza las contraseñas guardadas en tu equipo y las envía.",a:"Stealer",p:"pág. 37"},
+  {q:"Un atacante puede crear, eliminar y copiar archivos de tu equipo y usarlo para formar una red zombi.",a:"Backdoor",p:"pág. 35"}]},
+ {id:"t5",type:"open",title:"Casos para analizar",desc:"Respondedlos con la información de la guía.",min:60,items:[
+  {ctx:"Alba recibe un correo con un archivo adjunto llamado “Factura.zip”. Lo abre y, al rato, todos sus documentos están bloqueados y aparece un mensaje que le pide dinero.",
+   q:"¿Qué tipo de malware es y cómo actúa? ¿Qué medidas de prevención recoge la guía? ¿Dónde puede pedir ayuda?",hint:"Mirad el ransomware (pág. 38) y el decálogo (pág. 45).",p:"págs. 38 y 45",
+   model:"Ransomware (troyano): cifra archivos y exige un rescate. Prevención: equipo actualizado y antivirus activado, no ejecutar archivos o enlaces dudosos, copias de seguridad. Ayuda: línea gratuita 017 de INCIBE."},
+  {q:"Antes de instalar una app, ¿qué comprobaríais? Redactad una lista de verificación de 4 puntos.",hint:"Mirad las apps maliciosas y el decálogo.",p:"págs. 44-45",
+   model:"Tienda oficial, permisos imprescindibles, desconfiar de apps que imitan a otras, tener copias de seguridad/dispositivo protegido."},
+  {q:"Elegid cinco consejos del decálogo de buenas prácticas y explicad por qué los consideráis más importantes.",hint:"Leed la pág. 45 completa.",p:"pág. 45",
+   model:"Respuesta libre basada en: antivirus, actualizaciones, contraseñas robustas y verificación en dos pasos, desconfiar de adjuntos y promociones, webs https, descargas oficiales, evitar wifi públicas, no compartir información personal, copias de seguridad."}]}
+ ],
+ poster:{suggest:"Si te asusta y te mete prisa, es un engaño",tips:["Descarga solo de tiendas oficiales","Haz copias de seguridad","Ayuda gratuita: 017 (INCIBE)"]}}
+};
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DOC = /[?&]docente=1/.test(location.search);
+const KEY = 'ciberataques_v1';
+const app = $('#app');
+let warned = false;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),4200);}
+
+function blank(){return {pair:{n1:'',n2:'',curso:'',num:''},view:'home',act:null,byAct:{}};}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.pair)return j;}catch(e){}return blank();}
+let S = load();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));}
+  catch(e){
+    try{const c=JSON.parse(JSON.stringify(S));Object.values(c.byAct).forEach(a=>{a.images=[];});localStorage.setItem(KEY,JSON.stringify(c));
+      if(!warned){warned=true;toast('Las imágenes pesan mucho para guardarse en el navegador: no cierres la página antes de descargar el PDF.');}
+    }catch(e2){}
+  }
+}
+function A(n){n=n||S.act;if(!S.byAct[n])S.byAct[n]={answers:{},checked:{},score:{},attempts:{},hints:{},images:[],poster:{slogan:'',tips:['','',''],img:null},conc:{aprendido:'',compromiso:''}};return S.byAct[n];}
+
+function tryLoad(base,cb){
+  const ex=['jpg','jpeg','png','webp'];let i=0;
+  (function next(){if(i>=ex.length)return;const src=base+'.'+ex[i++];const im=new Image();im.onload=()=>cb(src,im);im.onerror=next;im.src=src;})();
+}
+const GAL={};
+function loadGallery(n){
+  if(GAL[n])return;GAL[n]=[];
+  for(let k=1;k<=GALERIA_N;k++){
+    tryLoad(`${CONFIG.carpetaImg}a${n}-${k}`,src=>{GAL[n].push({k,src});GAL[n].sort((a,b)=>a.k-b.k);if(S.view==='act'&&S.act===n)refreshChooser();});
+  }
+}
+
+/* =====================================================================
+   VISTA: INICIO
+   ===================================================================== */
+function pairHTML(){
+  const p=S.pair;
+  return `<div class="fields">
+   <div><label class="f">Alumno/a 1<input type="text" data-do="pair" data-f="n1" value="${esc(p.n1)}" placeholder="Nombre y apellidos"></label></div>
+   <div><label class="f">Alumno/a 2<input type="text" data-do="pair" data-f="n2" value="${esc(p.n2)}" placeholder="Nombre y apellidos"></label></div>
+   <div><label class="f">Curso y grupo<input type="text" data-do="pair" data-f="curso" value="${esc(p.curso)}" placeholder="Ej.: 4.º ESO B"></label></div>
+  </div>`;
+}
+function cardHTML(n){
+  const a=ACTS[n];
+  return `<button class="acard" data-do="go" data-act="${n}" style="--c:${a.color}">
+    <div class="cover" id="cov${n}" style="background-color:${a.color}"><span>${a.icon}</span></div>
+    <div class="body"><small>Actividad ${n} · ${esc(a.refs.replace('Guía · ',''))}</small><h3>${esc(a.title)}</h3><small>${esc(a.sub)}</small><br><span class="go" style="background:${a.color}">Empezar →</span></div>
+  </button>`;
+}
+function homeHTML(){
+  return `
+  <section class="hero">
+    <h1>Ciberataques: ¡conócelos para pararlos!</h1>
+    <p>Trabajaréis por parejas con la <b>Guía de ciberataques</b> (INCIBE · OSI). Cada pareja tiene una actividad: la completáis con la información de la guía y al final descargáis un PDF para entregar.</p>
+    <div class="steps">
+      <div><b>1</b>Escribid vuestros nombres</div>
+      <div><b>2</b>Obtened vuestra actividad</div>
+      <div><b>3</b>Completad las tareas con la guía abierta</div>
+      <div><b>4</b>Descargad el PDF y entregadlo</div>
+    </div>
+  </section>
+  <section class="card team">
+    <h2 style="margin-top:0">👥 Vuestra pareja</h2>
+    ${pairHTML()}
+    <div class="row">
+      <div style="max-width:200px"><label class="f">Nº de pareja (os lo dirá el profesorado)<input type="number" min="1" max="99" data-do="pair" data-f="num" value="${esc(S.pair.num)}"></label></div>
+      <button class="btn" data-do="assign">🎯 Asignarme mi actividad</button>
+      ${S.act?`<button class="btn alt" data-do="go" data-act="${S.act}">↩ Continuar con la actividad ${S.act}</button>`:''}
+    </div>
+    <p class="note">La actividad se asigna según el nº de pareja (1→A1, 2→A2 … 8→A8, 9→A1…). También podéis pulsar directamente una tarjeta si el profesorado os lo indica. Vuestro avance se guarda automáticamente en este navegador.</p>
+  </section>
+  <h2>Las ocho actividades</h2>
+  <div class="grid">${Array.from({length:NACT},(_,i)=>cardHTML(i+1)).join('')}</div>
+  <section class="card" style="margin-top:1.4rem">
+    <h3>¿Cómo se trabaja?</h3>
+    <ul><li>Repartíos el trabajo: <b>una persona lidera las tareas 1 a 3 y la otra las siguientes</b>, pero revisad todo juntos.</li>
+    <li>Tendréis tareas <b>autocorregibles</b>, <b>casos</b> para razonar, un <b>cartel</b> para vuestra campaña y la opción de <b>adjuntar imágenes</b>.</li>
+    <li>Usad siempre la guía: en cada tarea veréis la página donde encontrar la información.</li></ul>
+  </section>`;
+}
+
+/* =====================================================================
+   VISTA: ACTIVIDAD
+   ===================================================================== */
+function pg(p){return p?`<span class="pg">📖 ${esc(p)}</span>`:'';}
+function head(t,i){return `<div class="th"><span class="num">${i+1}</span><div><h3>${esc(t.title)}</h3>${t.desc?`<p class="desc">${t.desc}</p>`:''}</div></div>`;}
+function key(t){return S.act+'.'+t.id;}
+
+function taskHTML(t,i){
+  const k=key(t),a=A(),chk=a.checked[k],ans=a.answers[k]||{};
+  let body='';
+  if(t.type==='tf'){
+    body=t.items.map((it,j)=>{const v=ans[j];const st=chk&&v!==undefined?(v===it.a?'ok':'bad'):'';
+      return `<div class="item ${st}"><p><b>${j+1}.</b> ${esc(it.q)}</p>
+       <div class="vf"><button data-do="tf" data-k="${k}" data-i="${j}" data-v="1" class="${v===true?'sel':''}">Verdadero</button><button data-do="tf" data-k="${k}" data-i="${j}" data-v="0" class="${v===false?'sel':''}">Falso</button></div>
+       ${st?`<div class="fb">${st==='ok'?'✅ <b>Correcto.</b>':'❌ <b>Revisa esta.</b>'} ${esc(it.why)} ${pg(it.p)}</div>`:''}</div>`;}).join('');
+  }else if(t.type==='select'){
+    const att=a.attempts[k]||0;
+    body=t.items.map((it,j)=>{const v=ans[j]||'';const st=chk&&v?(v===it.a?'ok':'bad'):'';
+      return `<div class="item ${st}"><p><b>${j+1}.</b> ${esc(it.q)}</p>
+       <select data-do="sel" data-k="${k}" data-i="${j}"><option value="">— elige —</option>${t.options.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>
+       ${st?`<div class="fb">${st==='ok'?'✅ <b>Correcto.</b>':`❌ Vuelve a mirar la guía ${pg(it.p)}${att>=2?` · Respuesta: <b>${esc(it.a)}</b>`:''}`}</div>`:''}</div>`;}).join('');
+  }else if(t.type==='multi'){
+    body=`<p class="note">${pg(t.p)}</p>`+t.items.map((it,j)=>{const v=!!ans[j];const st=chk?((v===it.ok)?'ok':'bad'):'';
+      return `<div class="item ${st}"><label class="chk"><input type="checkbox" data-do="mul" data-k="${k}" data-i="${j}" ${v?'checked':''}><span>${esc(it.q)}</span></label>
+       ${st?`<div class="fb">${st==='ok'?'✅':'❌'} ${esc(it.why)}</div>`:''}</div>`;}).join('');
+  }else if(t.type==='open'){
+    body=t.items.map((it,j)=>{const v=ans[j]||'';const hk=k+'.'+j;
+      return `<div class="item">${it.ctx?`<div class="ctx">${esc(it.ctx)}</div>`:''}<p><b>${j+1}.</b> ${esc(it.q)} ${pg(it.p)}</p>
+       <textarea data-do="open" data-k="${k}" data-i="${j}" placeholder="Escribid aquí vuestra respuesta (mínimo ${t.min} caracteres)…">${esc(v)}</textarea>
+       <div class="count"><span id="c-${k}-${j}">${v.trim().length}</span>/${t.min} mín.</div>
+       <button class="mini" data-do="hint" data-k="${hk}">💡 ${a.hints[hk]?'Ocultar pista':'Ver pista'}</button>
+       ${a.hints[hk]?`<div class="hint">${esc(it.hint)}</div>`:''}
+       ${DOC?`<div class="teacher"><b>Solución orientativa (docente):</b> ${esc(it.model)}</div>`:''}</div>`;}).join('');
+  }
+  let foot='';
+  if(t.type!=='open'){
+    const s=a.score[k];
+    foot=`<div class="row" style="margin-top:.6rem"><button class="btn" data-do="check" data-k="${k}">✔ Comprobar</button>${chk&&s?`<span class="res" style="color:${s.ok===s.total?'var(--ok)':'var(--bad)'}">${s.ok}/${s.total} aciertos${s.ok===s.total?' 🎉':''}</span>`:''}</div>`;
+    if(DOC)foot+=`<div class="teacher"><b>Solución (docente):</b> ${solText(t)}</div>`;
+  }
+  return `<section class="task ${isDone(t)?'done':''}" id="task-${k}">${head(t,i)}${body}${foot}</section>`;
+}
+function solText(t){
+  if(t.type==='tf')return t.items.map((x,i)=>`${i+1}→${x.a?'V':'F'}`).join(' · ');
+  if(t.type==='select')return t.items.map((x,i)=>`${i+1}→${esc(x.a)}`).join(' · ');
+  if(t.type==='multi')return t.items.map((x,i)=>`${i+1}→${x.ok?'sí':'no'}`).join(' · ');
+  return '';
+}
+function isDone(t){
+  const a=A(),k=key(t),ans=a.answers[k]||{};
+  if(t.type==='tf'||t.type==='select')return !!a.checked[k]&&t.items.every((_,j)=>ans[j]!==undefined&&ans[j]!=='');
+  if(t.type==='multi')return !!a.checked[k];
+  if(t.type==='open')return t.items.every((_,j)=>(ans[j]||'').trim().length>=t.min);
+  return false;
+}
+function posterDone(){const p=A().poster;return p.slogan.trim().length>=5&&p.tips.filter(x=>x.trim().length>2).length>=2;}
+function concDone(){const c=A().conc;return c.aprendido.trim().length>=30&&c.compromiso.trim().length>=30;}
+function progress(){
+  const act=ACTS[S.act];let done=act.tasks.filter(isDone).length;if(posterDone())done++;if(concDone())done++;
+  const total=act.tasks.length+2;return {done,total,pct:Math.round(done/total*100)};
+}
+function updateProgress(){
+  if(S.view!=='act')return;const p=progress();
+  const f=$('#barfill'),l=$('#barlabel');if(f)f.style.width=p.pct+'%';if(l)l.textContent=`${p.done}/${p.total} · ${p.pct}%`;
+  const fp=$('#finPct');if(fp)fp.textContent=p.pct+'%';
+  const fs=$('#finScore');if(fs){const s=scoreTotals();fs.textContent=s.total?`${s.ok}/${s.total}`:'—';}
+}
+function scoreTotals(){const a=A(),act=ACTS[S.act];let ok=0,total=0;act.tasks.forEach(t=>{const s=a.score[key(t)];if(s){ok+=s.ok;total+=s.total;}});return {ok,total};}
+
+function posterHTML(){
+  const act=ACTS[S.act],p=A().poster,src=posterImgSrc();
+  const tips=p.tips.filter(x=>x.trim());
+  return `<div class="poster" style="--pc:${act.color}"><div class="ps">${esc(p.slogan||act.poster.suggest)}</div>
+   <div class="pi">${src?`<img src="${src}" alt="Imagen del cartel">`:'Elegid una imagen (opcional)'}</div>
+   <ul>${(tips.length?tips:act.poster.tips).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="pf">${esc([S.pair.n1,S.pair.n2].filter(Boolean).join(' y ')||'Nuestro equipo')} · ${esc(act.title)}</div></div>`;
+}
+function posterImgSrc(){
+  const a=A(),im=a.poster.img;if(!im)return '';
+  if(im.kind==='gallery')return im.src;
+  const o=a.images.find(x=>x.id===im.id);return o?o.data:'';
+}
+function chooserHTML(){
+  const a=A(),g=GAL[S.act]||[],im=a.poster.img;
+  const items=g.map(x=>`<button class="thumb ${im&&im.kind==='gallery'&&im.src===x.src?'sel':''}" data-do="pickg" data-src="${esc(x.src)}" title="Usar esta imagen"><img src="${esc(x.src)}" alt="Imagen ${x.k}"></button>`).join('')
+   +a.images.map(x=>`<button class="thumb ${im&&im.kind==='own'&&im.id===x.id?'sel':''}" data-do="picko" data-id="${x.id}" title="Usar tu imagen"><img src="${x.data}" alt="${esc(x.name)}"></button>`).join('');
+  return items?`<div class="thumbs">${items}</div>`:`<p class="note">Aún no hay imágenes en la galería. Podéis adjuntar las vuestras en el apartado siguiente.</p>`;
+}
+function ownHTML(){
+  const a=A();
+  return a.images.length?a.images.map(x=>`<div class="oi"><img src="${x.data}" alt="${esc(x.name)}"><input type="text" data-do="cap" data-id="${x.id}" value="${esc(x.caption)}" placeholder="Pie de imagen (qué muestra)"><div style="display:flex;gap:.4rem"><button class="btn alt" style="padding:.3rem .6rem;font-size:.82rem" data-do="picko" data-id="${x.id}">Usar en el cartel</button><button class="btn alt" style="padding:.3rem .6rem;font-size:.82rem;color:var(--bad);border-color:var(--bad)" data-do="delimg" data-id="${x.id}">Quitar</button></div></div>`).join(''):'';
+}
+function refreshChooser(){const c=$('#chooser');if(c)c.innerHTML=chooserHTML();const o=$('#own');if(o)o.innerHTML=ownHTML();const pp=$('#posterPrev');if(pp)pp.innerHTML=posterHTML();}
+
+function helpHTML(){
+  return `<section class="help"><h3>📞 ¿Dónde pedir ayuda?</h3><p style="margin:.2rem 0">Si sospechas que has sido víctima de un ciberataque, no estás solo. Guardad esta ficha (pág. 45 de la guía):</p><ul>${AYUDA.map(x=>`<li>${esc(x.t)}: <b>${esc(x.v)}</b></li>`).join('')}</ul></section>`;
+}
+
+function actHTML(){
+  const act=ACTS[S.act],a=A(),p=progress();
+  const tasks=act.tasks.map((t,i)=>taskHTML(t,i)).join('');
+  const n=act.tasks.length;
+  return `<div style="--c:${act.color}">
+  <section class="banner" id="banner"><div class="ic">${act.icon}</div><small>ACTIVIDAD ${act.id}</small><h1>${esc(act.title)}</h1><p style="max-width:62ch;margin:.3rem 0">${act.intro}</p>
+   <div class="chips"><span class="chip">${esc(act.refs)}</span><span class="chip">👥 Trabajo en pareja</span></div></section>
+  <section class="card team"><h3>👥 Equipo</h3>${pairHTML()}
+   <p class="note" style="margin-bottom:0">💡 Reparto sugerido: Alumno/a 1 lidera las tareas 1 a 3; Alumno/a 2, las demás; el cartel y las conclusiones, juntos.</p></section>
+  <div class="sticky"><div class="bar"><i id="barfill" style="width:${p.pct}%"></i></div><span id="barlabel">${p.done}/${p.total} · ${p.pct}%</span></div>
+  ${tasks}
+  <section class="task ${posterDone()?'done':''}" id="task-poster"><div class="th"><span class="num">${n+1}</span><div><h3>Vuestro cartel de campaña</h3><p class="desc">Resumid lo aprendido en un cartel para el resto de la clase: un lema, tres consejos y (opcionalmente) una imagen.</p></div></div>
+   <div class="fields"><div style="grid-column:1/-1"><label class="f">Lema<input type="text" data-do="slogan" value="${esc(a.poster.slogan)}" placeholder="Ej.: ${esc(act.poster.suggest)}"></label></div>
+   ${[0,1,2].map(i=>`<div><label class="f">Consejo ${i+1}<input type="text" data-do="tip" data-i="${i}" value="${esc(a.poster.tips[i])}" placeholder="${esc(act.poster.tips[i])}"></label></div>`).join('')}</div>
+   <p class="f" style="margin:.8rem 0 0;font-weight:600;color:var(--mut);font-size:.85rem">Imagen del cartel (galería de la actividad y vuestras imágenes)</p>
+   <div id="chooser">${chooserHTML()}</div>
+   <div class="row" style="margin-top:0"><button class="mini" data-do="noimg">Quitar imagen del cartel</button></div>
+   <div id="posterPrev">${posterHTML()}</div></section>
+  <section class="task" id="task-img"><div class="th"><span class="num">${n+2}</span><div><h3>Adjuntad imágenes</h3><p class="desc">Opcional: añadid capturas (sin datos personales ni de otras personas), dibujos, esquemas o fotos de vuestro trabajo. Aparecerán en el PDF con su pie de imagen.</p></div></div>
+   <input type="file" id="fileIn" accept="image/*" multiple class="noprint">
+   <div class="own" id="own">${ownHTML()}</div>
+   <p class="note">⚠️ No subáis imágenes de personas reales sin su permiso ni datos personales (contraseñas, cuentas, direcciones…).</p></section>
+  <section class="task ${concDone()?'done':''}" id="task-conc"><div class="th"><span class="num">${n+3}</span><div><h3>Conclusiones y compromiso</h3></div></div>
+   <label class="f">Lo más importante que hemos aprendido<textarea data-do="conc" data-f="aprendido" placeholder="Mínimo 30 caracteres">${esc(a.conc.aprendido)}</textarea></label>
+   <label class="f" style="margin-top:.6rem">Nuestro compromiso como pareja (¿qué haremos distinto a partir de ahora?)<textarea data-do="conc" data-f="compromiso" placeholder="Mínimo 30 caracteres">${esc(a.conc.compromiso)}</textarea></label></section>
+  ${helpHTML()}
+  <section class="card finish"><h3>🏁 Entrega</h3><div class="big" id="finPct">${p.pct}%</div><p style="margin:0">completado · aciertos en tareas autocorregibles: <b id="finScore">—</b></p>
+   <p class="note">Cuando acabéis, descargad el PDF y entregadlo como indique vuestro profesor o profesora. Podéis volver y editar antes de generarlo.</p>
+   <div class="row" style="justify-content:center"><button class="btn" id="pdfBtn" data-do="pdf">⬇ Descargar PDF</button><button class="btn alt" data-do="print">🖨 Imprimir</button><button class="btn alt" data-do="reset">🗑 Empezar esta actividad de cero</button></div></section>
+  </div>`;
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  if(S.view==='act'&&S.act&&ACTS[S.act]){app.innerHTML=actHTML();loadGallery(S.act);refreshChooser();
+    tryLoad(`${CONFIG.carpetaImg}portada-${S.act}`,src=>{const b=$('#banner');if(b)b.style.backgroundImage=`url(${src})`;});
+    updateProgress();
+  }else{S.view='home';app.innerHTML=homeHTML();
+    for(let n=1;n<=NACT;n++)(function(n){tryLoad(`${CONFIG.carpetaImg}portada-${n}`,src=>{const c=$('#cov'+n);if(c){c.style.backgroundImage=`url(${src})`;c.innerHTML='';}});})(n);
+  }
+}
+function go(n){S.act=n;S.view='act';save();render();window.scrollTo(0,0);}
+function refreshTask(k){
+  const act=ACTS[S.act],i=act.tasks.findIndex(t=>key(t)===k);if(i<0)return;
+  const el=document.getElementById('task-'+k);if(el)el.outerHTML=taskHTML(act.tasks[i],i);updateProgress();
+}
+function taskByKey(k){return ACTS[S.act].tasks.find(t=>key(t)===k);}
+
+/* =====================================================================
+   EVENTOS
+   ===================================================================== */
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-do]');if(!b)return;const d=b.dataset.do,a=S.act?A():null;
+  if(d==='go'){go(+b.dataset.act);}
+  else if(d==='assign'){const n=parseInt(S.pair.num,10);if(!n||n<1){toast('Escribe el número de pareja que te ha dado el profesorado.');return;}const m=((n-1)%NACT)+1;go(m);toast('Vuestra actividad es la nº '+m);}
+  else if(d==='tf'){const k=b.dataset.k;a.answers[k]=a.answers[k]||{};a.answers[k][b.dataset.i]=b.dataset.v==='1';a.checked[k]=false;save();refreshTask(k);}
+  else if(d==='check'){const k=b.dataset.k,t=taskByKey(k),ans=a.answers[k]||{};
+    if(t.type==='multi'){if(!t.items.some((_,j)=>ans[j])){toast('Marca al menos una opción.');return;}}
+    else if(!t.items.every((_,j)=>ans[j]!==undefined&&ans[j]!=='')){toast('Responded a todas las preguntas antes de comprobar.');return;}
+    let ok=0;t.items.forEach((it,j)=>{if(t.type==='tf'&&ans[j]===it.a)ok++;else if(t.type==='select'&&ans[j]===it.a)ok++;else if(t.type==='multi'&&!!ans[j]===it.ok)ok++;});
+    a.checked[k]=true;a.score[k]={ok,total:t.items.length};a.attempts[k]=(a.attempts[k]||0)+1;save();refreshTask(k);}
+  else if(d==='hint'){a.hints[b.dataset.k]=!a.hints[b.dataset.k];save();const k=b.dataset.k.split('.').slice(0,2).join('.');refreshTask(k);}
+  else if(d==='pickg'){a.poster.img={kind:'gallery',src:b.dataset.src};save();refreshChooser();}
+  else if(d==='picko'){a.poster.img={kind:'own',id:b.dataset.id};save();refreshChooser();toast('Imagen elegida para el cartel.');}
+  else if(d==='noimg'){a.poster.img=null;save();refreshChooser();}
+  else if(d==='delimg'){a.images=a.images.filter(x=>x.id!==b.dataset.id);if(a.poster.img&&a.poster.img.kind==='own'&&a.poster.img.id===b.dataset.id)a.poster.img=null;save();refreshChooser();}
+  else if(d==='pdf'){makePDF(b);}
+  else if(d==='print'){window.print();}
+  else if(d==='reset'){if(confirm('¿Seguro? Se borrarán las respuestas de esta actividad.')){delete S.byAct[S.act];save();render();window.scrollTo(0,0);}}
+});
+app.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset.do;if(!d)return;
+  if(d==='pair'){S.pair[t.dataset.f]=t.value;save();const pp=$('#posterPrev');if(pp&&S.act)pp.innerHTML=posterHTML();}
+  else if(d==='open'){const a=A(),k=t.dataset.k,i=t.dataset.i;a.answers[k]=a.answers[k]||{};a.answers[k][i]=t.value;save();
+    const c=document.getElementById(`c-${k}-${i}`);if(c)c.textContent=t.value.trim().length;
+    const el=document.getElementById('task-'+k);if(el)el.classList.toggle('done',isDone(taskByKey(k)));updateProgress();}
+  else if(d==='slogan'){A().poster.slogan=t.value;save();$('#posterPrev').innerHTML=posterHTML();$('#task-poster').classList.toggle('done',posterDone());updateProgress();}
+  else if(d==='tip'){A().poster.tips[+t.dataset.i]=t.value;save();$('#posterPrev').innerHTML=posterHTML();$('#task-poster').classList.toggle('done',posterDone());updateProgress();}
+  else if(d==='conc'){A().conc[t.dataset.f]=t.value;save();$('#task-conc').classList.toggle('done',concDone());updateProgress();}
+  else if(d==='cap'){const o=A().images.find(x=>x.id===t.dataset.id);if(o){o.caption=t.value;save();}}
+});
+app.addEventListener('change',async e=>{
+  const t=e.target,d=t.dataset.do;
+  if(d==='sel'){const a=A(),k=t.dataset.k;a.answers[k]=a.answers[k]||{};a.answers[k][t.dataset.i]=t.value;a.checked[k]=false;save();refreshTask(k);}
+  else if(d==='mul'){const a=A(),k=t.dataset.k;a.answers[k]=a.answers[k]||{};a.answers[k][t.dataset.i]=t.checked;a.checked[k]=false;save();}
+  else if(t.id==='fileIn'){
+    const a=A();const files=[...t.files].slice(0,8);
+    for(const f of files){const o=await readImage(f);if(o)a.images.push(o);else toast('No se pudo leer '+f.name);}
+    t.value='';save();refreshChooser();
+  }
+});
+$('#homeBtn').addEventListener('click',()=>{S.view='home';save();render();window.scrollTo(0,0);});
+$('#guiaLink').href=CONFIG.guiaPDF;
+
+function readImage(file){return new Promise(res=>{
+  const fr=new FileReader();
+  fr.onload=()=>{const im=new Image();
+    im.onload=()=>{const max=1100;let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+      res({id:'i'+Date.now()+Math.random().toString(36).slice(2,6),name:file.name,caption:'',data:c.toDataURL('image/jpeg',0.82),w,h});};
+    im.onerror=()=>res(null);im.src=fr.result;};
+  fr.onerror=()=>res(null);fr.readAsDataURL(file);});}
+
+/* =====================================================================
+   PDF
+   ===================================================================== */
+function clean(s){return String(s==null?'':s).replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[•]/g,'-').replace(/·/g,'-').replace(/→/g,'->').replace(/[^\n -~¡-ÿ]/g,'');}
+function imgToData(src){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);res({d:c.toDataURL('image/jpeg',0.85),w:im.naturalWidth,h:im.naturalHeight});}catch(e){res(null);}};
+  im.onerror=()=>res(null);im.src=src;});}
+
+async function makePDF(btn){
+  if(!(S.pair.n1.trim()||S.pair.n2.trim())){toast('Escribid al menos un nombre en el apartado Equipo antes de generar el PDF.');window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(!window.jspdf){toast('No se ha podido cargar el generador de PDF. Se abre la impresión: elige “Guardar como PDF”.');window.print();return;}
+  btn.disabled=true;const old=btn.textContent;btn.textContent='Generando PDF…';
+  try{
+    const act=ACTS[S.act],a=A(),{jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4'});
+    const W=210,H=297,M=16,CW=W-2*M;
+    const C=[1,3,5].map(i=>parseInt(act.color.substr(i,2),16));
+    let y=0;
+    const band=()=>{doc.setFillColor(...C);doc.rect(0,0,W,11,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(clean(`Ciberataques · Actividad ${act.id}: ${act.short}`),M,7.2);};
+    const newPage=()=>{doc.addPage();band();y=21;};
+    const ensure=h=>{if(y+h>H-16)newPage();};
+    function para(s,o){o=o||{};const size=o.size||10;doc.setFont('helvetica',o.bold?'bold':(o.italic?'italic':'normal'));doc.setFontSize(size);doc.setTextColor(...(o.color||[35,35,35]));
+      const ind=o.indent||0,lines=doc.splitTextToSize(clean(s),CW-ind),lh=size*0.3528*1.35;
+      lines.forEach(l=>{ensure(lh);doc.text(l,M+ind,y);y+=lh;});y+=(o.gap==null?1.6:o.gap);}
+    function h2(s){ensure(14);y+=3;doc.setDrawColor(...C);doc.setLineWidth(0.6);para(s,{size:12.5,bold:true,color:C,gap:1});doc.line(M,y,W-M,y);y+=3;}
+    function addImg(o,maxW,maxH){let w=maxW,h=w*o.h/o.w;if(h>maxH){h=maxH;w=h*o.w/o.h;}ensure(h+3);doc.addImage(o.d,'JPEG',M,y,w,h);y+=h+2;}
+
+    band();y=24;
+    para('Ciberataques',{size:11,bold:true,color:C,gap:3});
+    para(act.title,{size:21,bold:true,gap:1});
+    para(act.sub,{size:11,italic:true,color:[90,100,115],gap:4});
+    doc.setFillColor(243,245,250);doc.roundedRect(M,y,CW,CONFIG.centro?36:30,2,2,'F');y+=6;
+    const hdr=[['Equipo',[S.pair.n1,S.pair.n2].filter(Boolean).join(' y ')],['Curso / grupo',S.pair.curso],['Pareja nº',S.pair.num],['Fecha',new Date().toLocaleDateString('es-ES')]];
+    if(CONFIG.centro)hdr.unshift(['Centro',CONFIG.centro]);
+    hdr.forEach(([k,v])=>{para(`${k}: ${v||'-'}`,{size:10,indent:4,gap:0.6});});
+    y+=6;
+    const pr=progress(),sc=scoreTotals();
+    para(`Completado: ${pr.pct}% (${pr.done} de ${pr.total} apartados)  -  Aciertos en tareas autocorregibles: ${sc.total?sc.ok+' de '+sc.total:'sin comprobar'}`,{size:10,bold:true,gap:3});
+
+    act.tasks.forEach((t,i)=>{
+      const k=key(t),ans=a.answers[k]||{};
+      h2(`${i+1}. ${t.title}`);
+      if(t.type==='tf'){
+        t.items.forEach((it,j)=>{const v=ans[j];para(`${j+1}. ${it.q}`,{size:9.5,gap:0.4});
+          const r=v===undefined?'Sin responder':(v?'Verdadero':'Falso');
+          const okk=a.checked[k]&&v!==undefined?(v===it.a?'  [correcto]':'  [a revisar]'):'';
+          para(`Respuesta: ${r}${okk}`,{size:9.5,bold:true,indent:5,color:(v===it.a&&a.checked[k])?[18,128,92]:[60,60,60],gap:1.6});});
+      }else if(t.type==='select'){
+        t.items.forEach((it,j)=>{const v=ans[j]||'(sin responder)';para(`${j+1}. ${it.q}`,{size:9.5,gap:0.4});
+          const okk=a.checked[k]&&ans[j]?(ans[j]===it.a?'  [correcto]':'  [a revisar]'):'';
+          para(`Respuesta: ${v}${okk}`,{size:9.5,bold:true,indent:5,color:(ans[j]===it.a&&a.checked[k])?[18,128,92]:[60,60,60],gap:1.6});});
+      }else if(t.type==='multi'){
+        t.items.forEach((it,j)=>{const v=!!ans[j];const okk=a.checked[k]?(v===it.ok?'  [correcto]':'  [a revisar]'):'';
+          para(`[${v?'X':' '}] ${it.q}${okk}`,{size:9.5,gap:1.2,color:(a.checked[k]&&v===it.ok)?[18,128,92]:[35,35,35]});});
+      }else if(t.type==='open'){
+        t.items.forEach((it,j)=>{if(it.ctx)para('Caso: '+it.ctx,{size:9,italic:true,color:[110,90,20],gap:0.8});
+          para(`${j+1}. ${it.q}`,{size:9.5,bold:true,gap:0.8});
+          para(ans[j]&&ans[j].trim()?ans[j]:'(sin respuesta)',{size:10,indent:4,gap:3});});
+      }
+    });
+
+    h2('Nuestro cartel de campaña');
+    const slogan=(a.poster.slogan||act.poster.suggest).toUpperCase();
+    doc.setFont('helvetica','bold');doc.setFontSize(16);
+    const sl=doc.splitTextToSize(clean(slogan),CW-12),sh=sl.length*7+10;
+    ensure(sh+70);
+    doc.setFillColor(...C);doc.roundedRect(M,y,CW,sh,2,2,'F');doc.setTextColor(255,255,255);
+    sl.forEach((l,i)=>doc.text(l,W/2,y+9+i*7,{align:'center'}));y+=sh+3;
+    const psrc=posterImgSrc();
+    if(psrc){const o=psrc.indexOf('data:')===0?await new Promise(res=>{const im=new Image();im.onload=()=>res({d:psrc,w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>res(null);im.src=psrc;}):await imgToData(psrc);
+      if(o)addImg(o,CW*0.7,60);else para('(No se pudo incluir la imagen del cartel. Si abres el HTML desde un archivo local, súbelo a un servidor/GitHub Pages.)',{size:8.5,italic:true,gap:2});}
+    (a.poster.tips.filter(x=>x.trim()).length?a.poster.tips.filter(x=>x.trim()):act.poster.tips).forEach(x=>para('- '+x,{size:11,bold:true,indent:3,gap:1.2}));
+
+    if(a.images.length){
+      h2('Imágenes adjuntas');
+      for(const im of a.images){addImg({d:im.data,w:im.w,h:im.h},CW*0.6,70);para(im.caption?('Figura: '+im.caption):'(sin pie de imagen)',{size:9,italic:true,gap:3});}
+    }
+
+    h2('Conclusiones y compromiso');
+    para('Lo más importante que hemos aprendido:',{bold:true,size:10,gap:0.6});para(a.conc.aprendido||'(sin respuesta)',{indent:4,gap:3});
+    para('Nuestro compromiso como pareja:',{bold:true,size:10,gap:0.6});para(a.conc.compromiso||'(sin respuesta)',{indent:4,gap:3});
+
+    h2('Dónde pedir ayuda');
+    AYUDA.forEach(x=>para(`- ${x.t}: ${x.v}`,{size:9.5,gap:0.8}));
+
+    const n=doc.getNumberOfPages();
+    for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120,128,140);
+      doc.text(clean('Basado en la "Guia de ciberataques. Todo lo que debes saber a nivel usuario" (INCIBE - OSI), licencia CC BY-NC-SA 4.0'),M,H-8);
+      doc.text(`Página ${i} de ${n}`,W-M,H-8,{align:'right'});}
+
+    const slug=[S.pair.n1,S.pair.n2].filter(Boolean).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_]+/g,'-').slice(0,40)||'equipo';
+    doc.save(`Ciberataques_A${act.id}_${slug}.pdf`);
+    toast('PDF generado. Revisad que se ha descargado correctamente.');
+  }catch(err){console.error(err);toast('Hubo un problema al generar el PDF. Probad con “Imprimir” y elegid Guardar como PDF.');}
+  btn.disabled=false;btn.textContent=old;
+}
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+(function init(){
+  const m=location.search.match(/[?&]a=([1-8])/);
+  if(m){S.act=+m[1];S.view='act';}
+  render();
+})();
+})();
+</script>
+</body>
+</html>
