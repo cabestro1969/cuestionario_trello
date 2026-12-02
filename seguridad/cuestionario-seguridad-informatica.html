@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguridad Informática · Completa los huecos</title>
+<style>
+:root{--bg:#0b1a33;--bg2:#10264a;--card:#12294f;--line:#27487e;--ink:#eaf1ff;--mut:#9fb3d6;--cy:#3ad4f0;--or:#f5b447;--ok:#2fd08a;--okbg:rgba(47,208,138,.16);--bad:#ff6b6b;--badbg:rgba(255,107,107,.16)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#17346a 0,transparent 60%),var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1rem}
+header.hero{padding:2rem 0 1rem}
+header.hero h1{font-size:clamp(1.7rem,4.6vw,2.8rem);line-height:1.1;margin:0 0 .3rem}
+header.hero h1 span{color:var(--or);display:block;font-weight:400;font-size:.6em;margin-top:.3rem}
+header.hero p{color:var(--mut);max-width:62ch;margin:.5rem 0 0}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem;margin:1rem 0}
+.who label{font-size:.82rem;color:var(--mut);font-weight:600;display:block}
+.who input{width:100%;margin-top:.2rem;font:inherit;color:var(--ink);background:#0b1a33;border:2px solid var(--line);border-radius:10px;padding:.55rem .7rem}
+.who input:focus{outline:none;border-color:var(--cy)}
+.who .att{display:flex;flex-direction:column;justify-content:center}
+.who .att b{font-size:1.6rem;color:var(--cy);line-height:1}
+.sticky{position:sticky;top:0;z-index:30;background:rgba(11,26,51,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:.5rem 0}
+.sticky .wrap{display:flex;gap:.8rem;align-items:center}
+.bar{flex:1;height:12px;border-radius:99px;background:#1b3560;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--ok));transition:width .25s}
+#plabel{font-size:.88rem;font-weight:700;min-width:6.5rem;text-align:right;color:var(--mut)}
+.btn{background:var(--cy);color:#04243a;border:0;border-radius:12px;padding:.6rem 1.1rem;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:transparent;color:var(--cy);border:2px solid var(--cy)}
+.btn:disabled{opacity:.5;cursor:default}
+section.slide{background:linear-gradient(180deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:20px;padding:1.2rem 1.3rem 1.4rem;margin:1.2rem 0;scroll-margin-top:4.2rem}
+.sh{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.sh .n{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--or);color:#2a1a00;display:grid;place-items:center;font-weight:900}
+.sh h2{margin:0;font-size:clamp(1.25rem,3vw,1.7rem);line-height:1.15}
+.sh .sc{margin-left:auto;font-size:.85rem;font-weight:800;color:var(--mut);white-space:nowrap}
+.sh .sc.good{color:var(--ok)}
+.sub{color:var(--or);margin:-.4rem 0 .8rem 3rem;font-size:1.05rem}
+img.pic{display:block;max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.2rem;align-items:center}
+.split.rev{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+.top-img{margin:0 auto .8rem;max-width:760px}
+.imgs{display:flex;flex-direction:column;gap:.8rem;align-items:center}
+.imgs.row{flex-direction:row;justify-content:center;flex-wrap:wrap}
+.imgs.small img.pic{max-width:150px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:.9rem;text-align:center}
+.card img.pic{margin:0 auto .6rem;max-height:240px;width:auto}
+.card .lab{font-size:1.1rem;font-weight:700;margin-bottom:.3rem}
+.card .tx{text-align:left}
+.rows .row{display:grid;grid-template-columns:200px 1fr;gap:1rem;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:.7rem;margin:.6rem 0}
+.line{margin:.55rem 0}
+.line.lead{color:var(--mut)}
+.gapw{display:inline-block;position:relative;vertical-align:baseline}
+.gapw select{font:inherit;font-size:.92em;max-width:100%;color:var(--ink);background:#0b1a33;border:2px dashed var(--cy);border-radius:9px;padding:.12rem .35rem;cursor:pointer;margin:0 .1rem}
+.gapw select:focus{outline:none;border-style:solid}
+.gapw.filled select{border-style:solid;color:var(--or);font-weight:700}
+.gapw.ok select{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.gapw.bad select{border-color:var(--bad);background:var(--badbg);color:var(--bad);font-weight:700}
+.gapw.ok::after{content:"✓";color:var(--ok);font-weight:900;margin-left:.15rem}
+.gapw.bad::after{content:"✗";color:var(--bad);font-weight:900;margin-left:.15rem}
+select:disabled{opacity:1;cursor:default}
+#result{display:none;background:linear-gradient(135deg,#123a63,#0f2b52);border:2px solid var(--cy);border-radius:20px;padding:1.3rem;margin:1.2rem 0;text-align:center}
+#result.on{display:block}
+#result .big{font-size:clamp(2.4rem,8vw,4rem);font-weight:900;color:var(--cy);line-height:1}
+#result .row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.hist{font-size:.9rem;color:var(--mut);margin-top:.6rem}
+.endbar{text-align:center;margin:1.6rem 0 3rem}
+.note{color:var(--mut);font-size:.9rem}
+footer{color:var(--mut);font-size:.8rem;text-align:center;padding:1rem 0 2.5rem}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(160%);background:#fff;color:#0b1a33;padding:.7rem 1.1rem;border-radius:12px;max-width:92vw;transition:transform .3s;z-index:60;font-size:.95rem;font-weight:600}
+#toast.on{transform:translateX(-50%) translateY(0)}
+@media(max-width:720px){.split,.split.rev{grid-template-columns:1fr}.rows .row{grid-template-columns:1fr}.sub{margin-left:0}.sticky .wrap{flex-wrap:wrap}}
+@media print{.sticky,.btn,#toast{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="hero">
+  <h1>Seguridad Informática<span>La Fortaleza Digital · Completa los huecos</span></h1>
+  <p>Observa cada diapositiva y completa los huecos eligiendo la opción correcta en cada desplegable. Cuando termines, pulsa <b>Finalizar y corregir</b>: se descargará un PDF con tu intento, tu nota y tus aciertos y fallos.</p>
+  <div class="who">
+   <div><label for="nombre">Nombre y apellidos</label><input id="nombre" type="text" autocomplete="name" placeholder="Escribe tu nombre"></div>
+   <div><label for="curso">Curso y grupo</label><input id="curso" type="text" placeholder="Ej.: 4.º ESO B"></div>
+   <div class="att"><span class="note">Intento actual</span><b id="attnum">1</b></div>
+  </div>
+ </header>
+</div>
+<div class="sticky"><div class="wrap"><div class="bar"><i id="pbar"></i></div><span id="plabel">0 / 0</span><button class="btn" id="finBtn" type="button">Finalizar y corregir</button></div></div>
+<main class="wrap" id="app"></main>
+<div class="wrap">
+ <div id="result" aria-live="polite"></div>
+ <div class="endbar"><button class="btn" id="finBtn2" type="button">Finalizar y corregir</button><p class="note">Los huecos sin responder cuentan como fallo.</p></div>
+ <footer>Cuestionario basado en el material «Seguridad Informática: La Fortaleza Digital».</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ======================= CONFIGURACIÓN ======================= */
+const IMG = "img-defensa/";   // carpeta de imágenes (súbela junto al HTML)
+
+/* ======================= CONTENIDO =======================
+   Cada hueco se escribe así:  [[correcta|distractor1|distractor2|…]]
+   La primera opción es SIEMPRE la correcta; el orden se mezcla al mostrarlo. */
+const SLIDES = [
+ {title:"Seguridad Informática",sub:"La Fortaleza Digital",layout:"split",imgs:["s1-1.jpg"],
+  lines:["Protegiendo tu mundo en un entorno de riesgos constantes. [[Normas|Rumores|Anuncios|Apuestas]], herramientas y [[estrategias|bulos|fallos|averías]] para una navegación segura."]},
+
+ {title:"La Naturaleza de la Red",layout:"top",imgs:["s2-1.jpg"],
+  lines:["<b>La Herramienta:</b> Internet es [[indispensable|peligroso|opcional|gratuito]], pero su uso requiere conocimiento.",
+         "<b>El Riesgo:</b> Navegar sin [[precaución|ayuda|antivirus|permiso]] expone datos y sistemas.",
+         "<b>El Objetivo:</b> Utilizar la tecnología minimizando la exposición a peligros."]},
+
+ {title:"Estrategia de Defensa",layout:"cards",cards:[
+   {img:"s3-1.jpg",label:"[[Seguridad Activa|Seguridad Pasiva|Seguridad Legal|Seguridad Física]]",
+    text:"Acciones para proteger el ordenador y su contenido antes de que ocurra el daño. (Ej: Antivirus y firewalls)"},
+   {img:"s3-2.jpg",label:"Seguridad Pasiva",
+    text:"Medidas para minimizar el impacto de un posible daño una vez que el ataque ha ocurrido. (Ej: [[Copias de seguridad|Antivirus y firewalls|Actualizaciones|Contraseñas]])"}]},
+
+ {title:"El Bestiario: Infección e Invasión",layout:"cards",cards:[
+   {img:"s4-1.jpg",label:"[[Virus|Gusano|Troyano|Spyware]]",
+    text:"Código dañino que se instala sin permiso y puede autorreplicarse."},
+   {img:"s4-2.jpg",label:"[[Gusano|Virus|Troyano|Ransomware]]",
+    text:"Se reproduce incansablemente hasta desbordar la memoria y colapsar la red."},
+   {img:"s4-3.jpg",label:"[[Troyano|Virus|Gusano|Adware]]",
+    text:"El engaño silencioso. Se camufla dentro de programas inofensivos."}]},
+
+ {title:"El Bestiario: Espionaje y Extorsión",layout:"rows",cards:[
+   {img:"s5-1.jpg",label:"[[Spyware / Keylogger|Ransomware|Adware / Hijacker|Phishing / Pharming]]",
+    text:"Recopila información y registra pulsaciones del teclado para robar contraseñas."},
+   {img:"s5-2.jpg",label:"Ransomware",
+    text:"Cifra el disco o bloquea el sistema para exigir un rescate económico."},
+   {img:"s5-3.jpg",label:"[[Adware / Hijacker|Ransomware|Spyware / Keylogger|Spam]]",
+    text:"Publicidad invasiva y modificación del navegador sin consentimiento."}]},
+
+ {title:"Ingeniería Social: El Error Humano",layout:"split",imgs:["s6-1.jpg"],
+  lines:["Ataques que no buscan fallos técnicos, sino manipular al usuario.",
+         "• <b>[[Phishing / Pharming|Hoax|Spam|Spyware]]:</b> Suplantación de identidad. Correos o webs falsas (bancos, servicios) para robar credenciales.",
+         "• <b>[[Hoax|Phishing / Pharming|Spam|Ransomware]]:</b> Bulos y noticias falsas diseñadas para propagarse y recopilar emails.",
+         "• <b>[[Spam|Hoax|Phishing / Pharming|Adware]]:</b> Correo basura masivo."]},
+
+ {title:"Actores de la Red",layout:"cards",cards:[
+   {img:"s7-1.jpg",label:"[[Hacker|Cracker|Gusano|Spammer]]",
+    text:"Experto informático. Su objetivo es superar sistemas por desafío intelectual o auditoría. Pueden ser éticos ([[White Hat|Black Hat|Gray Hat|Red Hat]])."},
+   {img:"s7-2.jpg",label:"[[Cracker|Hacker|Gusano|Spammer]]",
+    text:"El «Pirata» informático. Su objetivo es dañar sistemas, romper seguridad o robar licencias para uso ilegal."}]},
+
+ {title:"El Arsenal de Software",layout:"cards",cards:[
+   {img:"s8-1.jpg",label:"[[Firewall (Cortafuegos)|Antivirus|Certificados|Backup]]",
+    text:"Filtra el tráfico y autoriza accesos."},
+   {img:"s8-2.jpg",label:"Antivirus",
+    text:"Analiza y detecta código malicioso."},
+   {img:"s8-3.jpg",label:"[[Certificados|Antivirus|Firewall (Cortafuegos)|Backup]]",
+    text:"Autenticación y cifrado de identidad."}]},
+
+ {title:"Tácticas de Prevención",layout:"split",imgs:["s9-2.jpg","s9-1.jpg"],small:true,
+  lines:["• <b>Actualizaciones:</b> Mantener S.O. y antivirus al día cierra brechas de seguridad.",
+         "• <b>Contraseñas Robustas:</b> Diversidad de caracteres y [[únicas|compartidas|iguales|cortas]] para cada sitio.",
+         "• <b>[[Backups|Actualizaciones|Contraseñas Robustas|Descargas]]:</b> La única defensa real contra la pérdida total de datos.",
+         "• <b>[[Wi-Fi Seguro|Descargas|Actualizaciones|Backups]]:</b> Evitar redes abiertas; el tráfico puede ser interceptado.",
+         "• <b>Descargas:</b> Evitar archivos desconocidos."]},
+
+ {title:"El Factor Humano",layout:"split rev",imgs:["s10-1.jpg"],
+  lines:["• <b>[[FÍSICA|MENTAL|SOCIAL|LEGAL]]:</b> Ergonomía para evitar lesiones posturales.",
+         "• <b>MENTAL:</b> Prevención de adicciones, ansiedad y [[depresión|ergonomía|postura|legislación]].",
+         "• <b>SOCIAL:</b> Protección contra Ciberacoso, Sexting y amenazas a la intimidad.",
+         "• <b>LEGAL:</b> Derecho a la propia imagen y [[privacidad|velocidad|publicidad|capacidad]]."]},
+
+ {title:"Protocolo de Hábitos Seguros",layout:"split",imgs:["s11-1.jpg"],
+  lines:["1. <b>Identidad:</b> No entregar datos personales. Usar alias.",
+         "2. <b>Relaciones:</b> Interactuar solo con usuarios conocidos.",
+         "3. <b>Dispositivos:</b> Cubrir la [[webcam|pantalla|batería|impresora]] y evitar Wi-Fi público.",
+         "4. <b>Contenido:</b> Pensar antes de publicar ([[Huella digital|Copia de seguridad|Certificado|Firewall]]).",
+         "5. <b>Acción:</b> [[Denunciar|Ignorar|Reenviar|Compartir]] siempre situaciones sospechosas."]},
+
+ {title:"Recursos Oficiales",layout:"top",imgs:["s12-1.jpg"],
+  lines:["Para más información, herramientas y alertas de seguridad:",
+         "• <b>INCIBE:</b> Instituto Nacional de [[Ciberseguridad|Informática|Tecnologías|Redes]] (incibe.es)",
+         "• <b>OSI:</b> Oficina de Seguridad del Internauta (osi.es)",
+         "• <b>Recuerda:</b> Piénsalo [[dos veces|una vez|nunca|rápido]] antes de publicar."]}
+];
+
+/* ======================= MOTOR ======================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=h=>h.replace(/<[^>]+>/g,'');
+const RE=/\[\[(.+?)\]\]/g;
+const KS='defensa_draft_v1',KH='defensa_hist_v1';
+
+// Registro plano de huecos
+const GAPS=[];   // {id, slide, correct, opts, line(text con marcadores)}
+let answers={};  // id -> texto elegido
+let corrected=false;
+let hist=[];     // [{n,date,ok,total,nota}]
+
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),4200);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function gapify(html,slideIdx){
+  // sustituye cada [[...]] por un select y registra el hueco
+  const lineIds=[];
+  const out=html.replace(RE,(m,body)=>{
+    const parts=body.split('|');const id=GAPS.length;
+    GAPS.push({id,slide:slideIdx,correct:parts[0],opts:parts,line:html,lineIds:null});
+    lineIds.push(id);
+    return `@@G${id}@@`;
+  });
+  lineIds.forEach(id=>{GAPS[id].lineIds=lineIds;GAPS[id].raw=html;});
+  return out;
+}
+function selectHTML(id){
+  const g=GAPS[id];const cur=answers[id]||'';
+  const opts=g.shuf||(g.shuf=shuffle(g.opts));
+  const st=corrected?(cur===g.correct?' ok':' bad'):(cur?' filled':'');
+  return `<span class="gapw${st}"><select data-g="${id}" ${corrected?'disabled':''} aria-label="Hueco ${id+1}"><option value="">▾ elige</option>${opts.map(o=>`<option value="${esc(o)}"${o===cur?' selected':''}>${esc(o)}</option>`).join('')}</select></span>`;
+}
+function fillGaps(h){return h.replace(/@@G(\d+)@@/g,(m,i)=>selectHTML(+i));}
+function img(src,cls){return `<img class="pic ${cls||''}" src="${IMG}${src}" alt="" loading="lazy" onerror="this.style.display='none'">`;}
+
+// Prepara la estructura (una vez)
+const PREP=SLIDES.map((s,si)=>{
+  const o={title:s.title,sub:s.sub,layout:s.layout,imgs:s.imgs||[],small:s.small};
+  if(s.lines)o.lines=s.lines.map(l=>gapify(l,si));
+  if(s.cards)o.cards=s.cards.map(c=>({img:c.img,label:gapify(c.label,si),text:gapify(c.text,si)}));
+  return o;
+});
+
+function render(){
+  $('#app').innerHTML=PREP.map((s,i)=>{
+    const head=`<div class="sh"><span class="n">${i+1}</span><h2>${esc(s.title)}</h2><span class="sc" id="sc${i}"></span></div>${s.sub?`<div class="sub">${esc(s.sub)}</div>`:''}`;
+    let body='';
+    if(s.layout==='cards'){
+      body=`<div class="cards">${s.cards.map(c=>`<div class="card">${img(c.img)}<div class="lab">${fillGaps(c.label)}</div><div class="tx">${fillGaps(c.text)}</div></div>`).join('')}</div>`;
+    }else if(s.layout==='rows'){
+      body=`<div class="rows">${s.cards.map(c=>`<div class="row">${img(c.img)}<div><div class="lab" style="font-weight:700;font-size:1.1rem">${fillGaps(c.label)}</div><div>${fillGaps(c.text)}</div></div></div>`).join('')}</div>`;
+    }else if(s.layout==='top'){
+      body=`<div class="top-img">${s.imgs.map(x=>img(x)).join('')}</div>${s.lines.map((l,k)=>`<div class="line${k===0&&!/<b>/.test(l)?' lead':''}">${fillGaps(l)}</div>`).join('')}`;
+    }else{
+      body=`<div class="${s.layout}" style="display:grid"><div class="imgs ${s.small?'small':''}">${s.imgs.map(x=>img(x)).join('')}</div><div>${s.lines.map(l=>`<div class="line">${fillGaps(l)}</div>`).join('')}</div></div>`;
+      if(s.layout==='split rev'){/* imagen a la derecha */ body=body.replace('<div class="imgs','<div style="order:2" class="imgs');}
+    }
+    return `<section class="slide" id="s${i}">${head}${body}</section>`;
+  }).join('');
+  updateProgress();
+  if(corrected)showSlideScores();
+}
+
+function updateProgress(){
+  const n=Object.keys(answers).filter(k=>answers[k]).length;
+  $('#pbar').style.width=(n/GAPS.length*100)+'%';
+  $('#plabel').textContent=`${n} / ${GAPS.length}`;
+}
+function save(){lsSet(KS,{answers,nombre:$('#nombre').value,curso:$('#curso').value});}
+
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t.matches||!t.matches('select[data-g]')||corrected)return;
+  const id=+t.dataset.g;answers[id]=t.value;
+  const w=t.closest('.gapw');w.classList.toggle('filled',!!t.value);
+  updateProgress();save();
+});
+['#nombre','#curso'].forEach(s=>$(s).addEventListener('input',save));
+
+/* ======================= CORRECCIÓN ======================= */
+function evaluate(){
+  let ok=0;const items=GAPS.map(g=>{const a=answers[g.id]||'';const good=a===g.correct;if(good)ok++;return {g,a,good};});
+  return {ok,total:GAPS.length,items};
+}
+function ctxFor(g,mode){
+  // frase con este hueco como ____ (o con la respuesta) y los demás huecos de la línea con su respuesta correcta
+  let t=g.raw.replace(RE,(m,b)=>b.split('|')[0]);   // todos correctos
+  // reconstruir marcando el hueco actual
+  let k=-1;
+  t=g.raw.replace(RE,(m,b)=>{k++;const id=g.lineIds[k];if(id===g.id)return mode==='blank'?'_____':'«'+b.split('|')[0]+'»';return b.split('|')[0];});
+  return strip(t).replace(/\s+/g,' ').trim();
+}
+function showSlideScores(){
+  const ev=evaluate();
+  PREP.forEach((s,i)=>{const its=ev.items.filter(x=>x.g.slide===i);const ok=its.filter(x=>x.good).length;
+    const el=$('#sc'+i);if(el){el.textContent=`${ok} / ${its.length}`;el.classList.toggle('good',ok===its.length);}});
+}
+
+function finish(){
+  if(corrected){toast('Ya has finalizado este intento. Pulsa «Nuevo intento» para repetirlo.');return;}
+  const nombre=$('#nombre').value.trim();
+  if(!nombre){toast('Escribe tu nombre antes de finalizar.');window.scrollTo({top:0,behavior:'smooth'});$('#nombre').focus();return;}
+  const sin=GAPS.filter(g=>!answers[g.id]).length;
+  if(sin&&!confirm(`Te quedan ${sin} huecos sin responder (contarán como fallo). ¿Finalizar de todos modos?`))return;
+  const ev=evaluate();
+  corrected=true;
+  const nota=Math.round(ev.ok/ev.total*100)/10;
+  const intento=hist.length+1;
+  const rec={n:intento,date:new Date().toISOString(),ok:ev.ok,total:ev.total,nota};
+  hist.push(rec);lsSet(KH,hist);
+  render();
+  showResult(rec,ev);
+  makePDF(rec,ev,true);
+  window.scrollTo({top:$('#result').offsetTop-80,behavior:'smooth'});
+}
+function showResult(rec,ev){
+  const r=$('#result');r.classList.add('on');
+  r.innerHTML=`<div class="note">Intento nº ${rec.n}</div><div class="big">${ev.ok} / ${ev.total}</div><p style="margin:.4rem 0 0;font-size:1.2rem">Nota: <b>${rec.nota.toFixed(1)}</b> sobre 10 · ${ev.total-ev.ok} fallos</p>
+  <p class="note">Los huecos correctos aparecen en verde ✓ y los fallados en rojo ✗. El PDF incluye cada respuesta correcta y fallada con la solución.</p>
+  <div class="row"><button class="btn" id="dlBtn" type="button">⬇ Descargar PDF</button><button class="btn alt" id="newBtn" type="button">↻ Nuevo intento</button></div>
+  ${hist.length>1?`<div class="hist">Intentos anteriores: ${hist.slice(0,-1).map(h=>`nº ${h.n} → ${h.ok}/${h.total} (${h.nota.toFixed(1)})`).join(' · ')}</div>`:''}`;
+  $('#dlBtn').onclick=()=>makePDF(rec,ev,false);
+  $('#newBtn').onclick=newAttempt;
+  $('#attnum').textContent=rec.n;
+}
+function newAttempt(){
+  corrected=false;answers={};GAPS.forEach(g=>{g.shuf=null;});
+  $('#result').classList.remove('on');$('#result').innerHTML='';
+  $('#attnum').textContent=hist.length+1;
+  save();render();window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#finBtn').onclick=finish;$('#finBtn2').onclick=finish;
+
+/* ======================= PDF ======================= */
+function clean(s){return String(s==null?'':s).replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”«»]/g,'"').replace(/…/g,'...').replace(/[•]/g,'-').replace(/→/g,'->').replace(/[^\n -~¡-ÿ]/g,'');}
+function makePDF(rec,ev,auto){
+  if(!window.jspdf){toast('No se ha podido cargar el generador de PDF (¿sin conexión?). Se abre la impresión: elige «Guardar como PDF».');if(!auto)window.print();return;}
+  try{
+    const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+    const W=210,H=297,M=16,CW=W-2*M;let y=0;
+    const NAVY=[16,38,74],CY=[10,130,160],OK=[18,128,92],BAD=[198,40,40],GR=[95,105,120];
+    const band=()=>{doc.setFillColor(...NAVY);doc.rect(0,0,W,11,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(clean(`Seguridad Informática · Intento nº ${rec.n}`),M,7.2);};
+    const newPage=()=>{doc.addPage();band();y=20;};
+    const ensure=h=>{if(y+h>H-16)newPage();};
+    function para(s,o){o=o||{};const size=o.size||10;doc.setFont('helvetica',o.bold?'bold':(o.italic?'italic':'normal'));doc.setFontSize(size);doc.setTextColor(...(o.color||[30,30,30]));
+      const ind=o.indent||0,lines=doc.splitTextToSize(clean(s),CW-ind),lh=size*0.3528*1.35;
+      lines.forEach(l=>{ensure(lh);doc.text(l,M+ind,y);y+=lh;});y+=(o.gap==null?1.4:o.gap);}
+    function h2(s,col){ensure(14);y+=3;para(s,{size:13,bold:true,color:col||CY,gap:.8});doc.setDrawColor(...(col||CY));doc.setLineWidth(.5);doc.line(M,y,W-M,y);y+=3;}
+
+    band();y=24;
+    para('Cuestionario: completa los huecos',{size:11,bold:true,color:CY,gap:0});
+    para('Seguridad Informática · La Fortaleza Digital',{size:19,bold:true,gap:3});
+    const box=y;doc.setFillColor(238,243,252);doc.roundedRect(M,y-1,CW,38,2,2,'F');y+=5;
+    const fecha=new Date(rec.date).toLocaleString('es-ES');
+    para('Alumno/a: '+($('#nombre').value.trim()||'-'),{indent:4,gap:.6});
+    para('Curso / grupo: '+($('#curso').value.trim()||'-'),{indent:4,gap:.6});
+    para('Fecha y hora: '+fecha,{indent:4,gap:.6});
+    para('Número de intento: '+rec.n,{indent:4,bold:true,gap:.6});
+    para(`Resultado: ${ev.ok} aciertos de ${ev.total} huecos (${Math.round(ev.ok/ev.total*100)} %)   -   Nota: ${rec.nota.toFixed(1)} / 10`,{indent:4,bold:true,color:ev.ok===ev.total?OK:NAVY,gap:2});
+    y=box+42;
+
+    h2('Resumen por diapositiva');
+    PREP.forEach((s,i)=>{const its=ev.items.filter(x=>x.g.slide===i);const ok=its.filter(x=>x.good).length;
+      para(`${i+1}. ${s.title}:  ${ok} / ${its.length}`,{size:10,color:ok===its.length?OK:(ok===0?BAD:[30,30,30]),gap:.7});});
+
+    if(hist.length>1){h2('Historial de intentos');
+      hist.forEach(h=>para(`Intento ${h.n}  -  ${new Date(h.date).toLocaleString('es-ES')}  -  ${h.ok} / ${h.total}  -  nota ${h.nota.toFixed(1)}${h.n===rec.n?'  (este documento)':''}`,{size:9.5,gap:.6}));}
+
+    const bad=ev.items.filter(x=>!x.good),good=ev.items.filter(x=>x.good);
+    h2(`Respuestas falladas (${bad.length})`,BAD);
+    if(!bad.length)para('¡Ninguna! Todas las respuestas son correctas.',{color:OK});
+    let last=-1;
+    bad.forEach(x=>{if(x.g.slide!==last){last=x.g.slide;ensure(10);para(`Diapositiva ${last+1}: ${PREP[last].title}`,{bold:true,size:10.5,color:NAVY,gap:.8});}
+      para(ctxFor(x.g,'blank'),{size:9.5,indent:3,gap:.4});
+      para(`Tu respuesta: ${x.a||'(sin responder)'}`,{size:9.5,indent:6,color:BAD,bold:true,gap:.2});
+      para(`Respuesta correcta: ${x.g.correct}`,{size:9.5,indent:6,color:OK,bold:true,gap:1.6});});
+
+    h2(`Respuestas correctas (${good.length})`,OK);
+    // una entrada por frase: huecos acertados entre «», huecos fallados como _____
+    const byLine=new Map();
+    ev.items.forEach(x=>{const k=x.g.slide+'|'+x.g.raw;if(!byLine.has(k))byLine.set(k,[]);byLine.get(k).push(x);});
+    last=-1;
+    byLine.forEach(its=>{
+      if(!its.some(x=>x.good))return;
+      const g0=its[0].g;
+      if(g0.slide!==last){last=g0.slide;ensure(10);para(`Diapositiva ${last+1}: ${PREP[last].title}`,{bold:true,size:10.5,color:NAVY,gap:.8});}
+      let k=-1;
+      const txt=g0.raw.replace(RE,(m,b)=>{k++;const it=its[k];return it.good?'«'+it.g.correct+'»':'_____';});
+      para(strip(txt).replace(/\s+/g,' ').trim(),{size:9.5,indent:3,gap:1.4});
+    });
+
+    const n=doc.getNumberOfPages();
+    for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...GR);
+      doc.text(clean('Cuestionario basado en el material "Seguridad Informática: La Fortaleza Digital"'),M,H-8);doc.text(`Página ${i} de ${n}`,W-M,H-8,{align:'right'});}
+    const slug=($('#nombre').value.trim()||'alumno').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').slice(0,30);
+    doc.save(`Seguridad_Informatica_intento${rec.n}_${slug}.pdf`);
+    toast(auto?'PDF generado y descargado. Revisa tu carpeta de descargas.':'PDF descargado.');
+  }catch(err){console.error(err);toast('Problema al generar el PDF. Prueba con Imprimir > Guardar como PDF.');}
+}
+
+/* ======================= ARRANQUE ======================= */
+(function init(){
+  hist=lsGet(KH)||[];
+  const d=lsGet(KS);
+  if(d){answers=d.answers||{};$('#nombre').value=d.nombre||'';$('#curso').value=d.curso||'';}
+  $('#attnum').textContent=hist.length+1;
+  render();
+})();
+})();
+</script>
+</body>
+</html>
