@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servomotores con Arduino</title>
+<style>
+:root{
+  --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --text:#e2e8f0; --muted:#94a3b8;
+  --accent:#f59e0b; --accent2:#38bdf8; --ok:#22c55e; --bad:#ef4444; --code:#0b1220;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--accent2)}
+header.hero{padding:48px 20px 36px;text-align:center;background:linear-gradient(135deg,#1e3a8a,#0f172a 70%);border-bottom:3px solid var(--accent)}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,3rem)}
+header.hero p{margin:0 auto;max-width:700px;color:#cbd5e1}
+nav{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.95);backdrop-filter:blur(6px);border-bottom:1px solid #334155;display:flex;gap:4px;overflow-x:auto;padding:8px 12px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--text);padding:6px 12px;border-radius:999px;font-size:.9rem}
+nav a:hover,nav a.active{background:var(--accent);color:#111}
+main{max-width:980px;margin:0 auto;padding:20px}
+section{margin:36px 0;scroll-margin-top:60px}
+h2{font-size:1.6rem;border-left:6px solid var(--accent);padding-left:12px;margin-bottom:12px}
+h3{color:var(--accent);margin-top:24px}
+.card{background:var(--panel);border-radius:var(--radius);padding:18px 20px;margin:14px 0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.note{border-left:5px solid var(--accent2);background:#0c2a3d}
+.warn{border-left:5px solid var(--accent);background:#3a2a08}
+.grid{display:grid;gap:16px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.sim{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:center}
+.sim svg{width:100%;height:auto;background:var(--panel2);border-radius:12px}
+.controls label{display:block;font-weight:600;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{font-family:ui-monospace,Consolas,monospace;background:var(--code);padding:10px 12px;border-radius:8px;margin-top:10px;font-size:.95rem}
+.readout b{color:var(--accent)}
+button,.btn{background:var(--accent);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.9rem;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.1)}
+button.sec{background:#475569;color:#fff}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.codeblock{background:var(--code);border-radius:var(--radius);overflow:hidden;margin:14px 0;border:1px solid #334155}
+.codehead{display:flex;justify-content:space-between;align-items:center;background:#17233a;padding:8px 14px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;color:var(--muted)}
+.codehead button{padding:4px 10px;font-size:.8rem}
+.codebody{margin:0;padding:12px 0;overflow-x:auto;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.88rem;line-height:1.55;counter-reset:ln}
+.codebody .ln{display:block;padding:0 14px 0 0;white-space:pre}
+.codebody .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:2.6em;margin-right:12px;text-align:right;color:#475569;user-select:none;-webkit-user-select:none}
+.k{color:#c084fc}.t{color:#38bdf8}.n{color:#fb923c}.f{color:#fde047}.c{color:#64748b;font-style:italic}.p{color:#34d399}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+th,td{padding:8px 10px;border-bottom:1px solid #334155;text-align:left;vertical-align:top}
+th{color:var(--accent)}
+ol.steps{padding-left:22px}
+ol.steps li{margin:6px 0}
+.q{background:var(--panel2);border-radius:12px;padding:14px;margin:12px 0}
+.q p{margin:0 0 8px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;background:#334155;color:var(--text);margin:6px 0;font-weight:500}
+.opt.ok{background:var(--ok);color:#052e16}
+.opt.bad{background:var(--bad);color:#fff}
+.score{font-size:1.2rem;font-weight:700;margin-top:10px}
+footer{text-align:center;color:var(--muted);padding:30px 10px 50px;border-top:1px solid #334155;margin-top:40px}
+.tag{display:inline-block;background:var(--accent);color:#111;border-radius:6px;padding:1px 8px;font-size:.8rem;font-weight:700;margin-right:6px}
+
+/* ===== Modo solo lectura ===== */
+body,body *{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media print{body{display:none!important}}
+
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>⚙️ Servomotores con Arduino</h1>
+  <p>Aprende cómo funciona un servo, cómo se programa con la librería <code>Servo.h</code> y cómo controlarlo con sensores. Incluye simuladores interactivos y un test final.</p>
+</header>
+
+<nav id="nav">
+  <a href="#analogicas">1. Entradas analógicas</a>
+  <a href="#servo">2. El servo</a>
+  <a href="#libreria">3. Librería</a>
+  <a href="#ej1">Ejemplo 1</a>
+  <a href="#ej2">Ejemplo 2</a>
+  <a href="#ej3">Ejemplo 3</a>
+  <a href="#retos">Retos</a>
+  <a href="#test">Test</a>
+</nav>
+
+<main>
+
+<!-- ===================== ENTRADAS ANALÓGICAS ===================== -->
+<section id="analogicas">
+  <h2>1. Entradas analógicas</h2>
+  <div class="card">
+    <p>En esta unidad vamos a aprender cómo funcionan las <b>señales analógicas</b>, a crear una usando un potenciómetro y a leerla con el conversor analógico-digital de Arduino.</p>
+    <h3>Señales digitales vs. analógicas</h3>
+    <p>Una señal <b>digital</b> solo toma dos valores: 0 y 1 (en Arduino, 0 V y 5 V). Una señal <b>analógica</b> puede tomar <b>cualquier valor</b> entre 0 V y 5 V.</p>
+    <svg viewBox="0 0 700 170" style="width:100%;background:var(--panel2);border-radius:12px" aria-label="Señal digital y señal analógica">
+      <text x="10" y="20" fill="#94a3b8" font-size="13">Señal digital</text>
+      <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="10,70 10,40 70,40 70,70 130,70 130,40 190,40 190,70 230,70 230,40 330,40 330,70 400,70 400,40 440,40 440,70 520,70"/>
+      <text x="360" y="20" fill="#94a3b8" font-size="13">Señal analógica</text>
+      <path fill="none" stroke="#f59e0b" stroke-width="3" d="M10,150 C40,90 60,170 90,120 S130,90 160,150 S210,100 240,140 S290,90 330,150 S390,110 430,130 S480,95 520,150 S600,100 690,140"/>
+      <text x="10" y="165" fill="#64748b" font-size="11">0 V</text>
+      <text x="10" y="100" fill="#64748b" font-size="11">5 V</text>
+    </svg>
+    <p>El núcleo de Arduino (y de cualquier procesador) funciona <b>puramente en digital</b>. Por suerte incluye un <b>conversor analógico-digital (ADC)</b> que transforma la señal analógica en un número binario para que lo pueda procesar nuestro programa.</p>
+  </div>
+
+  <div class="card">
+    <h3>El ADC de Arduino</h3>
+    <p>Arduino UNO tiene <b>6 pines analógicos</b>, de <b>A0 a A5</b>, todos conectados al ADC. Trabaja en un rango de <b>0 a 5 V</b> dividido en <b>1024 valores</b> (de 0 a 1023): 0 V → 0 y 5 V → 1023.</p>
+    <p>Por ejemplo, el ADC leerá 204 con 1 V de entrada y 408 con 2 V (aprox.).</p>
+    <div class="sim">
+      <svg viewBox="0 0 320 200" aria-label="Potenciómetro conectado a A0">
+        <rect x="10" y="10" width="300" height="180" rx="12" fill="#0e4d8a"/>
+        <text x="160" y="40" fill="#fff" text-anchor="middle" font-size="16" font-weight="700">ARDUINO UNO</text>
+        <rect x="30" y="150" width="190" height="26" fill="#111" rx="3"/>
+        <g id="adcPins" font-size="11" fill="#fff" text-anchor="middle"></g>
+        <rect x="30" y="140" width="190" height="2" fill="#ef4444"/>
+        <text x="125" y="135" fill="#fecaca" text-anchor="middle" font-size="11">ANALOG IN</text>
+        <circle cx="260" cy="95" r="28" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+        <line id="potKnob" x1="260" y1="95" x2="260" y2="72" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+        <text x="260" y="140" fill="#cbd5e1" text-anchor="middle" font-size="11">potenciómetro</text>
+        <path d="M260,123 L260,140 L70,140 L70,150" fill="none" stroke="#22c55e" stroke-width="2" opacity=".0"/>
+      </svg>
+      <div class="controls">
+        <label for="vin">Tensión en la entrada A0: <span id="vinTxt">2.50</span> V</label>
+        <input type="range" id="vin" min="0" max="5" step="0.01" value="2.5">
+        <div class="readout">analogRead(A0) = <b id="adcVal">512</b></div>
+        <div class="readout">Fórmula: valor = tensión / 5 × 1024</div>
+      </div>
+    </div>
+    <div class="codeblock-wrap">
+      <div class="codeblock" data-src="c0" data-file="lectura_analogica.ino"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SERVO ===================== -->
+<section id="servo">
+  <h2>2. Servomotores</h2>
+  <div class="card">
+    <p>Los servos son otro <b>actuador muy común</b> en proyectos de robótica. Un servo recibe una <b>señal pulsada</b> generada por un procesador que indica la posición deseada y <b>el servo se posiciona autónomamente</b> en esa posición.</p>
+    <p>Un servo <b>no puede dar una vuelta completa</b>: su rango habitual es de <b>180°</b>. A cambio ofrece <b>control total en posición y giro, con alta precisión</b>, y es muy sencillo de usar.</p>
+  </div>
+
+  <div class="card">
+    <h3>¿Cómo funciona un servo?</h3>
+    <p>Internamente un servo está formado por un <b>motor de corriente continua</b>, acoplado a un <b>reductor</b> (engranajes) para reducir la velocidad de giro, junto con la <b>electrónica</b> necesaria para controlar su posición.</p>
+    <svg viewBox="0 0 700 220" style="width:100%;background:var(--panel2);border-radius:12px" aria-label="Partes de un servo">
+      <rect x="40" y="70" width="150" height="90" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+      <text x="115" y="120" fill="#fff" text-anchor="middle" font-size="14">Motor DC</text>
+      <circle cx="260" cy="115" r="38" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+      <circle cx="260" cy="115" r="10" fill="#475569"/>
+      <circle cx="322" cy="95" r="24" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>
+      <circle cx="322" cy="95" r="6" fill="#475569"/>
+      <text x="290" y="180" fill="#fff" text-anchor="middle" font-size="14">Reductor</text>
+      <rect x="400" y="70" width="110" height="90" rx="8" fill="#14532d" stroke="#22c55e" stroke-width="3"/>
+      <text x="455" y="120" fill="#fff" text-anchor="middle" font-size="14">Electrónica</text>
+      <circle cx="610" cy="115" r="14" fill="#f59e0b"/>
+      <rect x="580" y="108" width="70" height="14" rx="7" fill="#f59e0b"/>
+      <text x="610" y="170" fill="#fff" text-anchor="middle" font-size="14">Brazo (horn)</text>
+      <g stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)">
+        <line x1="190" y1="115" x2="218" y2="115"/>
+        <line x1="345" y1="105" x2="395" y2="115"/>
+        <line x1="510" y1="115" x2="575" y2="115"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>Conexión</h3>
+    <table>
+      <tr><th>Cable</th><th>Color habitual</th><th>Se conecta a</th></tr>
+      <tr><td>Alimentación (+)</td><td>Rojo</td><td>5 V</td></tr>
+      <tr><td>Tierra (–)</td><td>Marrón o negro</td><td>GND</td></tr>
+      <tr><td>Señal</td><td>Naranja o amarillo</td><td>Pin digital (en los ejemplos, el 9)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🔬 Simulador de la señal PWM</h3>
+    <p>La posición se indica con un pulso que se repite cada 20 ms. <b>Cuanto más ancho es el pulso, mayor es el ángulo.</b></p>
+    <div class="sim">
+      <svg id="servoSim1" viewBox="0 0 300 220"></svg>
+      <div class="controls">
+        <label for="ang1">Ángulo: <span id="ang1Txt">90</span>°</label>
+        <input type="range" id="ang1" min="0" max="180" value="90">
+        <svg id="pwm1" viewBox="0 0 400 110" style="margin-top:10px"></svg>
+        <div class="readout">servo.write(<b id="w1">90</b>) → pulso de <b id="us1">1472</b> µs cada 20 ms</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LIBRERÍA ===================== -->
+<section id="libreria">
+  <h2>3. Programar un servo desde el entorno de Arduino</h2>
+  <div class="card">
+    <p>Para controlar el servo necesitamos una <b>librería</b>. Para incorporarla en el IDE de Arduino:</p>
+    <ol class="steps">
+      <li>Abre el menú <b>Programa</b> (en inglés, <i>Sketch</i>).</li>
+      <li>Entra en <b>Include Library</b> (Incluir librería).</li>
+      <li>Selecciona <b>Servo</b>. Se añadirá la línea <code>#include &lt;Servo.h&gt;</code> a tu programa.</li>
+    </ol>
+    <div class="card note">
+      <b>Métodos que vamos a usar</b>
+      <table>
+        <tr><th>Método</th><th>Para qué sirve</th></tr>
+        <tr><td><code>Servo nombre;</code></td><td>Declara un objeto servo.</td></tr>
+        <tr><td><code>nombre.attach(pin);</code></td><td>Indica en qué <b>pin</b> está conectado el servo.</td></tr>
+        <tr><td><code>nombre.write(angulo);</code></td><td>Posiciona el servo en el <b>ángulo</b> indicado (0–180).</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EJEMPLO 1 ===================== -->
+<section id="ej1">
+  <h2><span class="tag">1</span>SERVO – Manejar el motor (miniservo)</h2>
+  <div class="card">
+    <p>Declaramos un objeto <code>servo</code> de la librería <code>Servo.h</code>. Con <b>attach</b> indicamos el pin donde está conectado (el 9) y con <b>write</b> el ángulo en el que queremos posicionarlo. El programa recorre 0°, 45°, 90°, 135° y 180°, esperando 2 segundos en cada posición.</p>
+    <p><b>Carga el programa y analiza lo que hace.</b></p>
+    <div class="codeblock" data-src="c1" data-file="ejemplo1_servo.ino"></div>
+    <div class="sim">
+      <svg viewBox="0 0 330 220" aria-label="Esquema de conexión del servo al pin 9">
+        <rect x="10" y="90" width="170" height="120" rx="10" fill="#0e4d8a"/>
+        <text x="95" y="150" fill="#fff" text-anchor="middle" font-weight="700">ARDUINO UNO</text>
+        <rect x="30" y="80" width="130" height="14" fill="#111"/>
+        <text x="95" y="76" fill="#cbd5e1" font-size="10" text-anchor="middle">pines digitales</text>
+        <rect x="258" y="20" width="50" height="60" rx="6" fill="#2563eb"/>
+        <circle cx="283" cy="38" r="12" fill="#e2e8f0"/>
+        <rect x="262" y="88" width="42" height="12" fill="#111"/>
+        <path d="M268,100 L268,130 L120,130 L120,94" fill="none" stroke="#f59e0b" stroke-width="3"/>
+        <path d="M283,100 L283,160 L170,160 L170,190" fill="none" stroke="#ef4444" stroke-width="3"/>
+        <path d="M298,100 L298,175 L100,175 L100,190" fill="none" stroke="#a16207" stroke-width="3"/>
+        <text x="200" y="125" fill="#f59e0b" font-size="11">señal → pin 9</text>
+        <text x="204" y="156" fill="#ef4444" font-size="11">+ → 5 V</text>
+        <text x="204" y="195" fill="#d6a05a" font-size="11">– → GND</text>
+      </svg>
+      <div>
+        <svg id="servoSim2" viewBox="0 0 300 220"></svg>
+        <div class="btnrow">
+          <button id="run1">▶ Ejecutar loop()</button>
+          <button class="sec" id="stop1">■ Parar</button>
+        </div>
+        <div class="readout">servo.write(<b id="w2">0</b>);</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EJEMPLO 2 ===================== -->
+<section id="ej2">
+  <h2><span class="tag">2</span>SERVO – Giro grado a grado el servomotor</h2>
+  <div class="card">
+    <p>Ahora un ejemplo un poco más complicado: el servo hace un <b>barrido de 0° a 180°</b> y luego en sentido contrario. Usamos los mismos métodos pero incorporamos <b>dos bucles <code>for</code></b>, uno para cada sentido.</p>
+    <div class="codeblock" data-src="c2" data-file="ejemplo2_barrido.ino"></div>
+    <div class="card note">
+      <b>Fíjate:</b> el primer <code>for</code> va de 0 a 180 (<code>i++</code>) y el segundo de 179 a 1 (<code>i--</code>). Cada paso espera 25 ms, así que el servo se mueve suave. ¿Cuánto tarda en total una ida y vuelta? <i>(Aprox. 180 × 25 ms + 179 × 25 ms ≈ 9 s.)</i>
+    </div>
+    <div class="sim">
+      <svg id="servoSim3" viewBox="0 0 300 220"></svg>
+      <div class="controls">
+        <label for="spd">Retardo por paso: <span id="spdTxt">25</span> ms</label>
+        <input type="range" id="spd" min="5" max="80" value="25">
+        <div class="btnrow">
+          <button id="run2">▶ Iniciar barrido</button>
+          <button class="sec" id="stop2">■ Parar</button>
+        </div>
+        <div class="readout">servoMotor.write(<b id="w3">0</b>);</div>
+        <div class="readout" id="mon3">Monitor serie: 9600 baudios</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EJEMPLO 3 ===================== -->
+<section id="ej3">
+  <h2><span class="tag">3</span>SERVO – Control con ultrasonidos de un servo</h2>
+  <div class="card">
+    <p>Combinamos un sensor de distancia <b>HC-SR04</b> con el servo. El sensor emite un pulso ultrasónico (<code>trig</code>) y mide el tiempo que tarda en volver (<code>echo</code>). Con ese tiempo calculamos la distancia:</p>
+    <div class="readout">distancia (cm) = tiempo (µs) / 58.2</div>
+    <p>Si hay un objeto a <b>20 cm o menos</b>, el servo se coloca a 90°; si está más lejos, vuelve a 0°.</p>
+    <table>
+      <tr><th>Elemento</th><th>Pin</th></tr>
+      <tr><td>HC-SR04 · Trig</td><td>2</td></tr>
+      <tr><td>HC-SR04 · Echo</td><td>3</td></tr>
+      <tr><td>Servo (señal)</td><td>4</td></tr>
+      <tr><td>VCC / GND</td><td>5 V / GND (sensor y servo)</td></tr>
+    </table>
+    <div class="codeblock" data-src="c3" data-file="ejemplo3_ultrasonidos.ino"></div>
+    <!-- Cambia VIDEO_URL en el script por el enlace del videotutorial -->
+    <div id="videoBox" style="display:none"><a id="videoLink" class="btn" target="_blank" rel="noopener">🎬 Ver videotutorial</a></div>
+
+    <h3>🔬 Simulador</h3>
+    <div class="sim">
+      <svg id="ultraSvg" viewBox="0 0 400 200" aria-label="Sensor de ultrasonidos"></svg>
+      <div class="controls">
+        <label for="dist">Distancia del objeto: <span id="distTxt">50</span> cm</label>
+        <input type="range" id="dist" min="2" max="150" value="50">
+        <div class="readout">tiempo = <b id="tEcho">2910</b> µs → distancia = <b id="dCalc">50</b> cm</div>
+        <div class="readout">distancia &lt;= 20 ? <b id="cond">NO</b> → <code>ioe.write(<span id="w4">0</span>)</code></div>
+        <svg id="servoSim4" viewBox="0 0 300 220" style="margin-top:10px"></svg>
+      </div>
+    </div>
+    <div class="card warn">
+      <b>💡 Para pensar:</b> en el código del ejemplo hay dos <code>delay(500)</code> por vuelta, así que el sensor solo se lee dos veces por segundo. ¿Qué pasaría si quitáramos los retardos? ¿Y si el objeto está justo a 20 cm?
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RETOS ===================== -->
+<section id="retos">
+  <h2>🚀 Retos y ampliaciones</h2>
+  <div class="card">
+    <h3>Reto: servo controlado con un potenciómetro</h3>
+    <p>Une las dos partes de esta unidad: lee el potenciómetro con <code>analogRead</code> (valores 0–1023) y conviértelo a un ángulo (0–180) con la función <code>map()</code>.</p>
+    <div class="codeblock" data-src="c4" data-file="reto_potenciometro_servo.ino"></div>
+    <div class="sim">
+      <svg id="servoSim5" viewBox="0 0 300 220"></svg>
+      <div class="controls">
+        <label for="pot">Posición del potenciómetro</label>
+        <input type="range" id="pot" min="0" max="1023" value="512">
+        <div class="readout">analogRead(A0) = <b id="potV">512</b></div>
+        <div class="readout">angulo = map(<span id="potV2">512</span>, 0, 1023, 0, 180) = <b id="potA">90</b>°</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Más retos</h3>
+    <ol class="steps">
+      <li>Modifica el ejemplo 1 para que el servo pase por 0°, 90° y 180° y vuelva, con 1 segundo de pausa.</li>
+      <li>En el ejemplo 2, haz que el barrido sea el doble de rápido sin cambiar el rango.</li>
+      <li>En el ejemplo 3, haz que el servo se coloque a 180° si el objeto está a menos de 10 cm, a 90° entre 10 y 20 cm y a 0° si está más lejos.</li>
+      <li>Añade un LED que se encienda cuando el servo esté a 90°.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== TEST ===================== -->
+<section id="test">
+  <h2>📝 Test de autoevaluación</h2>
+  <div class="card">
+    <div id="quiz"></div>
+    <div class="btnrow"><button id="quizReset" class="sec">Reiniciar test</button></div>
+    <div class="score" id="score"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Material didáctico · Servomotores con Arduino
+</footer>
+
+<!-- ===== Código de los ejemplos (texto plano) ===== -->
+<script type="text/plain" id="c0">int valor;
+
+void setup()
+{
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  // Lee el pin A0: devuelve un número entre 0 y 1023
+  valor = analogRead(A0);
+  Serial.println(valor);
+  delay(200);
+}</script>
+
+<script type="text/plain" id="c1">#include <Servo.h>
+
+Servo servo;
+
+void setup()
+{
+  servo.attach(9);
+}
+
+void loop()
+{
+  servo.write(0);
+  delay(2000);
+  servo.write(45);
+  delay(2000);
+  servo.write(90);
+  delay(2000);
+  servo.write(135);
+  delay(2000);
+  servo.write(180);
+  delay(2000);
+}</script>
+
+<script type="text/plain" id="c2">// Incluimos la libreria para poder controlar el servo
+#include <Servo.h>
+
+// Declaramos la variable para controlar el servo
+Servo servoMotor;
+
+void setup() {
+  // Iniciamos el monitor serie para mostrar el resultado
+  Serial.begin(9600);
+
+  // Iniciamos el servo para que empiece a trabajar con el pin 9
+  servoMotor.attach(9);
+
+  // Inicializamos al ángulo 0 el servomotor
+  servoMotor.write(0);
+}
+
+void loop() {
+
+  // Vamos a tener dos bucles uno para mover en sentido positivo y otro en sentido negativo
+  // Para el sentido positivo
+  for (int i = 0; i <= 180; i++)
+  {
+    // Desplazamos al ángulo correspondiente
+    servoMotor.write(i);
+    // Hacemos una pausa de 25ms
+    delay(25);
+  }
+
+  // Para el sentido negativo
+  for (int i = 179; i > 0; i--)
+  {
+    // Desplazamos al ángulo correspondiente
+    servoMotor.write(i);
+    // Hacemos una pausa de 25ms
+    delay(25);
+  }
+}</script>
+
+<script type="text/plain" id="c3">#include <Servo.h>
+Servo ioe;
+const int trig = 2;
+const int echo = 3;
+int distancia;
+int tiempo;
+
+void setup()
+{
+  pinMode(trig, OUTPUT);
+  ioe.attach(4);
+  pinMode(echo, INPUT);
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  digitalWrite(trig, HIGH);
+  delay(500);
+  digitalWrite(trig, LOW);
+  tiempo = pulseIn(echo, HIGH);
+
+  distancia = tiempo / 58.2;
+  delay(500);
+  if (distancia <= 20) {
+    ioe.write(90);
+  }
+  if (distancia > 20) {
+    ioe.write(0);
+  }
+}</script>
+
+<script type="text/plain" id="c4">#include <Servo.h>
+
+Servo servo;
+int valor;
+int angulo;
+
+void setup()
+{
+  servo.attach(9);
+}
+
+void loop()
+{
+  valor = analogRead(A0);              // 0 - 1023
+  angulo = map(valor, 0, 1023, 0, 180); // 0 - 180
+  servo.write(angulo);
+  delay(15);
+}</script>
+
+<script>
+/* ============ CONFIGURACIÓN ============ */
+// Pega aquí el enlace del videotutorial (déjalo vacío para ocultar el botón)
+var VIDEO_URL = "";
+
+/* ============ UTILIDADES ============ */
+function $(id){return document.getElementById(id);}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ============ RESALTADO DE CÓDIGO ============ */
+function highlight(src){
+  var re=/(\/\/.*)|(#include\s*&lt;[^&]+&gt;)|\b(void|int|const|for|if|else|HIGH|LOW|OUTPUT|INPUT)\b|\b(Servo)\b|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()/g;
+  return esc(src).replace(re,function(m,c,inc,k,t,n,f){
+    if(c) return '<span class="c">'+c+'</span>';
+    if(inc) return '<span class="p">'+inc+'</span>';
+    if(k) return '<span class="k">'+k+'</span>';
+    if(t) return '<span class="t">'+t+'</span>';
+    if(n) return '<span class="n">'+n+'</span>';
+    if(f) return '<span class="f">'+f+'</span>';
+    return m;
+  });
+}
+document.querySelectorAll(".codeblock").forEach(function(box){
+  var src=$(box.dataset.src).textContent.replace(/^\n/,"");
+  var lines=highlight(src).split("\n").map(function(l){return '<span class="ln">'+(l||" ")+'</span>';}).join("");
+  box.innerHTML='<div class="codehead"><span>📄 '+box.dataset.file+'</span><span>🔒 solo lectura</span></div><pre class="codebody">'+lines+'</pre>';
+  
+});
+
+/* ============ SERVO SVG ============ */
+function makeServo(svg){
+  svg.innerHTML=
+    '<rect x="0" y="0" width="300" height="220" fill="none"/>'+
+    '<path d="M60,170 A90,90 0 0 1 240,170" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/>'+
+    '<text x="48" y="190" fill="#94a3b8" font-size="12">0°</text>'+
+    '<text x="140" y="62" fill="#94a3b8" font-size="12">90°</text>'+
+    '<text x="236" y="190" fill="#94a3b8" font-size="12">180°</text>'+
+    '<rect x="90" y="150" width="120" height="60" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>'+
+    '<rect x="75" y="165" width="15" height="10" fill="#2563eb"/><rect x="210" y="165" width="15" height="10" fill="#2563eb"/>'+
+    '<g id="horn"><rect x="146" y="70" width="8" height="84" rx="4" fill="#f8fafc" stroke="#94a3b8"/></g>'+
+    '<circle cx="150" cy="150" r="14" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>'+
+    '<circle cx="150" cy="150" r="4" fill="#475569"/>'+
+    '<text x="150" y="203" fill="#fff" text-anchor="middle" font-size="11" font-weight="700">SERVO</text>';
+  var horn=svg.querySelector("#horn");
+  horn.removeAttribute("id");
+  return function(angle){
+    // 0° = brazo hacia la izquierda, 180° = hacia la derecha
+    horn.setAttribute("transform","rotate("+(angle-90)+" 150 150)");
+  };
+}
+
+/* ============ 1. ADC ============ */
+(function(){
+  var g=$("adcPins");
+  for(var i=0;i<6;i++){
+    g.innerHTML+='<rect x="'+(38+i*30)+'" y="152" width="14" height="22" fill="#d4a017"/><text x="'+(45+i*30)+'" y="190" fill="#fff" font-size="11">A'+i+'</text>';
+  }
+  var s=$("vin");
+  var servo=null;
+  function up(){
+    var v=parseFloat(s.value);
+    var val=Math.min(1023,Math.floor(v/5*1024));
+    $("vinTxt").textContent=v.toFixed(2);
+    $("adcVal").textContent=val;
+    var a=-135+(val/1023)*270;
+    $("potKnob").setAttribute("transform","rotate("+a+" 260 95)");
+  }
+  s.addEventListener("input",up);up();
+})();
+
+/* ============ 2. SIMULADOR PWM ============ */
+(function(){
+  var set=makeServo($("servoSim1"));
+  var s=$("ang1");
+  function up(){
+    var a=+s.value;
+    set(a);
+    var us=Math.round(544+a/180*(2400-544));
+    $("ang1Txt").textContent=a;$("w1").textContent=a;$("us1").textContent=us;
+    var w=us/20000*360; // ancho proporcional a 20 ms = 360px
+    $("pwm1").innerHTML=
+      '<line x1="20" y1="90" x2="380" y2="90" stroke="#475569"/>'+
+      '<polyline fill="none" stroke="#f59e0b" stroke-width="3" points="20,90 20,30 '+(20+w)+',30 '+(20+w)+',90 380,90"/>'+
+      '<text x="20" y="20" fill="#94a3b8" font-size="11">pulso: '+us+' µs</text>'+
+      '<text x="380" y="105" fill="#94a3b8" font-size="11" text-anchor="end">periodo: 20 ms</text>';
+  }
+  s.addEventListener("input",up);up();
+})();
+
+/* ============ EJEMPLO 1 ============ */
+(function(){
+  var set=makeServo($("servoSim2")),timer=null;
+  var angles=[0,45,90,135,180],idx=0;
+  function show(a){set(a);$("w2").textContent=a;}
+  show(0);
+  function stop(){clearInterval(timer);timer=null;}
+  $("run1").addEventListener("click",function(){
+    stop();idx=0;show(angles[0]);
+    timer=setInterval(function(){idx=(idx+1)%angles.length;show(angles[idx]);},1200);
+  });
+  $("stop1").addEventListener("click",stop);
+})();
+
+/* ============ EJEMPLO 2 ============ */
+(function(){
+  var set=makeServo($("servoSim3")),timer=null;
+  var i=0,dir=1;
+  var spd=$("spd");
+  function show(a){set(a);$("w3").textContent=a;}
+  show(0);
+  spd.addEventListener("input",function(){$("spdTxt").textContent=spd.value;if(timer){stop();start();}});
+  function step(){
+    show(i);
+    if(dir===1){ if(i<180){i++;}else{dir=-1;i=179;} }
+    else{ if(i>1){i--;}else{dir=1;i=0;} }
+  }
+  function start(){timer=setInterval(step,+spd.value);}
+  function stop(){clearInterval(timer);timer=null;}
+  $("run2").addEventListener("click",function(){if(!timer){start();}});
+  $("stop2").addEventListener("click",stop);
+})();
+
+/* ============ EJEMPLO 3 ============ */
+(function(){
+  var set=makeServo($("servoSim4"));
+  var svg=$("ultraSvg"),s=$("dist");
+  svg.innerHTML=
+    '<rect x="10" y="60" width="70" height="80" rx="8" fill="#1d4ed8"/>'+
+    '<circle cx="32" cy="100" r="16" fill="#cbd5e1"/><circle cx="58" cy="100" r="16" fill="#cbd5e1"/>'+
+    '<text x="45" y="158" fill="#fff" font-size="11" text-anchor="middle">HC-SR04</text>'+
+    '<g id="waves" fill="none" stroke="#38bdf8" stroke-width="2">'+
+    '<path d="M95,85 Q105,100 95,115" opacity=".9"/><path d="M110,75 Q125,100 110,125" opacity=".6"/><path d="M125,65 Q145,100 125,135" opacity=".35"/></g>'+
+    '<rect id="obj" x="250" y="70" width="30" height="60" rx="4" fill="#f59e0b"/>'+
+    '<line id="rule" x1="80" y1="170" x2="250" y2="170" stroke="#94a3b8" stroke-width="2"/>'+
+    '<text id="ruleTxt" x="165" y="190" fill="#94a3b8" font-size="12" text-anchor="middle"></text>'+
+    '<line id="lim" x1="0" y1="55" x2="0" y2="145" stroke="#22c55e" stroke-dasharray="5 4" stroke-width="2"/>'+
+    '<text id="limTxt" x="0" y="48" fill="#22c55e" font-size="11" text-anchor="middle">20 cm</text>';
+  function xFor(d){return 80+ (d/150)*300;}
+  function up(){
+    var d=+s.value;
+    var x=xFor(d);
+    $("obj").setAttribute("x",x);
+    $("rule").setAttribute("x2",x);
+    $("ruleTxt").setAttribute("x",(80+x)/2);
+    $("ruleTxt").textContent=d+" cm";
+    var lx=xFor(20);
+    $("lim").setAttribute("x1",lx);$("lim").setAttribute("x2",lx);
+    $("limTxt").setAttribute("x",lx);
+    var t=Math.round(d*58.2);
+    var near=d<=20;
+    var a=near?90:0;
+    $("distTxt").textContent=d;$("tEcho").textContent=t;$("dCalc").textContent=Math.floor(t/58.2);
+    $("cond").textContent=near?"SÍ":"NO";$("cond").style.color=near?"#22c55e":"#ef4444";
+    $("w4").textContent=a;
+    set(a);
+  }
+  s.addEventListener("input",up);up();
+})();
+
+/* ============ RETO POTENCIÓMETRO ============ */
+(function(){
+  var set=makeServo($("servoSim5")),s=$("pot");
+  function up(){
+    var v=+s.value;
+    var a=Math.floor(v*180/1023);
+    $("potV").textContent=v;$("potV2").textContent=v;$("potA").textContent=a;
+    set(a);
+  }
+  s.addEventListener("input",up);up();
+})();
+
+/* ============ VIDEOTUTORIAL ============ */
+if(VIDEO_URL){$("videoLink").href=VIDEO_URL;$("videoBox").style.display="block";}
+
+/* ============ TEST ============ */
+(function(){
+  var Q=[
+    {q:"¿Qué valores puede tomar una señal analógica?",o:["Solo 0 y 1","Cualquier valor dentro de un rango","Solo valores negativos"],a:1},
+    {q:"El ADC de Arduino UNO divide el rango de 0 a 5 V en…",o:["256 valores (0–255)","1024 valores (0–1023)","5 valores"],a:1},
+    {q:"¿Cuántos pines analógicos tiene Arduino UNO?",o:["4 (A0–A3)","6 (A0–A5)","14 (A0–A13)"],a:1},
+    {q:"¿Cuál es el rango habitual de giro de un servo?",o:["360° continuo","180°","90°"],a:1},
+    {q:"¿Qué componentes forman un servo por dentro?",o:["Motor DC, reductor y electrónica de control","Solo un electroimán","Un LED y una resistencia"],a:0},
+    {q:"¿Qué hace servo.attach(9)?",o:["Mueve el servo a 9°","Indica que el servo está conectado al pin 9","Espera 9 segundos"],a:1},
+    {q:"¿Qué hace servo.write(90)?",o:["Coloca el servo en la posición de 90°","Envía 90 voltios","Repite el movimiento 90 veces"],a:0},
+    {q:"En el ejemplo del barrido, ¿para qué sirven los dos bucles for?",o:["Uno mueve el servo en cada sentido","Uno enciende y otro apaga el Arduino","Uno lee el sensor y otro lo calibra"],a:0},
+    {q:"En el ejemplo de ultrasonidos, ¿qué fórmula pasa el tiempo (µs) a distancia (cm)?",o:["tiempo × 58.2","tiempo / 58.2","tiempo + 58.2"],a:1},
+    {q:"Con el código del ejemplo 3, si el objeto está a 35 cm, ¿en qué ángulo queda el servo?",o:["0°","90°","180°"],a:0}
+  ];
+  var box=$("quiz"),score=$("score"),done,right;
+  function render(){
+    done=0;right=0;score.textContent="";box.innerHTML="";
+    Q.forEach(function(it,qi){
+      var d=document.createElement("div");d.className="q";
+      var p=document.createElement("p");p.textContent=(qi+1)+". "+it.q;d.appendChild(p);
+      var btns=[];
+      it.o.forEach(function(t,oi){
+        var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+        b.addEventListener("click",function(){
+          if(d.dataset.done)return;d.dataset.done=1;done++;
+          if(oi===it.a){b.classList.add("ok");right++;}else{b.classList.add("bad");btns[it.a].classList.add("ok");}
+          if(done===Q.length){score.textContent="Resultado: "+right+" / "+Q.length+(right===Q.length?" 🎉 ¡Perfecto!":right>=Q.length*0.6?" 👍 ¡Bien!":" 📚 Repasa la unidad e inténtalo de nuevo");}
+        });
+        btns.push(b);d.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+  }
+  $("quizReset").addEventListener("click",render);
+  render();
+})();
+
+/* ============ NAV ACTIVA ============ */
+(function(){
+  var links=document.querySelectorAll("#nav a");
+  var secs=[].map.call(links,function(a){return document.querySelector(a.getAttribute("href"));});
+  window.addEventListener("scroll",function(){
+    var y=window.scrollY+90,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle("active",i===cur);});
+  });
+})();
+
+
+/* ============ PROTECCIÓN: SOLO LECTURA ============ */
+(function(){
+  function stop(e){e.preventDefault();return false;}
+  ["copy","cut","contextmenu","dragstart","selectstart"].forEach(function(ev){document.addEventListener(ev,stop);});
+  document.addEventListener("keydown",function(e){
+    var k=(e.key||"").toLowerCase();
+    if((e.ctrlKey||e.metaKey)&&["c","x","a","s","u","p"].indexOf(k)>-1){e.preventDefault();}
+    if(k==="f12"||(e.ctrlKey&&e.shiftKey&&["i","j","c"].indexOf(k)>-1)){e.preventDefault();}
+  });
+})();
+
+</script>
+</body>
+</html>
