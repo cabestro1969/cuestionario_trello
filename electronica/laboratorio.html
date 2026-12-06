@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio virtual · IES Comuneros de Castilla</title>
+<meta name="description" content="Laboratorio virtual de electrónica analógica con polímetro, osciloscopio y 12 circuitos simulados.">
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+<header class="site-header"><div class="in">
+  <div class="brand"><b>IES Comuneros de Castilla - Departamento de Tecnología</b><span>Electrónica analógica · 4.º ESO</span></div>
+  <nav aria-label="Principal"><a href="index.html">Inicio</a><a href="practicas.html">Prácticas</a><a href="laboratorio.html" aria-current="page">Laboratorio virtual</a><a href="evaluacion.html">Evaluación</a></nav>
+</div></header>
+
+<main class="container">
+  <h1>Laboratorio virtual</h1>
+  <p class="lead">Elige un circuito, cambia sus componentes y mide con el polímetro y el osciloscopio. El simulador resuelve de verdad las ecuaciones del circuito (diodos, transistores, condensadores y bobina de relé), así que puedes comprobar tus cálculos antes o después de montarlo en Crocodile o Tinkercad.</p>
+
+  <nav id="chips" class="chips" aria-label="Circuitos del laboratorio"></nav>
+
+  <div class="lab-grid">
+    <div class="col">
+      <article class="card">
+        <h2 id="ctitle" style="margin-top:0"></h2>
+        <p id="cdesc"></p>
+        <p class="meta"><span id="csim" class="tag"></span> <a id="cprac" href="practicas.html">Ver la guía de esta práctica</a></p>
+        <details><summary>¿Qué es cada punto de prueba?</summary><ul id="nodelist" class="nodelist"></ul></details>
+      </article>
+
+      <article class="card">
+        <div class="row"><h3 style="margin:0">Esquema</h3>
+          <label class="chk"><input type="checkbox" id="showv"> Mostrar tensiones en los nodos</label></div>
+        <div class="schem" id="schem" aria-live="off"></div>
+        <p class="hint">Pulsa los círculos ámbar (puntos de prueba) para colocar las puntas del polímetro: 1.º clic = punta roja (+), 2.º clic = punta negra (−). El nodo <b>0</b> es la masa.</p>
+      </article>
+
+      <article class="card">
+        <h3 style="margin-top:0">Controles del circuito</h3>
+        <div id="params"></div>
+      </article>
+
+      <article class="card">
+        <h3 style="margin-top:0">Retos <span id="retoscount" class="muted"></span></h3>
+        <ol id="retos" class="retos"></ol>
+      </article>
+    </div>
+
+    <div class="col">
+      <article class="card simbar">
+        <button type="button" class="btn sec" id="play" aria-pressed="false">Pausa</button>
+        <button type="button" class="btn sec" id="reset">Reiniciar circuito</button>
+        <label id="speedrow">Velocidad <select id="speed"></select></label>
+      </article>
+
+      <article class="card meter">
+        <h3 style="margin-top:0">Polímetro</h3>
+        <div class="lcd" role="status" aria-live="polite"><span id="mval">—</span><small id="mlab"></small></div>
+        <div id="mmode" class="seg" role="group" aria-label="Modo del polímetro">
+          <button type="button" data-m="V" aria-pressed="true">Voltímetro (V)</button>
+          <button type="button" data-m="A" aria-pressed="false">Amperímetro (A)</button>
+        </div>
+        <div id="mvrow" class="mrow">
+          <label><span class="dot r"></span> Punta roja (+) <select id="mred"></select></label>
+          <label><span class="dot k"></span> Punta negra (−) <select id="mblack"></select></label>
+        </div>
+        <div id="marow" class="mrow" style="display:none"><label>Medir la corriente en <select id="mamp"></select></label></div>
+        <div id="mac" class="mrow" style="display:none"><label>Señal alterna <select id="macsel"><option value="cc">Valor medio (cc)</option><option value="ef">Valor eficaz</option></select></label></div>
+        <button type="button" class="btn acc" id="mnote">Anotar esta medida en el cuaderno</button>
+      </article>
+
+      <article class="card scopecard">
+        <h3 style="margin-top:0">Osciloscopio</h3>
+        <canvas id="scope" height="260" aria-label="Pantalla del osciloscopio"></canvas>
+        <div id="smeas" class="smeas" aria-live="off"></div>
+        <div class="chrow"><span class="dot y"></span><label class="sr">Canal 1</label><select id="sch0" aria-label="Canal 1"></select><select id="svd0" aria-label="Voltios por división del canal 1"></select><label class="pos">Pos <input type="range" id="spos0" min="-4" max="4" step="0.5" value="0" aria-label="Posición vertical canal 1"></label></div>
+        <div class="chrow"><span class="dot c"></span><label class="sr">Canal 2</label><select id="sch1" aria-label="Canal 2"></select><select id="svd1" aria-label="Voltios por división del canal 2"></select><label class="pos">Pos <input type="range" id="spos1" min="-4" max="4" step="0.5" value="0" aria-label="Posición vertical canal 2"></label></div>
+        <div class="chrow"><label>Base de tiempos <select id="tdiv"></select></label><label class="chk"><input type="checkbox" id="freeze"> Congelar imagen</label></div>
+      </article>
+
+      <article class="card">
+        <details>
+          <summary><b>Ayuda: lo que está pasando</b> <span class="muted">(ábrelo solo después de medir tú mismo)</span></summary>
+          <div id="readouts" class="tiles" style="margin-top:10px"></div>
+          <ul id="explain" class="explain"></ul>
+        </details>
+      </article>
+    </div>
+  </div>
+
+  <section class="card wide" aria-labelledby="h-cuaderno">
+    <div class="row"><h2 id="h-cuaderno" style="margin:0">Cuaderno de medidas</h2>
+      <div class="btns"><button type="button" class="btn sec" id="nball" hidden>Anotar todas las lecturas</button><button type="button" class="btn sec" id="nbcopy">Copiar tabla</button><button type="button" class="btn sec" id="nbcsv">Descargar CSV</button><button type="button" class="btn sec" id="nbclear">Vaciar</button></div></div>
+    <p class="hint">Cada circuito guarda su propio cuaderno en este navegador. Puedes pegar la tabla en tu hoja de respuestas.</p>
+    <p class="hint"><b>Mide tú:</b> coloca las puntas del polímetro en los puntos de prueba (o elige amperímetro), lee el valor y pulsa «Anotar esta medida en el cuaderno».</p>
+    <div class="callout"><b>Cómo rellenarla:</b> la tabla pone sola <i>medida</i>, <i>valor medido</i> y <i>condiciones</i>. Tú escribes: <b>valor teórico</b> = lo que calculaste antes de medir (p. ej. «2,95 V»); y <b>nota</b> = una frase con lo que ocurre y por qué, o la causa de la diferencia (p. ej. «coincide: V(R2) = 9 · 3,9 / 11,9»).</div>
+    <div class="tblwrap"><table><thead><tr><th>N.º</th><th>Medida</th><th>Valor medido</th><th>Condiciones</th><th>Valor teórico (calculado)</th><th>Nota: qué pasa y por qué</th><th></th></tr></thead><tbody id="nbbody"></tbody></table></div>
+    <p id="nbempty" class="muted">Todavía no has anotado ninguna medida.</p>
+  </section>
+
+  <section class="card wide" id="sweepbox" aria-labelledby="h-barrido" style="display:none">
+    <div class="row"><h2 id="h-barrido" style="margin:0">Barrido automático</h2>
+      <div class="btns"><button type="button" class="btn acc" id="sweepbtn">Ejecutar barrido</button><button type="button" class="btn sec" id="sweepcsv">Descargar CSV</button></div></div>
+    <p class="hint">Varía el parámetro principal paso a paso con el resto de controles tal como están y rellena la tabla y la gráfica. Úsalo para comprobar tus medidas manuales.</p>
+    <div class="tblwrap"><table id="sweeptable"></table></div>
+    <div id="plotbox" style="display:none"><canvas id="plot" height="300" aria-label="Gráfica del barrido"></canvas></div>
+  </section>
+
+  <section class="calcs" aria-labelledby="h-calc">
+    <h2 id="h-calc">Calculadoras</h2>
+    <div class="grid">
+      <div class="card" id="c-led"><h3>Resistencia del LED</h3>
+        <label>Vcc (V) <input name="vcc" type="number" step="0.1" value="9"></label><label>V LED (V) <input name="vled" type="number" step="0.1" value="2"></label><label>I LED (mA) <input name="i" type="number" step="1" value="20"></label><p class="out"></p></div>
+      <div class="card" id="c-rc"><h3>Constante de tiempo RC</h3>
+        <label>R (kΩ) <input name="r" type="number" step="0.1" value="10"></label><label>C (µF) <input name="c" type="number" step="1" value="100"></label><p class="out"></p></div>
+      <div class="card" id="c-div"><h3>Divisor de tensión</h3>
+        <label>Vin (V) <input name="vin" type="number" step="0.1" value="9"></label><label>R1 (kΩ) <input name="r1" type="number" step="0.1" value="3.3"></label><label>R2 (kΩ) <input name="r2" type="number" step="0.1" value="3.9"></label><p class="out"></p></div>
+      <div class="card" id="c-bjt"><h3>Transistor como interruptor</h3>
+        <label>Vcc (V) <input name="vcc" type="number" step="0.5" value="12"></label><label>Rc (kΩ) <input name="rc" type="number" step="0.1" value="1"></label><label>Vin (V) <input name="vin" type="number" step="0.1" value="5"></label><label>Rb (kΩ) <input name="rb" type="number" step="1" value="47"></label><label>β <input name="beta" type="number" step="10" value="100"></label><p class="out"></p></div>
+      <div class="card" id="c-cap"><h3>Condensadores en serie y paralelo</h3>
+        <label>Valores en µF <input type="text" value="40 60"></label><p class="out"></p></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">IES Comuneros de Castilla - Departamento de Tecnología · Laboratorio virtual de electrónica analógica · Modelos simplificados con fines didácticos (LED 20 mA, BC548 con β ajustable, 1N4007).</footer>
+
+<script src="js/esquemas.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/circuitos.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/zoom.js"></script>
+<script>if(location.hash==="#docente"){var b=document.getElementById("nball");if(b)b.hidden=false;}</script>
+</body>
+</html>

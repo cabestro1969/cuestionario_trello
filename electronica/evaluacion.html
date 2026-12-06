@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evaluación · Electrónica analógica · IES Comuneros de Castilla</title>
+<meta name="description" content="Prueba online de electrónica analógica (diodo, condensador y transistor) para 4.º ESO.">
+<style>
+:root{--ink:#12263a;--ink2:#4a5d70;--paper:#f6f4ee;--card:#fff;--line:#d9d4c7;--acc:#f2a900;--teal:#0e7c86;--ok:#1f8a4c;--bad:#c0392b;--warn:#b7791f;--shadow:0 1px 2px rgba(18,38,58,.08),0 8px 24px rgba(18,38,58,.07);--r:14px;--mono:ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--ink:#e8eef5;--ink2:#a9b8c8;--paper:#0f1a26;--card:#16253a;--line:#2a3d55;--acc:#ffbf2e;--teal:#43b6c0;--ok:#4cc27f;--bad:#ff7a6b;--warn:#e8b45a;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{background:#12263a;color:#f6f4ee;border-bottom:4px solid #f2a900}
+header.top .in{max-width:900px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+header.top b{font-size:1.05rem}header.top span{font-size:.85rem;opacity:.8}
+main{max-width:900px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0 .4em}h2{font-size:1.25rem;margin:1.2em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 22px;margin:14px 0}
+.lead{color:var(--ink2)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=password],select,textarea{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+select{width:auto;max-width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}.btn.sec{background:transparent;color:var(--ink)}.btn.acc{background:var(--acc);border-color:var(--acc);color:#2b1d00}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 11px;font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.space{justify-content:space-between}
+.err{color:var(--bad);font-weight:600;margin-top:10px}
+.note{color:var(--ink2);font-size:.9rem}
+.hidden{display:none!important}
+/* progreso */
+.pbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--teal);transition:width .25s}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.dots button{width:34px;height:34px;border-radius:9px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.dots button.done{background:color-mix(in srgb,var(--teal) 22%,var(--card));border-color:var(--teal)}
+.dots button.mark{border-color:var(--acc);box-shadow:inset 0 -4px 0 var(--acc)}
+.dots button[aria-current="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.pill{font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:2px 10px;background:color-mix(in srgb,var(--teal) 18%,var(--card));color:var(--teal);border:1px solid var(--teal)}
+.pill.b2{--teal:#b7791f}.pill.b3{--teal:#6b4bb5}.pill.b4{--teal:#1f6fb5}
+.qtext{font-size:1.1rem;font-weight:600;margin:.3em 0 .9em}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:11px;padding:10px 13px;cursor:pointer;background:var(--card)}
+.opt:hover{border-color:var(--ink2)}.opt input{margin-top:5px;accent-color:var(--teal);width:18px;height:18px}
+.opt:has(input:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--card))}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;margin:8px 0 14px;color:#12263a}
+.fig svg{max-width:100%;height:auto}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.ord{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ord li{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:11px;padding:8px 10px;background:var(--card)}
+.ord li span{flex:1}.ord .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.numrow input{width:170px;font-family:var(--mono);font-size:1.1rem}
+.fillp{line-height:2.4}.fillp select{margin:0 4px}
+.build{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:auto}
+.build svg{display:block;width:100%;height:auto;min-width:520px}
+.build .pin{cursor:pointer}.build .pin circle{fill:#fff;stroke:#12263a;stroke-width:2}.build .pin:hover circle,.build .pin:focus-visible circle{fill:#f2a900}.build .pin.sel circle{fill:#d9342b;stroke:#d9342b}
+.build .pin.used circle{fill:#0e7c86}.build .wire{cursor:pointer;stroke:#0e7c86;stroke-width:3.5;fill:none;stroke-linejoin:round}.build .wire:hover{stroke:#d9342b}
+.wlist{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.wlist button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.hint{border-left:5px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.93rem}
+/* resultados */
+.score{font-size:3.6rem;font-weight:800;line-height:1}.score small{font-size:1.2rem;font-weight:600;color:var(--ink2)}
+.bars{display:grid;gap:10px;margin:10px 0}.bars .b{display:grid;grid-template-columns:130px 1fr 60px;gap:10px;align-items:center;font-size:.92rem}.bars .tr{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bars .tr i{display:block;height:100%;background:var(--teal)}
+details.rev{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0;padding:6px 14px}details.rev summary{cursor:pointer;font-weight:600;padding:6px 0}
+.tag-ok{color:var(--ok);font-weight:800}.tag-bad{color:var(--bad);font-weight:800}.tag-par{color:var(--warn);font-weight:800}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.95rem}.kv dt{color:var(--ink2)}.kv dd{margin:0;font-weight:600}
+footer{text-align:center;color:var(--ink2);font-size:.85rem;padding:20px 16px;border-top:1px solid var(--line)}
+@media (max-width:560px){h1{font-size:1.4rem}.card{padding:16px}.bars .b{grid-template-columns:90px 1fr 48px}.score{font-size:2.8rem}.mrow{grid-template-columns:1fr}.tfrow{grid-template-columns:1fr}}
+@media print{header.top .in{color:#000}.btn,.dots{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b>IES Comuneros de Castilla - Departamento de Tecnología</b><span>Electrónica analógica · 4.º ESO · Tecnología y Digitalización</span></div></header>
+<main id="app" aria-live="polite"></main>
+<footer>IES Comuneros de Castilla - Departamento de Tecnología · Evaluación online de electrónica analógica</footer>
+<script>
+'use strict';
+/* ====== CONFIGURACIÓN (el docente puede editar aquí) ======
+   - codigos: códigos de acceso válidos: texto normal (p. ej. '1235') o su hash. Para crear uno nuevo abre esta página con #docente.
+   - intentosMax: nº de intentos por alumno (control en el navegador del alumno, localStorage).
+   - numPreguntas: nº de preguntas de cada intento (se eligen al azar del banco). */
+var CONFIG = {
+  titulo: 'Evaluación de electrónica analógica',
+  codigos: ['2000'],
+  intentosMax: 3,
+  numPreguntas: 15
+};
+
+/* ====== Utilidades ====== */
+function h53(str, seed) { seed = seed || 0; var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+function normCode(s) { return String(s || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9]/g, ''); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function shuffle(a, rnd) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor((rnd || Math.random)() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function store(k, v) { try { if (v === undefined) { var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+/* ====== Símbolos SVG ====== */
+var S_ = 'stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+function ln(a, b, c, d) { return '<line x1="' + a + '" y1="' + b + '" x2="' + c + '" y2="' + d + '" ' + S_ + '/>'; }
+function arw(x1, y1, x2, y2) { var a = Math.atan2(y2 - y1, x2 - x1), p = function (k) { return (x2 - 7 * Math.cos(a + k)).toFixed(1) + ',' + (y2 - 7 * Math.sin(a + k)).toFixed(1); }; return ln(x1, y1, x2, y2) + '<polygon points="' + x2 + ',' + y2 + ' ' + p(0.45) + ' ' + p(-0.45) + '" fill="currentColor"/>'; }
+var SYM = {
+  resistencia: function () { return ln(0, 35, 30, 35) + '<rect x="30" y="26" width="60" height="18" ' + S_ + '/>' + ln(90, 35, 120, 35); },
+  ldr: function () { return SYM.resistencia() + '<circle cx="60" cy="35" r="30" ' + S_ + ' stroke-width="1.8"/>' + arw(14, 6, 32, 20) + arw(26, 2, 44, 16); },
+  potenciometro: function () { return SYM.resistencia() + arw(42, 62, 78, 8); },
+  diodo: function () { return ln(0, 35, 48, 35) + '<polygon points="48,16 48,54 78,35" ' + S_ + '/>' + ln(78, 16, 78, 54) + ln(78, 35, 120, 35); },
+  led: function () { return SYM.diodo() + arw(56, 14, 72, -2) + arw(68, 20, 84, 4); },
+  zener: function () { return ln(0, 35, 48, 35) + '<polygon points="48,16 48,54 78,35" ' + S_ + '/>' + '<polyline points="70,54 78,54 78,16 86,16" ' + S_ + '/>' + ln(78, 35, 120, 35); },
+  fotodiodo: function () { return SYM.diodo() + arw(40, -2, 56, 14) + arw(52, 4, 68, 20); },
+  condensador: function () { return ln(0, 35, 54, 35) + ln(54, 14, 54, 56) + ln(66, 14, 66, 56) + ln(66, 35, 120, 35); },
+  electrolitico: function () { return ln(0, 35, 54, 35) + ln(54, 14, 54, 56) + '<path d="M74 14 Q62 35 74 56" ' + S_ + '/>' + ln(68, 35, 120, 35) + '<text x="38" y="22" font-size="18" font-weight="700" fill="currentColor">+</text>'; },
+  pulsador: function () { return ln(0, 35, 36, 35) + ln(84, 35, 120, 35) + '<circle cx="36" cy="35" r="3" fill="currentColor"/><circle cx="84" cy="35" r="3" fill="currentColor"/>' + ln(36, 35, 80, 16) + ln(58, 26, 58, 6) + ln(46, 6, 70, 6); },
+  interruptor: function () { return ln(0, 35, 36, 35) + ln(84, 35, 120, 35) + '<circle cx="36" cy="35" r="3" fill="currentColor"/><circle cx="84" cy="35" r="3" fill="currentColor"/>' + ln(36, 35, 80, 14); },
+  pila: function () { return ln(0, 35, 40, 35) + ln(40, 12, 40, 58) + ln(52, 22, 52, 48) + ln(64, 12, 64, 58) + ln(76, 22, 76, 48) + ln(76, 35, 120, 35) + '<text x="22" y="26" font-size="18" font-weight="700" fill="currentColor">+</text>'; },
+  lampara: function () { return ln(0, 35, 36, 35) + '<circle cx="60" cy="35" r="24" ' + S_ + '/>' + ln(43, 18, 77, 52) + ln(43, 52, 77, 18) + ln(84, 35, 120, 35); },
+  masa: function () { return ln(60, 6, 60, 34) + ln(30, 34, 90, 34) + ln(40, 46, 80, 46) + ln(50, 58, 70, 58); },
+  alterna: function () { return ln(0, 35, 28, 35) + '<circle cx="60" cy="35" r="32" ' + S_ + '/>' + '<path d="M40 35 q10 -22 20 0 q10 22 20 0" ' + S_ + '/>' + ln(92, 35, 120, 35); },
+  rele: function () { return ln(0, 16, 24, 16) + '<rect x="24" y="4" width="72" height="24" ' + S_ + '/>' + ln(96, 16, 120, 16) + '<line x1="24" y1="28" x2="96" y2="4" ' + S_ + ' stroke-dasharray="4 4" stroke-width="1.5"/>' + ln(0, 62, 36, 62) + ln(84, 62, 120, 62) + '<circle cx="36" cy="62" r="3" fill="currentColor"/><circle cx="84" cy="62" r="3" fill="currentColor"/>' + ln(36, 62, 78, 44); },
+  npn: function (lab) { return '<g transform="translate(10,0)">' + '<circle cx="62" cy="45" r="34" ' + S_ + ' stroke-width="1.8"/>' + ln(0, 45, 48, 45) + ln(48, 25, 48, 65) + ln(48, 38, 82, 18) + ln(82, 18, 82, 0) + ln(48, 52, 82, 72) + ln(82, 72, 82, 90) + '<polygon points="82,72 72,71 78,63" fill="currentColor"/>' + '</g>'; },
+  pnp: function () { return '<g transform="translate(10,0)">' + '<circle cx="62" cy="45" r="34" ' + S_ + ' stroke-width="1.8"/>' + ln(0, 45, 48, 45) + ln(48, 25, 48, 65) + ln(48, 38, 82, 18) + ln(82, 18, 82, 0) + ln(48, 52, 82, 72) + ln(82, 72, 82, 90) + '<polygon points="52,52 62,53 56,61" fill="currentColor"/>' + '</g>'; }
+};
+function svgSym(key, w) { var tall = key === 'npn' || key === 'pnp'; return '<svg viewBox="0 -12 ' + (tall ? 140 : 120) + ' ' + (tall ? 114 : 84) + '" width="' + (w || 170) + '" role="img" aria-label="Símbolo de un componente electrónico" style="color:#12263a">' + SYM[key]() + '</svg>'; }
+/* Diagramas con terminales a identificar */
+function diagTerm(kind) {
+  var t = function (x, y, s) { return '<text x="' + x + '" y="' + y + '" font-size="20" font-weight="800" text-anchor="middle" fill="#d9342b">' + s + '</text>'; };
+  if (kind === 'led') return '<svg viewBox="0 -20 220 100" width="260" role="img" aria-label="LED con dos terminales marcados A y B" style="color:#12263a"><g transform="translate(20,0)">' + SYM.led() + '</g>' + t(30, 28, 'A') + t(190, 28, 'B') + '</svg>';
+  if (kind === 'diodo') return '<svg viewBox="0 -10 220 90" width="260" role="img" aria-label="Diodo con dos terminales marcados 1 y 2" style="color:#12263a"><g transform="translate(20,0)">' + SYM.diodo() + '</g>' + t(30, 20, '1') + t(190, 20, '2') + '</svg>';
+  if (kind === 'npn') return '<svg viewBox="0 -14 200 120" width="250" role="img" aria-label="Transistor NPN con terminales marcados 1, 2 y 3" style="color:#12263a"><g transform="translate(20,0)">' + SYM.npn() + '</g>' + t(14, 34, '1') + t(138, -2, '2') + t(138, 112, '3') + '</svg>';
+  if (kind === 'elec') return '<svg viewBox="0 -10 220 90" width="260" role="img" aria-label="Condensador electrolítico con terminales marcados 1 y 2" style="color:#12263a"><g transform="translate(20,0)">' + SYM.electrolitico() + '</g>' + t(30, 20, '1') + t(190, 20, '2') + '</svg>';
+}
+
+/* ====== Banco de preguntas ====== */
+/* bloque: 1 Diodo, 2 Condensador, 3 Transistor, 4 Circuitos. grupo: choice | ident | struct | num | build */
+var BLOQUES = { 1: 'Diodo', 2: 'Condensador', 3: 'Transistor', 4: 'Circuitos' };
+var BANK = [];
+function opt(id, b, q, ops, ok, exp) { BANK.push({ id: id, b: b, g: 'choice', t: 'opt', q: q, ops: ops, ok: ok, exp: exp }); }
+function tf(id, b, q, ok, exp) { BANK.push({ id: id, b: b, g: 'choice', t: 'tf', q: q, ok: ok, exp: exp }); }
+function multi(id, b, q, ops, ok, exp) { BANK.push({ id: id, b: b, g: 'choice', t: 'multi', q: q, ops: ops, ok: ok, exp: exp }); }
+function num(id, b, q, ans, tol, unit, exp) { BANK.push({ id: id, b: b, g: 'num', t: 'num', q: q, ans: ans, tol: tol, unit: unit, exp: exp }); }
+
+/* --- Diodo --- */
+opt('d1', 1, 'Un diodo de silicio en polarización directa empieza a conducir cuando la tensión entre ánodo y cátodo supera aproximadamente…', ['0,2 V', '0,7 V', '1,5 V', '5 V'], 1, 'La tensión umbral del silicio es ≈ 0,7 V (≈ 0,3 V en germanio).');
+tf('d2', 1, 'En polarización inversa un diodo se comporta casi como un interruptor abierto.', true, 'Solo circula una corriente de fuga despreciable: I ≈ 0.');
+opt('d3', 1, '¿Para qué se coloca una resistencia en serie con un LED?', ['Para que luzca más', 'Para limitar la corriente y que no se funda', 'Para cambiar su color', 'Para que conduzca en inversa'], 1, 'Sin resistencia el LED conduce una corriente enorme y se destruye. R = (Vcc − V_LED)/I.');
+tf('d4', 1, 'El puente de cuatro diodos permite rectificar la onda completa de la corriente alterna.', true, 'Conduce en ambos semiciclos (dos diodos cada vez) y la salida es siempre del mismo signo.');
+tf('d5', 1, 'Un condensador de filtro a la salida de un rectificador aumenta el rizado de la tensión.', false, 'Al contrario: se carga en los picos y se descarga entre ellos, reduciendo el rizado.');
+opt('d6', 1, 'En un circuito con relé, ¿para qué sirve el diodo colocado en paralelo con la bobina (cátodo hacia +)?', ['Para que el relé conmute más rápido', 'Para absorber el pico de tensión al desconectar la bobina y proteger el transistor', 'Para rectificar la señal de entrada', 'Para iluminar el circuito'], 1, 'La bobina genera un pico de tensión al cortarse la corriente; el diodo lo cortocircuita.');
+opt('d7', 1, 'Un rectificador de media onda conectado a una señal senoidal de 10 V de pico y un diodo de silicio da en la carga una tensión máxima de aproximadamente…', ['20 V', '10 V', '9,3 V', '0 V'], 2, 'Solo pasa el semiciclo positivo y se pierden ≈ 0,7 V en el diodo: 10 − 0,7 ≈ 9,3 V.');
+multi('d8', 1, 'Marca TODOS los componentes que son diodos o variantes de diodo.', ['LED', 'Fotodiodo', 'Diodo Zener', 'LDR', 'Condensador electrolítico'], [0, 1, 2], 'La LDR es una resistencia que depende de la luz; el condensador es otro componente.');
+tf('d9', 1, 'La pata más larga de un LED es el cátodo.', false, 'La pata larga es el ánodo (+). El cátodo (−) es la corta, junto al lado plano.');
+num('dn1', 1, 'Un LED rojo (V_LED = 2 V, I = 20 mA) se alimenta con una pila de 9 V. Calcula la resistencia limitadora.', 350, 0.03, 'Ω', 'R = (9 − 2)/0,02 = 350 Ω (valor normalizado: 360 Ω o 390 Ω).');
+num('dn2', 1, 'Un LED verde (V_LED = 2,4 V, I = 20 mA) se conecta a una pila de 4,5 V. ¿Qué resistencia necesita?', 105, 0.03, 'Ω', 'R = (4,5 − 2,4)/0,02 = 105 Ω.');
+num('dn3', 1, 'Un diodo de silicio conduce con una fuente de 5 V (sin más componentes que una carga). ¿Cuánta tensión queda para la carga?', 4.3, 0.02, 'V', '5 − 0,7 = 4,3 V.');
+num('dn4', 1, 'Un diodo de silicio (0,7 V) se conecta en serie con una resistencia de 10 kΩ y una pila de 9 V. ¿Qué intensidad circula?', 0.83, 0.04, 'mA', 'I = (9 − 0,7)/10 000 = 0,83 mA.');
+BANK.push({ id: 'dm1', b: 1, g: 'struct', t: 'match', q: 'Relaciona cada tipo de diodo con su aplicación principal.', L: ['LED', 'Diodo rectificador', 'Diodo Zener', 'Fotodiodo'], R: ['Emitir luz / señalizar', 'Convertir corriente alterna en continua', 'Regular tensión', 'Detectar luz'], ok: [0, 1, 2, 3], exp: 'LED → señalización; rectificador → CA a CC; Zener → regulación de tensión; fotodiodo → sensor de luz.' });
+BANK.push({ id: 'df1', b: 1, g: 'struct', t: 'fill', q: 'Completa la frase.', parts: ['El diodo conduce en polarización ', ': su ánodo se conecta al polo ', ' de la fuente.'], sel: [['directa', 'inversa'], ['positivo', 'negativo']], ok: [0, 0], exp: 'Polarización directa: ánodo al + y cátodo al −.' });
+BANK.push({ id: 'di1', b: 1, g: 'ident', t: 'term', q: 'Identifica los terminales del LED.', fig: 'led', slots: [['A', ['Ánodo (+)', 'Cátodo (−)']], ['B', ['Ánodo (+)', 'Cátodo (−)']]], ok: [0, 1], exp: 'La corriente va en el sentido de la flecha: del ánodo (punta de la flecha, lado de la pata larga) al cátodo (barra).' });
+BANK.push({ id: 'di2', b: 1, g: 'ident', t: 'term', q: 'En este diodo de silicio, la corriente circula del terminal 1 al 2 cuando el diodo conduce. Identifica cada terminal.', fig: 'diodo', slots: [['1', ['Ánodo', 'Cátodo']], ['2', ['Ánodo', 'Cátodo']]], ok: [0, 1], exp: 'El ánodo es el lado del triángulo (entrada de corriente); el cátodo, el de la barra.' });
+
+/* --- Condensador --- */
+opt('c1', 2, '¿En qué unidad se mide la capacidad de un condensador?', ['Henrio', 'Faradio', 'Ohmio', 'Voltio'], 1, 'La capacidad se mide en faradios (F); en la práctica µF, nF y pF.');
+opt('c2', 2, 'Tras un tiempo t = τ = R·C, un condensador que se carga a través de R ha alcanzado aproximadamente…', ['El 37 % de la tensión final', 'El 63 % de la tensión final', 'El 100 % de la tensión final', 'El 10 % de la tensión final'], 1, 'En τ alcanza el 63 %; en 5τ el 99 % (carga completa).');
+tf('c3', 2, 'Un condensador electrolítico puede conectarse con cualquier polaridad sin riesgo.', false, 'Está polarizado: al invertirlo se degrada, se calienta y puede explotar.');
+multi('c4', 2, 'Marca las aplicaciones habituales de un condensador.', ['Filtrar el rizado en fuentes de alimentación', 'Generar retardos junto con una resistencia (temporizar)', 'Almacenar energía (flash de cámara)', 'Rectificar corriente alterna'], [0, 1, 2], 'Rectificar es función del diodo.');
+opt('c5', 2, 'Al conectar dos condensadores en paralelo, la capacidad total…', ['Es la suma de las capacidades', 'Es menor que la menor de ellas', 'No cambia', 'Es el producto de las dos'], 0, 'En paralelo C_T = C1 + C2 + … (aumenta); en serie disminuye.');
+opt('c6', 2, '¿Cuál de estos condensadores es el que normalmente tiene polaridad (+/−) y gran capacidad?', ['Cerámico', 'De poliéster', 'Electrolítico', 'Ninguno'], 2, 'El electrolítico (µF–mF) es polarizado.');
+tf('c7', 2, 'Un condensador ya cargado y en régimen estable se comporta, en corriente continua, como un circuito abierto.', true, 'Una vez cargado no circula corriente por él.');
+num('cn1', 2, 'Un condensador de 470 µF se carga con una fuente de 12 V. Calcula la carga almacenada (Q = C·V).', 5.64, 0.03, 'mC', 'Q = 470·10⁻⁶ · 12 = 5,64·10⁻³ C = 5,64 mC.');
+num('cn2', 2, 'Un circuito RC tiene R = 10 kΩ y C = 100 µF. Calcula la constante de tiempo τ.', 1, 0.03, 's', 'τ = 10 000 · 100·10⁻⁶ = 1 s.');
+num('cn3', 2, 'Un condensador de 200 µF se carga a través de una resistencia de 4,7 kΩ. ¿Cuánto tarda en cargarse del todo (5τ)?', 4.7, 0.03, 's', 'τ = 4700 · 200·10⁻⁶ = 0,94 s → 5τ = 4,7 s.');
+num('cn4', 2, 'Dos condensadores de 100 µF y 220 µF se conectan en PARALELO. Calcula la capacidad total.', 320, 0.02, 'µF', 'C_T = 100 + 220 = 320 µF.');
+num('cn5', 2, 'Dos condensadores de 40 µF y 60 µF se conectan en SERIE. Calcula la capacidad total.', 24, 0.03, 'µF', '1/C_T = 1/40 + 1/60 → C_T = 24 µF.');
+BANK.push({ id: 'co1', b: 2, g: 'struct', t: 'order', q: 'Ordena el funcionamiento de un temporizador con condensador y transistor (retardo al apagado).', items: ['Se pulsa el pulsador: el condensador se carga y la base recibe corriente', 'El transistor conduce y el LED se enciende', 'Se suelta el pulsador', 'El condensador se descarga a través de la resistencia de base', 'La corriente de base cae, el transistor se corta y el LED se apaga'], exp: 'Pulsar → conduce y se enciende → soltar → el condensador mantiene la base → al descargarse, se apaga.' });
+BANK.push({ id: 'co2', b: 2, g: 'struct', t: 'match', q: 'Relaciona cada tipo de condensador con su característica.', L: ['Cerámico', 'Electrolítico', 'De poliéster', 'Tantalio'], R: ['No polarizado, pequeña capacidad (pF–nF)', 'Polarizado, gran capacidad (µF–mF)', 'No polarizado, capacidad media y estable', 'Polarizado, pequeño y preciso'], ok: [0, 1, 2, 3], exp: 'Según la tabla de tipos de condensadores del tema.' });
+BANK.push({ id: 'ci1', b: 2, g: 'ident', t: 'term', q: 'Identifica las patas de este condensador electrolítico (el terminal con la curva es el negativo).', fig: 'elec', slots: [['1', ['Positivo (+)', 'Negativo (−)']], ['2', ['Positivo (+)', 'Negativo (−)']]], ok: [0, 1], exp: 'La placa recta lleva el signo + y la placa curva es el negativo (−).' });
+
+/* --- Transistor --- */
+opt('t1', 3, 'En un transistor NPN, ¿cuál es el terminal de control?', ['Colector', 'Emisor', 'Base', 'Ánodo'], 2, 'Una pequeña corriente por la base (I_B) controla la corriente colector-emisor.');
+opt('t2', 3, 'Un transistor NPN está en CORTE cuando…', ['V_BE < 0,7 V y no circula corriente de base: I_C ≈ 0', 'V_CE ≈ 0,2 V', 'I_C = β·I_B con V_BE = 0,7 V', 'La base está a +9 V sin resistencia'], 0, 'Corte: interruptor abierto. Activa: I_C = β·I_B. Saturación: V_CE ≈ 0,2 V, interruptor cerrado.');
+opt('t3', 3, 'Cuando un transistor trabaja en SATURACIÓN se comporta como…', ['Un interruptor abierto', 'Un interruptor cerrado', 'Un condensador', 'Una resistencia de valor infinito'], 1, 'En saturación V_CE ≈ 0,2 V y la corriente la limita el circuito externo.');
+tf('t4', 3, 'La resistencia de base R_b sirve para limitar la corriente de base y proteger al transistor.', true, 'Sin R_b, la unión base-emisor (como un diodo) soportaría una corriente enorme y se destruiría.');
+opt('t5', 3, 'En el detector de oscuridad con LDR, ¿qué ocurre cuando hay oscuridad?', ['La LDR tiene poca resistencia y el LED se apaga', 'La LDR tiene mucha resistencia, la base recibe tensión y el LED se enciende', 'No pasa nada', 'El transistor se funde'], 1, 'En oscuridad la LDR acapara la tensión del divisor → V_BE ≥ 0,7 V → conduce → LED encendido.');
+opt('t6', 3, '¿Para qué sirve el potenciómetro del detector de oscuridad?', ['Para cambiar el color del LED', 'Para ajustar la sensibilidad (umbral de luz)', 'Para proteger el LED', 'Para aumentar la tensión de la pila'], 1, 'Modifica el divisor de tensión y con ello el nivel de luz al que conmuta el transistor.');
+tf('t7', 3, 'En un par Darlington la ganancia total es aproximadamente el producto de las ganancias de los dos transistores.', true, 'β_total ≈ β1·β2.');
+opt('t8', 3, 'El sensor TMP36 entrega 500 mV a 0 °C y 10 mV por cada grado. ¿Qué tensión da a 25 °C?', ['250 mV', '500 mV', '750 mV', '1250 mV'], 2, 'V = 500 mV + 10 mV/°C · 25 °C = 750 mV.');
+opt('t9', 3, '¿Por qué NO se debe conectar la base de un transistor directamente a +5 V sin resistencia?', ['Porque el LED no se enciende', 'Porque circularía una corriente de base excesiva que destruiría el transistor', 'Porque el transistor se pone en corte', 'Porque la pila se carga'], 1, 'La unión B-E se comporta como un diodo: hace falta limitar I_B con R_b.');
+num('tn1', 3, 'Un transistor BC547 tiene β = 200. Si la corriente de base es 0,05 mA, ¿qué corriente circula por el colector?', 10, 0.03, 'mA', 'I_C = β·I_B = 200 · 0,05 mA = 10 mA.');
+num('tn2', 3, 'Transistor como interruptor: V_in = 5 V, V_BE = 0,7 V y R_b = 47 kΩ. Calcula la corriente de base.', 91.5, 0.04, 'µA', 'I_B = (5 − 0,7)/47 000 = 91,5 µA.');
+num('tn3', 3, 'Dos transistores en Darlington tienen β1 = 100 y β2 = 150. ¿Qué ganancia total tiene el conjunto (aproximadamente)?', 15000, 0.02, '', 'β ≈ β1·β2 = 100 · 150 = 15 000.');
+num('tn4', 3, 'Con Vcc = 12 V, R_c = 1 kΩ y el transistor saturado (V_CE ≈ 0), ¿cuánta corriente máxima circula por el colector?', 12, 0.03, 'mA', 'I_C(máx) ≈ Vcc/R_c = 12 V/1 kΩ = 12 mA.');
+num('tn5', 3, 'El sensor TMP36 da 500 mV + 10 mV/°C. ¿Qué tensión de salida entrega a 50 °C?', 1000, 0.02, 'mV', '500 mV + 10 mV/°C · 50 °C = 1000 mV.');
+BANK.push({ id: 'to1', b: 3, g: 'struct', t: 'order', q: 'Ordena los pasos para encender un LED mediante un transistor NPN controlado por un pulsador.', items: ['Se pulsa el botón y se aplica tensión a la base', 'La corriente de base supera el umbral y el transistor abre el canal colector-emisor', 'El transistor entra en saturación', 'La corriente de colector fluye por el LED', 'El LED se enciende'], exp: 'Pulsar → I_B → saturación → I_C → LED encendido.' });
+BANK.push({ id: 'tf1', b: 3, g: 'struct', t: 'fill', q: 'Completa la frase sobre los estados del transistor NPN.', parts: ['Si V_BE < 0,7 V el transistor está en ', '; si la corriente de base es mayor que I_C/β está en ', '.'], sel: [['corte', 'activa', 'saturación'], ['corte', 'zona activa', 'saturación']], ok: [0, 2], exp: 'Corte (interruptor abierto) y saturación (interruptor cerrado).' });
+BANK.push({ id: 'tm1', b: 3, g: 'struct', t: 'match', q: 'Relaciona cada terminal del transistor NPN con su función.', L: ['Base (B)', 'Colector (C)', 'Emisor (E)'], R: ['Terminal de control', 'Se conecta a la carga y recoge la corriente amplificada', 'Terminal común, normalmente a masa'], ok: [0, 1, 2], exp: 'B controla, C recoge la corriente amplificada, E es la salida común.' });
+BANK.push({ id: 'ti1', b: 3, g: 'ident', t: 'term', q: 'Identifica los terminales de este transistor NPN.', fig: 'npn', slots: [['1', ['Base', 'Colector', 'Emisor']], ['2', ['Base', 'Colector', 'Emisor']], ['3', ['Base', 'Colector', 'Emisor']]], ok: [0, 1, 2], exp: 'La base es el terminal de control (línea vertical); el emisor lleva la flecha hacia fuera (NPN).' });
+
+/* --- Identificación de símbolos --- */
+var NOMBRES = { resistencia: 'Resistencia', ldr: 'LDR (resistencia dependiente de la luz)', potenciometro: 'Potenciómetro', diodo: 'Diodo rectificador', led: 'LED', zener: 'Diodo Zener', fotodiodo: 'Fotodiodo', condensador: 'Condensador (no polarizado)', electrolitico: 'Condensador electrolítico', pulsador: 'Pulsador', interruptor: 'Interruptor', pila: 'Pila / batería', lampara: 'Lámpara', masa: 'Masa (0 V)', alterna: 'Generador de corriente alterna', rele: 'Relé', npn: 'Transistor NPN', pnp: 'Transistor PNP' };
+var DIST = { diodo: ['led', 'zener', 'fotodiodo'], led: ['diodo', 'fotodiodo', 'zener'], zener: ['diodo', 'led', 'fotodiodo'], fotodiodo: ['led', 'diodo', 'zener'], condensador: ['electrolitico', 'pila', 'resistencia'], electrolitico: ['condensador', 'pila', 'diodo'], resistencia: ['potenciometro', 'ldr', 'lampara'], ldr: ['resistencia', 'potenciometro', 'fotodiodo'], potenciometro: ['resistencia', 'ldr', 'interruptor'], pulsador: ['interruptor', 'rele', 'lampara'], interruptor: ['pulsador', 'rele', 'resistencia'], pila: ['condensador', 'alterna', 'masa'], lampara: ['resistencia', 'led', 'alterna'], masa: ['pila', 'alterna', 'resistencia'], alterna: ['pila', 'lampara', 'masa'], rele: ['pulsador', 'interruptor', 'lampara'], npn: ['pnp', 'rele', 'led'], pnp: ['npn', 'rele', 'led'] };
+var BLQ_SYM = { resistencia: 4, ldr: 3, potenciometro: 3, diodo: 1, led: 1, zener: 1, fotodiodo: 1, condensador: 2, electrolitico: 2, pulsador: 4, interruptor: 4, pila: 4, lampara: 4, masa: 4, alterna: 1, rele: 3, npn: 3, pnp: 3 };
+Object.keys(NOMBRES).forEach(function (k) {
+  BANK.push({ id: 'is_' + k, b: BLQ_SYM[k], g: 'ident', t: 'sym', q: '¿Qué componente representa este símbolo?', sym: k, ops: [k].concat(DIST[k]).map(function (x) { return NOMBRES[x]; }), ok: 0, exp: 'Es: ' + NOMBRES[k] + '.' });
+});
+
+/* --- Construir circuitos --- */
+/* comp: {id, sym, x, y, label, pins:{nombre:[x,y]}} ; sols: lista de soluciones; cada solución = lista de redes (arrays de 'comp.pin') */
+var BUILDERS = {
+  led: {
+    q: 'Construye un circuito que encienda un LED con una pila: pila, resistencia limitadora y LED en serie, con el LED bien polarizado.', hint: 'El + de la pila va a la resistencia, de la resistencia al ánodo (A) del LED y del cátodo (K) de vuelta al −.',
+    comps: [{ id: 'P', sym: 'pila', x: 30, y: 120, label: 'Pila 9 V', pins: { '+': [30, 155], '−': [150, 155] }, w: 120 }, { id: 'R', sym: 'resistencia', x: 250, y: 20, label: 'R 390 Ω', pins: { a: [250, 55], b: [370, 55] }, w: 120 }, { id: 'L', sym: 'led', x: 390, y: 200, label: 'LED', pins: { A: [390, 235], K: [510, 235] }, w: 120 }],
+    sols: [[['P.+', 'R.a'], ['R.b', 'L.A'], ['L.K', 'P.−']], [['P.+', 'L.A'], ['L.K', 'R.a'], ['R.b', 'P.−']]]
+  },
+  npn: {
+    q: 'Construye un interruptor electrónico: con el pulsador cerrado, la corriente llega a la base del transistor NPN a través de R_b y se enciende el LED (con su resistencia R_c) conectado al colector. El emisor va a masa (−).', hint: 'Dos ramas: (1) + → pulsador → R_b → base. (2) + → R_c → LED → colector. Emisor → −.',
+    comps: [{ id: 'P', sym: 'pila', x: 20, y: 130, label: 'Pila', pins: { '+': [20, 165], '−': [140, 165] }, w: 120 }, { id: 'S', sym: 'pulsador', x: 20, y: 10, label: 'Pulsador', pins: { a: [20, 45], b: [140, 45] }, w: 120 }, { id: 'B', sym: 'resistencia', x: 20, y: 215, label: 'R_b', pins: { a: [20, 250], b: [140, 250] }, w: 120 }, { id: 'C', sym: 'resistencia', x: 250, y: 10, label: 'R_c', pins: { a: [250, 45], b: [370, 45] }, w: 120 }, { id: 'L', sym: 'led', x: 390, y: 10, label: 'LED', pins: { A: [390, 45], K: [510, 45] }, w: 120 }, { id: 'Q', sym: 'npn', x: 330, y: 150, label: 'NPN', pins: { B: [330, 195], C: [420, 150], E: [420, 240] }, w: 120, tall: 1 }],
+    sols: [[['P.+', 'S.a', 'C.a'], ['S.b', 'B.a'], ['B.b', 'Q.B'], ['C.b', 'L.A'], ['L.K', 'Q.C'], ['Q.E', 'P.−']], [['P.+', 'S.a', 'L.A'], ['S.b', 'B.a'], ['B.b', 'Q.B'], ['L.K', 'C.a'], ['C.b', 'Q.C'], ['Q.E', 'P.−']]]
+  },
+  media: {
+    q: 'Construye un rectificador de media onda: generador de corriente alterna, diodo y resistencia de carga en serie, de modo que la carga reciba solo los semiciclos positivos (el diodo con el ánodo hacia el generador).', hint: 'Generador → ánodo del diodo; cátodo → carga; la carga vuelve al generador.',
+    comps: [{ id: 'G', sym: 'alterna', x: 30, y: 120, label: 'Generador CA', pins: { a: [30, 155], b: [150, 155] }, w: 120 }, { id: 'D', sym: 'diodo', x: 250, y: 20, label: 'Diodo', pins: { A: [250, 55], K: [370, 55] }, w: 120 }, { id: 'R', sym: 'resistencia', x: 390, y: 200, label: 'R carga', pins: { a: [390, 235], b: [510, 235] }, w: 120 }],
+    sols: [[['G.a', 'D.A'], ['D.K', 'R.a'], ['R.b', 'G.b']], [['G.b', 'D.A'], ['D.K', 'R.a'], ['R.b', 'G.a']]]
+  },
+  divisor: {
+    q: 'Monta un divisor de tensión con dos resistencias en serie conectadas a la pila y un voltímetro que mida la tensión en R2.', hint: 'Pila → R1 → R2 → pila. El voltímetro va en paralelo con R2 (sus dos bornes en los extremos de R2).',
+    comps: [{ id: 'P', sym: 'pila', x: 30, y: 120, label: 'Pila 9 V', pins: { '+': [30, 155], '−': [150, 155] }, w: 120 }, { id: 'A', sym: 'resistencia', x: 250, y: 20, label: 'R1', pins: { a: [250, 55], b: [370, 55] }, w: 120 }, { id: 'B', sym: 'resistencia', x: 390, y: 20, label: 'R2', pins: { a: [390, 55], b: [510, 55] }, w: 120 }, { id: 'V', sym: 'voltimetro', x: 250, y: 200, label: 'Voltímetro', pins: { '+': [250, 235], '−': [370, 235] }, w: 120 }],
+    sols: [[['P.+', 'A.a'], ['A.b', 'B.a', 'V.+'], ['B.b', 'P.−', 'V.−']], [['P.+', 'B.a', 'V.+'], ['B.b', 'A.a', 'V.−'], ['A.b', 'P.−']]]
+  },
+  rc: {
+    q: 'Monta un temporizador RC: pila, pulsador, resistencia y condensador electrolítico en serie (con el + del condensador hacia la resistencia).', hint: 'Pila + → pulsador → resistencia → condensador (+). El condensador (−) vuelve al − de la pila.',
+    comps: [{ id: 'P', sym: 'pila', x: 30, y: 120, label: 'Pila', pins: { '+': [30, 155], '−': [150, 155] }, w: 120 }, { id: 'S', sym: 'pulsador', x: 250, y: 10, label: 'Pulsador', pins: { a: [250, 45], b: [370, 45] }, w: 120 }, { id: 'R', sym: 'resistencia', x: 390, y: 10, label: 'R', pins: { a: [390, 45], b: [510, 45] }, w: 120 }, { id: 'C', sym: 'electrolitico', x: 390, y: 200, label: 'C electrolítico', pins: { '+': [390, 235], '−': [510, 235] }, w: 120 }],
+    sols: [[['P.+', 'S.a'], ['S.b', 'R.a'], ['R.b', 'C.+'], ['C.−', 'P.−']], [['P.+', 'R.a'], ['R.b', 'S.a'], ['S.b', 'C.+'], ['C.−', 'P.−']]]
+  }
+};
+SYM.voltimetro = function () { return ln(0, 35, 28, 35) + '<circle cx="60" cy="35" r="32" ' + S_ + '/>' + '<text x="60" y="46" font-size="30" font-weight="800" text-anchor="middle" fill="currentColor">V</text>' + ln(92, 35, 120, 35); };
+Object.keys(BUILDERS).forEach(function (k, i) { BANK.push({ id: 'b_' + k, b: 4, g: 'build', t: 'build', q: BUILDERS[k].q, key: k, exp: BUILDERS[k].hint }); });
+
+/* --- Circuitos: cálculo con esquemas --- */
+num('cc1', 4, 'Divisor de tensión: pila de 9 V con R1 = 3,3 kΩ, R2 = 3,9 kΩ y R3 = 4,7 kΩ en serie. ¿Qué tensión hay en R2?', 2.95, 0.03, 'V', 'V(R2) = 9 · 3,9/(3,3 + 3,9 + 4,7) = 2,95 V.');
+num('cc2', 4, 'Dos resistencias iguales en serie se conectan a una pila de 12 V. ¿Qué tensión hay en cada una?', 6, 0.02, 'V', 'Reparten por igual: 12/2 = 6 V.');
+opt('cc3', 4, 'Un circuito tiene como elementos de ENTRADA el potenciómetro y la LDR, y de SALIDA el LED. ¿Qué es un elemento de salida?', ['Aquel sobre el que podemos actuar', 'Aquel con el que el circuito «responde»', 'La fuente de alimentación', 'La resistencia de base'], 1, 'Entrada: lo que modificamos; salida: la respuesta (LED, motor, zumbador…).');
+tf('cc4', 4, 'Si cambiamos la resistencia de descarga de un temporizador RC por otra mayor, el tiempo que permanece encendido el LED aumenta.', true, 'τ = R·C: más resistencia → mayor constante de tiempo → mayor duración.');
+opt('cc5', 4, 'Con un relé controlado por un transistor, ¿qué permite hacer el relé?', ['Amplificar la señal de audio', 'Controlar otro circuito (con otra alimentación) mediante un contacto', 'Rectificar la corriente', 'Almacenar energía'], 1, 'El contacto del relé aísla y conmuta un segundo circuito.');
+
+BANK = BANK.filter(function (q) { return q.t !== 'build' && q.t !== 'num'; });
+window.BANK = BANK; window.BUILDERS = BUILDERS; window.BLOQUES = BLOQUES; window.NOMBRES = NOMBRES;
+
+/* ====== Aplicación ====== */
+var app = document.getElementById('app');
+var U = null, P = null, REC = null;
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function qById(id) { return BANK.filter(function (q) { return q.id === id; })[0]; }
+function nfmt(v, d) { return Number(v).toFixed(d === undefined ? 2 : d).replace('.', ','); }
+function normName(s) { return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); }
+
+/* ---------- Selección de preguntas ---------- */
+function pickQuestions(n) {
+  var G = { ident: [], build: [], struct: [], num: [], choice: [] };
+  BANK.forEach(function (q) { G[q.g].push(q); });
+  var w = { ident: 0.3, build: 0, struct: 0.2, num: 0, choice: 0.5 }, cnt = {}, tot = 0;
+  Object.keys(w).forEach(function (g) { cnt[g] = Math.max(g === 'ident' ? 1 : 0, Math.round(n * w[g])); tot += cnt[g]; });
+  while (tot > n) { cnt.choice--; tot--; } while (tot < n) { cnt.choice++; tot++; }
+  var out = [];
+  Object.keys(G).forEach(function (g) {
+    var by = { 1: [], 2: [], 3: [], 4: [] };
+    shuffle(G[g]).forEach(function (q) { by[q.b].push(q); });
+    var order = shuffle([1, 2, 3, 4]), got = [], i = 0;
+    while (got.length < cnt[g] && got.length < G[g].length) { var b = order[i % 4]; if (by[b].length) got.push(by[b].shift()); i++; if (i > 400) break; }
+    out = out.concat(got);
+  });
+  return shuffle(out).map(function (q) { return q.id; });
+}
+function newProg(no) {
+  var ids = pickQuestions(Math.min(CONFIG.numPreguntas, BANK.length)), ord = {}, ans = {};
+  ids.forEach(function (id) {
+    var q = qById(id);
+    if (q.t === 'opt' || q.t === 'sym' || q.t === 'multi') ord[id] = shuffle(q.ops.map(function (_, i) { return i; }));
+    if (q.t === 'match') ord[id] = shuffle(q.R.map(function (_, i) { return i; }));
+    if (q.t === 'order') { var o; do { o = shuffle(q.items.map(function (_, i) { return i; })); } while (o.every(function (v, i) { return v === i; })); ans[id] = o; }
+  });
+  return { key: U.key, no: no, user: U, ids: ids, ord: ord, ans: ans, mark: {}, tch: {}, cur: 0, t0: Date.now(), fin: null };
+}
+function save() { store('ev_p:' + U.key, P); }
+
+/* ---------- Pantallas ---------- */
+function showAccess(msg) {
+  app.innerHTML = '<h1>' + esc(CONFIG.titulo) + '</h1><p class="lead">Prueba sobre diodo, condensador y transistor. Para empezar, escribe tus datos y el código de acceso que te ha dado tu profesor o profesora.</p>' +
+    '<form class="card" id="f-acc" autocomplete="off" novalidate><label for="a-nom">Nombre y apellidos</label><input id="a-nom" type="text" required maxlength="80" autocomplete="name">' +
+    '<label for="a-gru">Curso y grupo (por ejemplo, 4.º B)</label><input id="a-gru" type="text" required maxlength="20">' +
+    '<label for="a-cod">Código de acceso</label><input id="a-cod" type="text" required maxlength="40" autocapitalize="characters" spellcheck="false">' +
+    '<p class="err" id="a-err" role="alert">' + esc(msg || '') + '</p><div class="row"><button class="btn acc" type="submit">Entrar</button></div></form>' +
+    '<p class="note">Tienes un máximo de ' + CONFIG.intentosMax + ' intentos. En cada intento las preguntas se eligen al azar. Al terminar se descargará un PDF con tus resultados: guárdalo y entrégalo si tu profesor lo pide.</p>';
+  $('#f-acc').addEventListener('submit', function (e) { e.preventDefault(); login($('#a-nom').value, $('#a-gru').value, $('#a-cod').value); });
+  $('#a-nom').focus();
+}
+function login(nom, gru, cod) {
+  nom = nom.trim(); gru = gru.trim(); var c = normCode(cod);
+  if (nom.split(/\s+/).length < 2) return showAccess('Escribe tu nombre y apellidos completos.');
+  if (!gru) return showAccess('Indica tu curso y grupo.');
+  if (!c) return showAccess('Escribe el código de acceso.');
+  if (!CONFIG.codigos.some(function (x) { return x === h53(c) || normCode(x) === c; })) return showAccess('El código de acceso no es válido. Revísalo o pídeselo a tu profesor.');
+  U = { name: nom, group: gru, code: c, key: h53(c + '|' + normName(nom) + '|' + normName(gru)) };
+  REC = store('ev_a:' + U.key) || { n: 0 };
+  P = store('ev_p:' + U.key);
+  if (P && !P.fin) { P.user = U; return showQuiz('Has recuperado tu intento ' + P.no + ' donde lo dejaste.'); }
+  if (P && P.fin) return showResults();
+  showReady();
+}
+function showReady() {
+  var left = CONFIG.intentosMax - REC.n;
+  if (left <= 0) { app.innerHTML = '<h1>Intentos agotados</h1><div class="card"><p>Ya has utilizado los ' + CONFIG.intentosMax + ' intentos de esta prueba. Si necesitas otro, habla con tu profesor o profesora.</p></div><button class="btn sec" id="b-out">Salir</button>'; $('#b-out').onclick = function () { showAccess(); }; return; }
+  app.innerHTML = '<h1>Hola, ' + esc(U.name.split(' ')[0]) + '</h1><div class="card"><h2 style="margin-top:0">Intento ' + (REC.n + 1) + ' de ' + CONFIG.intentosMax + '</h2><ul><li>' + Math.min(CONFIG.numPreguntas, BANK.length) + ' preguntas variadas: elegir la respuesta, verdadero o falso, identificar símbolos y terminales, relacionar, completar y ordenar.</li><li>Puedes ir hacia atrás, marcar preguntas para revisarlas y cambiar tus respuestas antes de finalizar.</li><li>Si recargas la página, tu intento se conserva. <b>Cada intento cuenta en cuanto lo empiezas.</b></li></ul><div class="row"><button class="btn acc" id="b-ini">Empezar el intento</button><button class="btn sec" id="b-out">No soy yo</button></div></div>';
+  $('#b-ini').onclick = function () { REC.n++; store('ev_a:' + U.key, REC); P = newProg(REC.n); save(); showQuiz(); };
+  $('#b-out').onclick = function () { U = null; showAccess(); };
+}
+
+/* ---------- Pregunta ---------- */
+function showQuiz(msg) {
+  app.innerHTML = '<div class="row space"><div class="note">' + esc(U.name) + ' · ' + esc(U.group) + ' · Intento ' + P.no + ' de ' + CONFIG.intentosMax + '</div><div class="note" id="q-count"></div></div>' +
+    '<div class="pbar" role="progressbar" aria-label="Preguntas respondidas" aria-valuemin="0" aria-valuemax="' + P.ids.length + '" id="pb"><i id="pbi"></i></div><div class="dots" id="dots" role="navigation" aria-label="Preguntas"></div>' +
+    (msg ? '<p class="hint">' + esc(msg) + '</p>' : '') + '<section class="card" id="qcard" aria-live="polite"></section>' +
+    '<div class="row space"><div class="row"><button class="btn sec" id="b-prev">← Anterior</button><button class="btn sec" id="b-mark" aria-pressed="false">Marcar para revisar</button></div><div class="row"><button class="btn" id="b-next">Siguiente →</button><button class="btn acc" id="b-fin">Finalizar</button></div></div>';
+  $('#b-prev').onclick = function () { go(P.cur - 1); }; $('#b-next').onclick = function () { go(P.cur + 1); };
+  $('#b-mark').onclick = function () { var id = P.ids[P.cur]; P.mark[id] = !P.mark[id]; save(); updateNav(); };
+  $('#b-fin').onclick = showSummary;
+  renderQ();
+}
+function go(i) { if (i < 0 || i >= P.ids.length) return; P.cur = i; save(); renderQ(); window.scrollTo({ top: 0 }); }
+function isAnswered(q) {
+  var a = P.ans[q.id];
+  switch (q.t) {
+    case 'opt': case 'sym': return typeof a === 'number'; case 'tf': return typeof a === 'boolean';
+    case 'multi': return !!(a && a.length); case 'term': case 'fill': case 'match': return !!(a && a.some(function (v) { return v >= 0; }));
+    case 'order': return !!P.tch[q.id]; case 'num': return !!(a && String(a).trim()); case 'build': return !!(a && a.length);
+  } return false;
+}
+function updateNav() {
+  var d = $('#dots'); if (!d) return; d.innerHTML = '';
+  var n = 0;
+  P.ids.forEach(function (id, i) {
+    var q = qById(id), b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1;
+    var done = isAnswered(q); if (done) n++;
+    b.className = (done ? 'done ' : '') + (P.mark[id] ? 'mark' : ''); b.setAttribute('aria-label', 'Pregunta ' + (i + 1) + (done ? ', respondida' : ', sin responder') + (P.mark[id] ? ', marcada' : '')); if (i === P.cur) b.setAttribute('aria-current', 'true');
+    b.onclick = function () { go(i); }; d.appendChild(b);
+  });
+  $('#pbi').style.width = (100 * n / P.ids.length) + '%'; $('#pb').setAttribute('aria-valuenow', n); $('#q-count').textContent = n + ' de ' + P.ids.length + ' respondidas';
+  var m = $('#b-mark'); if (m) { m.setAttribute('aria-pressed', P.mark[P.ids[P.cur]] ? 'true' : 'false'); m.textContent = P.mark[P.ids[P.cur]] ? 'Quitar marca' : 'Marcar para revisar'; }
+  $('#b-prev').disabled = P.cur === 0; $('#b-next').disabled = P.cur === P.ids.length - 1;
+}
+var TIPOS = { opt: 'Elige una', tf: 'Verdadero o falso', multi: 'Varias respuestas', sym: 'Identifica el símbolo', term: 'Identifica los terminales', match: 'Relaciona', order: 'Ordena', num: 'Calcula', fill: 'Completa', build: 'Construye el circuito' };
+function renderQ() {
+  var q = qById(P.ids[P.cur]), a = P.ans[q.id], h = '';
+  h += '<div class="qhead"><span class="pill b' + q.b + '">' + BLOQUES[q.b] + '</span><span class="note">Pregunta ' + (P.cur + 1) + ' de ' + P.ids.length + ' · ' + TIPOS[q.t] + '</span></div><p class="qtext" id="qt">' + (q.t === 'fill' ? esc(q.q) : esc(q.q)) + '</p>';
+  var ord = P.ord[q.id];
+  if (q.t === 'opt' || q.t === 'sym' || q.t === 'multi') {
+    if (q.t === 'sym') h += '<div class="fig">' + svgSym(q.sym, 190) + '</div>';
+    h += '<div class="opts" role="' + (q.t === 'multi' ? 'group' : 'radiogroup') + '" aria-labelledby="qt">';
+    ord.forEach(function (oi) {
+      var chk = q.t === 'multi' ? (a && a.indexOf(oi) >= 0) : a === oi;
+      h += '<label class="opt"><input type="' + (q.t === 'multi' ? 'checkbox' : 'radio') + '" name="o" value="' + oi + '"' + (chk ? ' checked' : '') + '><span>' + esc(q.ops[oi]) + '</span></label>';
+    });
+    h += '</div>';
+  } else if (q.t === 'tf') {
+    h += '<div class="tfrow" role="radiogroup" aria-labelledby="qt"><label class="opt"><input type="radio" name="o" value="1"' + (a === true ? ' checked' : '') + '><span>Verdadero</span></label><label class="opt"><input type="radio" name="o" value="0"' + (a === false ? ' checked' : '') + '><span>Falso</span></label></div>';
+  } else if (q.t === 'term') {
+    h += '<div class="fig">' + diagTerm(q.fig) + '</div>';
+    q.slots.forEach(function (s, i) { var v = a ? a[i] : -1; h += '<div class="mrow"><label for="s' + i + '" style="margin:0">Terminal <b>' + s[0] + '</b></label><select id="s' + i + '" data-i="' + i + '"><option value="-1">— elige —</option>' + s[1].map(function (o, k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>'; });
+  } else if (q.t === 'match') {
+    q.L.forEach(function (l, i) { var v = a ? a[i] : -1; h += '<div class="mrow"><label for="s' + i + '" style="margin:0">' + esc(l) + '</label><select id="s' + i + '" data-i="' + i + '"><option value="-1">— elige —</option>' + ord.map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + esc(q.R[k]) + '</option>'; }).join('') + '</select></div>'; });
+  } else if (q.t === 'fill') {
+    h += '<p class="fillp">'; q.parts.forEach(function (p, i) { h += esc(p); if (i < q.sel.length) { var v = a ? a[i] : -1; h += '<select data-i="' + i + '" aria-label="Hueco ' + (i + 1) + '"><option value="-1">— elige —</option>' + q.sel[i].map(function (o, k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; } }); h += '</p>';
+  } else if (q.t === 'order') {
+    h += '<p class="note">Usa las flechas para colocar los pasos en el orden correcto (el primero arriba).</p><ol class="ord" id="ord">';
+    a.forEach(function (it, pos) { h += '<li><span class="n">' + (pos + 1) + '</span><span>' + esc(q.items[it]) + '</span><button type="button" class="btn sm sec" data-up="' + pos + '" aria-label="Subir paso ' + (pos + 1) + '"' + (pos === 0 ? ' disabled' : '') + '>↑</button><button type="button" class="btn sm sec" data-dn="' + pos + '" aria-label="Bajar paso ' + (pos + 1) + '"' + (pos === a.length - 1 ? ' disabled' : '') + '>↓</button></li>'; });
+    h += '</ol>';
+  } else if (q.t === 'num') {
+    h += '<div class="numrow"><input id="num" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="qt" value="' + esc(a || '') + '" placeholder="Tu resultado"><b>' + esc(q.unit || '(sin unidades)') + '</b></div><p class="note">Puedes usar calculadora y escribir decimales con coma o punto.</p>';
+  } else if (q.t === 'build') {
+    h += '<div id="bhost"></div>';
+  }
+  $('#qcard').innerHTML = h;
+  if (q.t === 'build') mountBuilder(q);
+  $$('#qcard input[name=o]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      if (q.t === 'tf') P.ans[q.id] = inp.value === '1';
+      else if (q.t === 'multi') { P.ans[q.id] = $$('#qcard input[name=o]').filter(function (i) { return i.checked; }).map(function (i) { return +i.value; }); }
+      else P.ans[q.id] = +inp.value;
+      save(); updateNav();
+    });
+  });
+  $$('#qcard select').forEach(function (sel) {
+    sel.addEventListener('change', function () { var n = q.t === 'fill' ? q.sel.length : (q.t === 'term' ? q.slots.length : q.L.length); var arr = P.ans[q.id] || []; while (arr.length < n) arr.push(-1); arr[+sel.dataset.i] = +sel.value; P.ans[q.id] = arr; save(); updateNav(); });
+  });
+  $$('#qcard [data-up],#qcard [data-dn]').forEach(function (b) { b.addEventListener('click', function () { var arr = P.ans[q.id], i = b.dataset.up !== undefined ? +b.dataset.up : +b.dataset.dn, j = b.dataset.up !== undefined ? i - 1 : i + 1; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; P.tch[q.id] = true; save(); renderQ(); var nb = $('#qcard [data-' + (b.dataset.up !== undefined ? 'up' : 'dn') + '="' + j + '"]'); if (nb) nb.focus(); }); });
+  var ni = $('#num'); if (ni) ni.addEventListener('input', function () { P.ans[q.id] = ni.value; save(); updateNav(); });
+  updateNav();
+}
+
+/* ---------- Constructor de circuitos ---------- */
+function layoutComp(c) {
+  var names = Object.keys(c.pins), pins = {};
+  if (c.tall) { pins[names[0]] = [c.x + 10, c.y + 45]; pins[names[1]] = [c.x + 92, c.y]; pins[names[2]] = [c.x + 92, c.y + 90]; }
+  else { pins[names[0]] = [c.x, c.y + 35]; pins[names[1]] = [c.x + 120, c.y + 35]; }
+  return pins;
+}
+function mountBuilder(q) {
+  var B = BUILDERS[q.key], host = $('#bhost'), comps = B.comps.map(function (c) { return Object.assign({}, c, { pins: layoutComp(c) }); });
+  var pinPos = {}, label = {}; comps.forEach(function (c) { Object.keys(c.pins).forEach(function (n) { pinPos[c.id + '.' + n] = c.pins[n]; label[c.id + '.' + n] = c.label + ' · ' + n; }); });
+  var sel = null;
+  function wires() { return P.ans[q.id] || []; }
+  function draw() {
+    var used = {}; wires().forEach(function (w) { w.split('|').forEach(function (p) { used[p] = 1; }); });
+    var s = '<div class="hint">' + esc(B.hint) + '</div><div class="build"><svg viewBox="0 0 560 330" role="group" aria-label="Zona de montaje: pulsa un terminal y luego otro para unirlos con un cable">';
+    wires().forEach(function (w, i) { var p = w.split('|'), a = pinPos[p[0]], b = pinPos[p[1]]; s += '<line class="wire" data-w="' + i + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"><title>Cable ' + esc(label[p[0]]) + ' — ' + esc(label[p[1]]) + ' (clic para quitar)</title></line>'; });
+    comps.forEach(function (c) {
+      s += '<g style="color:#12263a" transform="translate(' + c.x + ',' + c.y + ')">' + SYM[c.sym]() + '</g>';
+      s += '<text x="' + (c.tall ? c.x + 20 : c.x + 60) + '" y="' + (c.y + (c.tall ? 106 : 70)) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#12263a">' + esc(c.label) + '</text>';
+    });
+    comps.forEach(function (c) {
+      Object.keys(c.pins).forEach(function (n) {
+        var id = c.id + '.' + n, p = c.pins[n];
+        s += '<g class="pin' + (sel === id ? ' sel' : '') + (used[id] ? ' used' : '') + '" data-p="' + id + '" tabindex="0" role="button" aria-label="Terminal ' + esc(label[id]) + (sel === id ? ' (seleccionado)' : '') + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="8"/><text x="' + p[0] + '" y="' + (p[1] - 13) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#d9342b">' + esc(n) + '</text></g>';
+      });
+    });
+    s += '</svg></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm sec" id="bu">Deshacer último cable</button><button type="button" class="btn sm sec" id="bc">Borrar todos</button><span class="note">' + wires().length + ' cable(s)</span></div><div class="wlist" aria-label="Cables conectados">';
+    wires().forEach(function (w, i) { var p = w.split('|'); s += '<button type="button" data-w="' + i + '" title="Quitar este cable">' + esc(label[p[0]]) + ' ↔ ' + esc(label[p[1]]) + ' ✕</button>'; });
+    s += '</div>';
+    host.innerHTML = s;
+    $$('.pin', host).forEach(function (g) {
+      function pick() {
+        var id = g.dataset.p;
+        if (!sel) sel = id; else if (sel === id) sel = null; else { var key = [sel, id].sort().join('|'); var arr = wires().slice(); if (arr.indexOf(key) < 0) arr.push(key); P.ans[q.id] = arr; sel = null; save(); updateNav(); }
+        draw(); var again = $('.pin[data-p="' + id + '"]', host); if (again) again.focus();
+      }
+      g.addEventListener('click', pick); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+    $$('[data-w]', host).forEach(function (el) { el.addEventListener('click', function () { var arr = wires().slice(); arr.splice(+el.dataset.w, 1); P.ans[q.id] = arr; save(); updateNav(); draw(); }); });
+    $('#bu', host).onclick = function () { var arr = wires().slice(); arr.pop(); P.ans[q.id] = arr; save(); updateNav(); draw(); };
+    $('#bc', host).onclick = function () { P.ans[q.id] = []; sel = null; save(); updateNav(); draw(); };
+  }
+  draw();
+}
+function netsOf(wireList, allPins) {
+  var par = {}; function f(x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }
+  allPins.forEach(function (p) { par[p] = p; });
+  wireList.forEach(function (w) { var p = w.split('|'); if (par[p[0]] === undefined || par[p[1]] === undefined) return; par[f(p[0])] = f(p[1]); });
+  var g = {}; allPins.forEach(function (p) { var r = f(p); (g[r] = g[r] || []).push(p); });
+  return Object.keys(g).map(function (k) { return g[k].sort(); }).filter(function (a) { return a.length > 1; });
+}
+function pairSet(nets) { var s = {}; nets.forEach(function (n) { for (var i = 0; i < n.length; i++) for (var j = i + 1; j < n.length; j++) s[[n[i], n[j]].sort().join('|')] = 1; }); return s; }
+function scoreBuild(q, wl) {
+  var B = BUILDERS[q.key], all = []; B.comps.forEach(function (c) { Object.keys(c.pins).forEach(function (n) { all.push(c.id + '.' + n); }); });
+  var stu = pairSet(netsOf(wl || [], all)), best = 0;
+  B.sols.forEach(function (sol) {
+    var exp = pairSet(sol.map(function (n) { return n.slice(); })), e = Object.keys(exp), hit = 0, bad = 0;
+    e.forEach(function (k) { if (stu[k]) hit++; }); Object.keys(stu).forEach(function (k) { if (!exp[k]) bad++; });
+    var s = (hit === e.length && bad === 0) ? 1 : Math.max(0, (hit - 0.5 * bad) / e.length) * 0.8; if (s > best) best = s;
+  });
+  return best;
+}
+
+/* ---------- Corrección ---------- */
+function parseNum(s) { var t = String(s || '').trim().replace(/\s+/g, '').replace(/,/g, '.'); var m = t.match(/^[-+]?\d*\.?\d+(?:e[-+]?\d+)?/i); return m ? parseFloat(m[0]) : NaN; }
+function scoreQ(q, a) {
+  switch (q.t) {
+    case 'opt': case 'sym': return a === q.ok ? 1 : 0;
+    case 'tf': return a === q.ok ? 1 : 0;
+    case 'multi': if (!a || !a.length) return 0; var good = a.filter(function (x) { return q.ok.indexOf(x) >= 0; }).length, bad = a.length - good; return Math.max(0, (good - bad) / q.ok.length);
+    case 'term': case 'fill': if (!a) return 0; return a.filter(function (v, i) { return v === q.ok[i]; }).length / q.ok.length;
+    case 'match': if (!a) return 0; return a.filter(function (v, i) { return v === q.ok[i]; }).length / q.ok.length;
+    case 'order': if (!a) return 0; return a.filter(function (v, i) { return v === i; }).length === a.length ? 1 : a.filter(function (v, i) { return v === i; }).length / a.length * 0.6;
+    case 'num': var v = parseNum(a); if (isNaN(v)) return 0; return Math.abs(v - q.ans) <= Math.abs(q.ans) * q.tol + 1e-9 ? 1 : 0;
+    case 'build': return scoreBuild(q, a);
+  } return 0;
+}
+function txtAns(q, a) {
+  try {
+    switch (q.t) {
+      case 'opt': case 'sym': return typeof a === 'number' ? q.ops[a] : '(sin responder)';
+      case 'tf': return typeof a === 'boolean' ? (a ? 'Verdadero' : 'Falso') : '(sin responder)';
+      case 'multi': return a && a.length ? a.map(function (i) { return q.ops[i]; }).join('; ') : '(sin responder)';
+      case 'term': return q.slots.map(function (s, i) { return s[0] + ': ' + (a && a[i] >= 0 ? s[1][a[i]] : '—'); }).join('; ');
+      case 'fill': return q.sel.map(function (s, i) { return '[' + (i + 1) + '] ' + (a && a[i] >= 0 ? s[a[i]] : '—'); }).join('; ');
+      case 'match': return q.L.map(function (l, i) { return l + ' → ' + (a && a[i] >= 0 ? q.R[a[i]] : '—'); }).join('; ');
+      case 'order': return a ? a.map(function (it, i) { return (i + 1) + ') ' + q.items[it]; }).join('  ') : '';
+      case 'num': return a && String(a).trim() ? String(a).trim() + ' ' + (q.unit || '') : '(sin responder)';
+      case 'build': return a && a.length ? a.map(function (w) { var p = w.split('|'); return p[0] + '–' + p[1]; }).join(', ') : '(sin cables)';
+    }
+  } catch (e) { } return '';
+}
+function txtOk(q) {
+  switch (q.t) {
+    case 'opt': case 'sym': return q.ops[q.ok]; case 'tf': return q.ok ? 'Verdadero' : 'Falso';
+    case 'multi': return q.ok.map(function (i) { return q.ops[i]; }).join('; ');
+    case 'term': return q.slots.map(function (s, i) { return s[0] + ': ' + s[1][q.ok[i]]; }).join('; ');
+    case 'fill': return q.sel.map(function (s, i) { return '[' + (i + 1) + '] ' + s[q.ok[i]]; }).join('; ');
+    case 'match': return q.L.map(function (l, i) { return l + ' → ' + q.R[q.ok[i]]; }).join('; ');
+    case 'order': return q.items.map(function (it, i) { return (i + 1) + ') ' + it; }).join('  ');
+    case 'num': return String(q.ans).replace('.', ',') + ' ' + (q.unit || '') + ' (±' + Math.round(q.tol * 100) + ' %)';
+    case 'build': return BUILDERS[q.key].sols[0].map(function (n) { return n.join(' = '); }).join('; ');
+  } return '';
+}
+function evaluate() {
+  var rows = P.ids.map(function (id) { var q = qById(id), a = P.ans[id], s = scoreQ(q, a); return { q: q, a: a, s: s }; });
+  var tot = rows.reduce(function (t, r) { return t + r.s; }, 0), blocks = {};
+  rows.forEach(function (r) { var b = blocks[r.q.b] = blocks[r.q.b] || { n: 0, s: 0 }; b.n++; b.s += r.s; });
+  return { rows: rows, tot: tot, n: rows.length, nota: tot * 10 / rows.length, blocks: blocks };
+}
+
+/* ---------- Resumen y final ---------- */
+function showSummary() {
+  var un = [], mk = [];
+  P.ids.forEach(function (id, i) { if (!isAnswered(qById(id))) un.push(i + 1); if (P.mark[id]) mk.push(i + 1); });
+  app.innerHTML = '<h1>Antes de finalizar</h1><div class="card"><p>' + (un.length ? '<b>Sin responder:</b> preguntas ' + un.join(', ') + '.' : 'Has respondido todas las preguntas.') + '</p>' + (mk.length ? '<p><b>Marcadas para revisar:</b> ' + mk.join(', ') + '.</p>' : '') + '<p>Si finalizas, el intento se cierra y ya no podrás cambiar las respuestas.</p><div class="row"><button class="btn sec" id="b-back">Volver a la prueba</button><button class="btn acc" id="b-ok">Sí, finalizar y ver resultados</button></div></div>';
+  $('#b-back').onclick = function () { showQuiz(); }; $('#b-ok').onclick = finish;
+}
+function finish() {
+  P.fin = { end: Date.now() }; var r = evaluate(); P.fin.nota = r.nota; P.fin.tot = r.tot; save();
+  showResults(true);
+}
+function dur(ms) { var s = Math.round(ms / 1000), m = Math.floor(s / 60); return m + ' min ' + (s % 60) + ' s'; }
+function fdate(t) { var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function showResults(auto) {
+  var r = evaluate(), left = CONFIG.intentosMax - REC.n, h = '<h1>Resultados del intento ' + P.no + '</h1>';
+  h += '<div class="card"><div class="row space"><div><div class="score">' + nfmt(r.nota, 2) + '<small> / 10</small></div><div class="note">' + (r.nota >= 5 ? 'Aprobado' : 'Por debajo del 5: repasa y vuelve a intentarlo') + '</div></div><dl class="kv"><dt>Alumno</dt><dd>' + esc(U.name) + '</dd><dt>Grupo</dt><dd>' + esc(U.group) + '</dd><dt>Intento</dt><dd>' + P.no + ' de ' + CONFIG.intentosMax + '</dd><dt>Duración</dt><dd>' + dur(P.fin.end - P.t0) + '</dd><dt>Puntos</dt><dd>' + nfmt(r.tot, 2) + ' de ' + r.n + '</dd></dl></div>';
+  h += '<h2>Por bloques</h2><div class="bars">' + Object.keys(r.blocks).map(function (b) { var x = r.blocks[b], pc = Math.round(100 * x.s / x.n); return '<div class="b"><span>' + BLOQUES[b] + '</span><div class="tr"><i style="width:' + pc + '%"></i></div><b>' + pc + ' %</b></div>'; }).join('') + '</div></div>';
+  h += '<div class="card"><div class="row"><button class="btn acc" id="b-pdf">Descargar PDF con los resultados</button>' + (left > 0 ? '<button class="btn" id="b-new">Nuevo intento (' + left + ' restante' + (left > 1 ? 's' : '') + ')</button>' : '') + '<button class="btn sec" id="b-out">Salir</button></div><p class="note">' + (auto ? 'Se ha intentado descargar el PDF automáticamente. Si no ha aparecido, pulsa el botón.' : '') + (left <= 0 ? ' Has agotado tus intentos.' : '') + '</p></div>';
+  h += '<h2>Revisión pregunta a pregunta</h2>';
+  r.rows.forEach(function (x, i) {
+    var st = x.s >= 0.999 ? ['tag-ok', 'Correcta'] : x.s > 0 ? ['tag-par', 'Parcial (' + nfmt(x.s, 2) + ')'] : ['tag-bad', 'Incorrecta'];
+    h += '<details class="rev"><summary><span class="' + st[0] + '">' + (i + 1) + '. ' + st[1] + '</span> · ' + BLOQUES[x.q.b] + ' · ' + esc(x.q.q.slice(0, 80)) + (x.q.q.length > 80 ? '…' : '') + '</summary><p>' + esc(x.q.q) + '</p><p><b>Tu respuesta:</b> ' + esc(txtAns(x.q, x.a)) + '</p>' + (x.s < 0.999 ? '<p><b>Respuesta correcta:</b> ' + esc(txtOk(x.q)) + '</p>' : '') + '<p class="note">' + esc(x.q.exp || '') + '</p></details>';
+  });
+  app.innerHTML = h;
+  $('#b-pdf').onclick = function () { downloadPDF(); };
+  $('#b-out').onclick = function () { U = null; P = null; showAccess(); };
+  var nb = $('#b-new'); if (nb) nb.onclick = function () { REC.n++; store('ev_a:' + U.key, REC); P = newProg(REC.n); save(); showQuiz(); };
+  if (auto && !P.pdfAuto) { P.pdfAuto = true; save(); setTimeout(downloadPDF, 400); }
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- Generador de PDF (sin librerías) ---------- */
+var _cv = document.createElement('canvas').getContext('2d');
+function sanitize(s) {
+  var map = { 'Ω': 'ohm', 'τ': 'tau', 'β': 'beta', '≈': '~', '→': '->', '↔': '<->', '✓': 'OK', '✗': 'X', '≤': '<=', '≥': '>=', '−': '-', '–': '-', '—': '-', '…': '...', '“': '"', '”': '"', '‘': "'", '’': "'", '€': 'EUR', '·': '·', '⁻': '-', '¹': '1', '₁': '1', '₂': '2', '₃': '3', 'µ': 'µ', '≠': '!=', '≪': '<<', '•': '-', '↑': '^', '↓': 'v', '×': '×' };
+  return String(s == null ? '' : s).replace(/[^\x00-\xff]/g, function (c) { return map[c] !== undefined ? map[c] : '?'; }).replace(/[\u0080-\u009f]/g, '');
+}
+function PDFDoc() { this.pages = []; this.y = 0; this.addPage(); }
+PDFDoc.prototype.addPage = function () { this.cur = []; this.pages.push(this.cur); this.y = 50; };
+PDFDoc.prototype.w = function (s, size, bold) { _cv.font = (bold ? 'bold ' : '') + size + 'px Arial'; return _cv.measureText(sanitize(s)).width; };
+PDFDoc.prototype.esc = function (s) { return sanitize(s).replace(/[\\()]/g, '\\$&').replace(/[\u0080-\u00ff]/g, function (c) { return '\\' + ('00' + c.charCodeAt(0).toString(8)).slice(-3); }); };
+PDFDoc.prototype.text = function (x, y, s, size, bold, col) { col = col || [0, 0, 0]; this.cur.push('BT /F' + (bold ? 2 : 1) + ' ' + size + ' Tf ' + col.join(' ') + ' rg ' + x.toFixed(1) + ' ' + (842 - y).toFixed(1) + ' Td (' + this.esc(s) + ') Tj ET'); };
+PDFDoc.prototype.rect = function (x, y, w, h, col) { this.cur.push(col.join(' ') + ' rg ' + x.toFixed(1) + ' ' + (842 - y - h).toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + ' re f'); };
+PDFDoc.prototype.line = function (x1, y1, x2, y2, col, wd) { this.cur.push((wd || 0.6) + ' w ' + col.join(' ') + ' RG ' + x1 + ' ' + (842 - y1) + ' m ' + x2 + ' ' + (842 - y2) + ' l S'); };
+PDFDoc.prototype.wrap = function (s, maxW, size, bold) {
+  var words = sanitize(s).split(/\s+/), lines = [], cur = '';
+  words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (this.w(t, size, bold) > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }, this);
+  if (cur) lines.push(cur); return lines.length ? lines : [''];
+};
+PDFDoc.prototype.para = function (x, s, maxW, size, bold, col, gap) {
+  var self = this, lh = size * 1.32;
+  this.wrap(s, maxW, size, bold).forEach(function (l) { if (self.y + lh > 790) self.addPage(); self.text(x, self.y + size, l, size, bold, col); self.y += lh; });
+  this.y += gap || 0;
+};
+PDFDoc.prototype.build = function (footer) {
+  var n = this.pages.length, self = this, objs = [];
+  this.pages.forEach(function (ops, i) {
+    var f = footer(i + 1, n), save = self.cur; self.cur = ops; self.line(40, 808, 555, 808, [0.7, 0.7, 0.7]); self.text(40, 822, f, 8, false, [0.35, 0.35, 0.35]); self.cur = save;
+  });
+  objs[1] = '<</Type/Catalog/Pages 2 0 R>>';
+  var kids = []; this.pages.forEach(function (_, i) { kids.push((5 + 2 * i) + ' 0 R'); });
+  objs[2] = '<</Type/Pages/Kids[' + kids.join(' ') + ']/Count ' + n + '>>';
+  objs[3] = '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>';
+  objs[4] = '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>';
+  this.pages.forEach(function (ops, i) {
+    var content = ops.join('\n');
+    objs[5 + 2 * i] = '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ' + (6 + 2 * i) + ' 0 R>>';
+    objs[6 + 2 * i] = '<</Length ' + content.length + '>>\nstream\n' + content + '\nendstream';
+  });
+  var out = '%PDF-1.4\n', offs = [];
+  for (var k = 1; k < objs.length; k++) { offs[k] = out.length; out += k + ' 0 obj\n' + objs[k] + '\nendobj\n'; }
+  var xr = out.length; out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n';
+  for (k = 1; k < objs.length; k++) out += ('0000000000' + offs[k]).slice(-10) + ' 00000 n \n';
+  out += 'trailer\n<</Size ' + objs.length + '/Root 1 0 R>>\nstartxref\n' + xr + '\n%%EOF';
+  var u = new Uint8Array(out.length); for (k = 0; k < out.length; k++) u[k] = out.charCodeAt(k) & 255; return u;
+};
+function makePDF() {
+  var r = evaluate(), D = new PDFDoc(), left = CONFIG.intentosMax, dk = [0.07, 0.15, 0.23], acc = [0.95, 0.66, 0];
+  var ver = h53(U.name + '|' + U.group + '|' + U.code + '|' + P.no + '|' + r.nota.toFixed(2) + '|' + P.fin.end + '|' + r.rows.map(function (x) { return x.q.id + ':' + x.s.toFixed(2); }).join(',')).toUpperCase().slice(0, 12);
+  D.rect(0, 0, 595, 62, dk); D.rect(0, 62, 595, 4, acc);
+  D.text(40, 30, 'IES Comuneros de Castilla - Departamento de Tecnología', 15, true, [1, 1, 1]); D.text(40, 48, 'Electrónica analógica · 4.º ESO · Tecnología y Digitalización', 9.5, false, [0.85, 0.88, 0.92]);
+  D.y = 88; D.para(40, 'Resultados de la evaluación online', 515, 19, true, dk, 8);
+  var kv = [['Alumno/a', U.name], ['Curso y grupo', U.group], ['Código de acceso', U.code], ['Fecha y hora de entrega', fdate(P.fin.end)], ['Intento', P.no + ' de ' + CONFIG.intentosMax + ' permitidos'], ['Duración', dur(P.fin.end - P.t0)], ['Nota', nfmt(r.nota, 2) + ' / 10   (' + nfmt(r.tot, 2) + ' puntos de ' + r.n + ')']];
+  kv.forEach(function (p, i) { D.rect(40, D.y, 515, 19, i % 2 ? [1, 1, 1] : [0.95, 0.94, 0.9]); D.text(46, D.y + 13, p[0], 10, true); D.text(190, D.y + 13, p[1], 10, i === 6); D.y += 19; });
+  D.y += 14; D.para(40, 'Resultados por bloques', 515, 12.5, true, dk, 4);
+  D.rect(40, D.y, 515, 18, dk); D.text(46, D.y + 12.5, 'Bloque', 9.5, true, [1, 1, 1]); D.text(260, D.y + 12.5, 'Preguntas', 9.5, true, [1, 1, 1]); D.text(350, D.y + 12.5, 'Puntos', 9.5, true, [1, 1, 1]); D.text(450, D.y + 12.5, 'Porcentaje', 9.5, true, [1, 1, 1]); D.y += 18;
+  Object.keys(r.blocks).forEach(function (b, i) { var x = r.blocks[b]; D.rect(40, D.y, 515, 18, i % 2 ? [1, 1, 1] : [0.95, 0.94, 0.9]); D.text(46, D.y + 12.5, BLOQUES[b], 10); D.text(260, D.y + 12.5, String(x.n), 10); D.text(350, D.y + 12.5, nfmt(x.s, 2), 10); D.text(450, D.y + 12.5, Math.round(100 * x.s / x.n) + ' %', 10); D.y += 18; });
+  D.y += 16; D.para(40, 'Detalle de las respuestas', 515, 12.5, true, dk, 6);
+  r.rows.forEach(function (x, i) {
+    var st = x.s >= 0.999 ? 'Correcta' : x.s > 0 ? 'Parcial' : 'Incorrecta', col = x.s >= 0.999 ? [0.1, 0.5, 0.25] : x.s > 0 ? [0.7, 0.45, 0.05] : [0.75, 0.2, 0.15];
+    if (D.y > 700) D.addPage();
+    D.line(40, D.y, 555, D.y, [0.8, 0.8, 0.8]); D.y += 5;
+    D.text(40, D.y + 11, (i + 1) + '. [' + BLOQUES[x.q.b] + '] ' + st + '  (' + nfmt(x.s, 2) + ' / 1)', 10, true, col); D.y += 16;
+    D.para(40, x.q.q, 515, 9.5, false, [0, 0, 0], 2);
+    D.para(52, 'Respuesta del alumno: ' + txtAns(x.q, x.a), 503, 9, false, [0.15, 0.15, 0.35], 1);
+    if (x.s < 0.999) D.para(52, 'Respuesta correcta: ' + txtOk(x.q), 503, 9, false, [0.1, 0.4, 0.2], 1);
+    D.y += 3;
+  });
+  D.y += 10; if (D.y > 740) D.addPage();
+  D.para(40, 'Código de verificación del documento: ' + ver, 515, 10, true, dk, 2);
+  D.para(40, 'Documento generado automáticamente por la aplicación de evaluación del Departamento de Tecnología. El código identifica estos resultados (alumno, intento, fecha y respuestas).', 515, 8.5, false, [0.35, 0.35, 0.35]);
+  return D.build(function (p, n) { return 'IES Comuneros de Castilla - Departamento de Tecnología  ·  ' + U.name + '  ·  Intento ' + P.no + '  ·  Verificación ' + ver + '  ·  Página ' + p + ' de ' + n; });
+}
+function pdfName() { var s = U.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, ''); return 'Evaluacion_Electronica_' + s + '_' + P.no + '.pdf'; }
+function downloadPDF() {
+  try {
+    var blob = new Blob([makePDF()], { type: 'application/pdf' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfName(); document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  } catch (e) { alert('No se pudo generar el PDF: ' + e.message); }
+}
+
+/* ---------- Panel docente (#docente) ---------- */
+function showDocente() {
+  app.innerHTML = '<h1>Panel docente</h1><div class="card"><h2 style="margin-top:0">Crear un código de acceso</h2><p class="note">Escribe el código (letras y números; no distingue mayúsculas ni espacios). Copia la línea resultante dentro de <code>codigos: [...]</code> al principio del script de este archivo.</p><label for="d-c">Código nuevo</label><input id="d-c" type="text" placeholder="Por ejemplo: ELECTRO4B"><p id="d-o" class="note" style="font-family:var(--mono)"></p></div>' +
+    '<div class="card"><h2 style="margin-top:0">Ajustes actuales</h2><p>Intentos máximos: <b>' + CONFIG.intentosMax + '</b> · Preguntas por intento: <b>' + CONFIG.numPreguntas + '</b> · Preguntas en el banco: <b>' + BANK.length + '</b> · Códigos activos: <b>' + CONFIG.codigos.length + '</b></p><p class="note">El control de intentos se guarda en el navegador de cada alumno (localStorage): sirve para uso en clase, pero no es una medida de seguridad.</p><button class="btn sec" id="d-r">Borrar intentos guardados en ESTE navegador</button> <button class="btn sec" id="d-b">Volver</button></div>';
+  $('#d-c').addEventListener('input', function (e) { var c = normCode(e.target.value); $('#d-o').textContent = c ? "'" + h53(c) + "'" : ''; });
+  $('#d-r').onclick = function () { if (confirm('¿Borrar todos los intentos guardados en este navegador?')) { try { Object.keys(localStorage).filter(function (k) { return k.indexOf('ev_') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { } alert('Hecho.'); } };
+  $('#d-b').onclick = function () { location.hash = ''; showAccess(); };
+}
+if (location.hash === '#docente') showDocente(); else showAccess();
+window.addEventListener('hashchange', function () { if (location.hash === '#docente') showDocente(); });
+window.__ev = { get P() { return P; }, get U() { return U; }, BANK: BANK, scoreQ: scoreQ, makePDF: makePDF, evaluate: evaluate };
+
+</script>
+</body>
+</html>
