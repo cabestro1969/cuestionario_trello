@@ -49,3 +49,4 @@ summary{cursor:pointer;font-weight:600}
 footer.site-footer{border-top:1px solid var(--line);padding:20px 16px;text-align:center;color:var(--ink-2);font-size:.88rem}
 @media print{.site-header nav,.btn,.no-print{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none}}
 @media (max-width:640px){h1{font-size:1.6rem}.container{padding:16px 12px 40px}}
+figure.fig{margin:14px 0}figure.fig img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;display:block}figure.fig figcaption{font-size:.88rem;color:var(--ink-2);margin-top:6px}
