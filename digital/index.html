@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio Digital Comuneros</title>
+<meta name="description" content="Laboratorio virtual de electrónica digital del IES Comuneros de Castilla: teoría, simulador de puertas lógicas, mapas de Karnaugh, prácticas de Tinkercad, ejercicios y evaluación.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top pad">
+  <div class="wrap">
+    <svg class="logo" viewBox="0 0 44 44" aria-hidden="true">
+      <rect x="1" y="1" width="42" height="42" rx="8" fill="none" stroke="#FFC000" stroke-width="2.5"/>
+      <path d="M9 13h9M9 31h9" stroke="#EAF4F2" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M18 8h6a11 11 0 0 1 0 28h-6z" fill="none" stroke="#EAF4F2" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M35 22h6" stroke="#FFC000" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div class="brandtxt"><b>Laboratorio de Electrónica Digital</b><span>IES Comuneros de Castilla · Departamento de Tecnología · 4.º ESO</span></div>
+    <button class="keybtn" id="keybtn" type="button" aria-haspopup="dialog">Acceso con código</button>
+  </div>
+</header>
+<nav class="tabs" aria-label="Secciones">
+  <div class="wrap pad" id="tabs">
+    <a href="#inicio" data-r="inicio">Inicio</a>
+    <a href="#teoria" data-r="teoria">Teoría</a>
+    <a href="#laboratorio" data-r="laboratorio">Laboratorio</a>
+    <a href="#practicas" data-r="practicas">Prácticas Tinkercad</a>
+    <a href="#ejercicios" data-r="ejercicios">Ejercicios</a>
+    <a href="#evaluacion" data-r="evaluacion" class="pro" hidden>Evaluación</a>
+    <a href="#solucionario" data-r="solucionario" class="pro" hidden>Solucionario</a>
+  </div>
+</nav>
+<main class="pad">
+  <section class="view" id="v-inicio"><div class="wrap" id="c-inicio"></div></section>
+  <section class="view" id="v-teoria" hidden><div class="wrap" id="c-teoria"></div></section>
+  <section class="view" id="v-laboratorio" hidden><div class="wrap" id="c-laboratorio"></div></section>
+  <section class="view" id="v-practicas" hidden><div class="wrap" id="c-practicas"></div></section>
+  <section class="view" id="v-ejercicios" hidden><div class="wrap" id="c-ejercicios"></div></section>
+  <section class="view" id="v-evaluacion" hidden><div class="wrap" id="c-evaluacion"></div></section>
+  <section class="view" id="v-solucionario" hidden><div class="wrap" id="c-solucionario"></div></section>
+</main>
+
+<div class="ovl" id="padovl" hidden role="dialog" aria-modal="true" aria-labelledby="padt">
+  <div class="pad-box" id="padbox">
+    <h3 id="padt">Código de acceso</h3>
+    <p class="muted small" style="margin:4px 0 0">Introduce el código que te ha dado el profesor.</p>
+    <div class="pad-disp" id="padd" aria-live="polite"></div>
+    <div class="pad-keys" id="padkeys"></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <button class="btn" type="button" id="padx">Cerrar</button>
+      <span class="small muted" id="padmsg" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<script src="js/vendor/jspdf.umd.min.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
