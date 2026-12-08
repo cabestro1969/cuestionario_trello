@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>/* si se abre como /carpeta (sin barra final) las rutas relativas fallan: se corrige */(function(){var l=location,p=l.pathname;if(l.protocol!=="file:"&&!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p)){l.replace(p+"/"+l.search+l.hash);}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratorio Digital Comuneros</title>
 <meta name="description" content="Laboratorio virtual de electrónica digital del IES Comuneros de Castilla: teoría, simulador de puertas lógicas, mapas de Karnaugh, prácticas de Tinkercad, ejercicios y evaluación.">
