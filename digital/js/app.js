@@ -2,7 +2,7 @@
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const N = x => '<span class="neg">' + x + '</span>';
-const IMGDIR = 'assets/img/';
+const IMGDIR = (window.__ROOT || '') + 'assets/img/';
 function fig(name, alt, cap, w) {
   return '<figure class="fig"><img src="' + IMGDIR + name + '" alt="' + esc(alt) + '"' + (w ? ' style="width:' + w + 'px"' : '') + ' loading="lazy">' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>';
 }
