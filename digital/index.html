@@ -2,16 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>/* si se abre como /carpeta (sin barra final) las rutas relativas fallan: se corrige */(function(){var l=location,p=l.pathname;if(l.protocol!=="file:"&&!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p)){l.replace(p+"/"+l.search+l.hash);}})();</script>
+<script>/* Ruta base: funciona igual en /digital, /digital/ o en la raíz, sin redirecciones */
+(function(){var p=location.pathname,r='';if(location.protocol!=='file:'){r=/\.[a-z0-9]+$/i.test(p)?p.replace(/[^\/]*$/,''):(/\/$/.test(p)?p:p+'/');}window.__ROOT=r;})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratorio Digital Comuneros</title>
 <meta name="description" content="Laboratorio virtual de electrónica digital del IES Comuneros de Castilla: teoría, simulador de puertas lógicas, mapas de Karnaugh, prácticas de Tinkercad, ejercicios y evaluación.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.write('<link rel="icon" href="'+__ROOT+'assets/favicon.svg" type="image/svg+xml">')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/styles.css">
+<script>document.write('<link rel="stylesheet" href="'+__ROOT+'css/styles.css">')</script>
 </head>
 <body>
 <header class="top pad">
@@ -60,8 +61,8 @@
   </div>
 </div>
 
-<script src="js/vendor/jspdf.umd.min.js"></script>
-<script src="js/logic.js"></script>
-<script src="js/app.js"></script>
+<script>document.write('<script src="'+__ROOT+'js/vendor/jspdf.umd.min.js"><\/script>')</script>
+<script>document.write('<script src="'+__ROOT+'js/logic.js"><\/script>')</script>
+<script>document.write('<script src="'+__ROOT+'js/app.js"><\/script>')</script>
 </body>
 </html>
