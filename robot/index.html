@@ -2,6 +2,16 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Si la web está en una subcarpeta y se abre sin la barra final (…/robot), las rutas relativas
+    // (css/, js/, img/) se resolverían contra la raíz del sitio. Se redirige a …/robot/.
+    (function () {
+      var p = location.pathname;
+      if (location.protocol !== 'file:' && p.slice(-1) !== '/' && !/\.[a-z0-9]+$/i.test(p.split('/').pop())) {
+        location.replace(p + '/' + location.search + location.hash);
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Control y Robótica · IES Comuneros de Castilla</title>
   <meta name="description" content="Aula virtual de Control y Robótica del Departamento de Tecnología del IES Comuneros de Castilla: teoría, vídeos, simulador de brazos robóticos y actividades.">
