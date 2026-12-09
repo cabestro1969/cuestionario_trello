@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <script>
     // Si la web está en una subcarpeta y se abre sin la barra final (…/robot), las rutas relativas
-    // (css/, js/, img/) se resolverían contra la raíz del sitio. Se redirige a …/robot/.
+    // (css/, js/, img/) se resolverían contra la raíz del sitio. Se fija la carpeta base SIN redirigir
+    // (redirigir provoca bucles si el servidor quita la barra final). Los enlaces #… los gestiona js/app.js.
     (function () {
       var p = location.pathname;
       if (location.protocol !== 'file:' && p.slice(-1) !== '/' && !/\.[a-z0-9]+$/i.test(p.split('/').pop())) {
-        location.replace(p + '/' + location.search + location.hash);
+        document.write('<base href="' + p + '/">');
       }
     })();
   </script>
