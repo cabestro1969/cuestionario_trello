@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control y Robótica · IES Comuneros de Castilla</title>
+  <meta name="description" content="Aula virtual de Control y Robótica del Departamento de Tecnología del IES Comuneros de Castilla: teoría, vídeos, simulador de brazos robóticos y actividades.">
+  <meta name="theme-color" content="#14213d">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#inicio">
+      <strong>Control y Robótica</strong>
+      <span>IES Comuneros de Castilla · Dpto. de Tecnología</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav">☰ Menú</button>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#teoria">Teoría</a>
+      <a href="#diapositivas">Diapositivas</a>
+      <a href="#videos">Vídeos</a>
+      <a href="#simulador">Simulador 2D</a>
+      <a href="#simulador3d">Simulador 3D</a>
+      <a href="#actividades">Actividades</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#enlaces">Enlaces</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+
+  <!-- ============ INICIO ============ -->
+  <section class="hero" id="inicio">
+    <div class="hero-inner">
+      <p class="eyebrow">Departamento de Tecnología · 3.º ESO</p>
+      <h1>Control y Robótica</h1>
+      <p>Del sensor al brazo robótico: aprende cómo un robot percibe, decide y se mueve. Teoría, vídeos, simuladores 2D y 3D de grados de libertad y actividades para comprobar lo que sabes.</p>
+      <div class="cta-row">
+        <a class="btn" href="#simulador3d">Probar el simulador 3D</a>
+        <a class="btn secondary" href="#teoria">Ir a la teoría</a>
+        <a class="btn secondary" href="#actividades">Hacer un test</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEORÍA ============ -->
+  <section class="block" id="teoria">
+    <p class="eyebrow">Conceptos teóricos</p>
+    <h2>Teoría: robots, sistemas de control y grados de libertad</h2>
+    <p class="lead">Resumen de los apuntes del departamento. Pulsa cualquier imagen para verla más grande y hacer zoom.</p>
+
+    <div class="subnav" role="tablist" aria-label="Apartados de teoría" data-tabs="teoria">
+      <button role="tab" aria-selected="true"  data-panel="t-robot">1. ¿Qué es un robot?</button>
+      <button role="tab" aria-selected="false" data-panel="t-control">2. Sistemas de control</button>
+      <button role="tab" aria-selected="false" data-panel="t-lazos">3. Lazo abierto y cerrado</button>
+      <button role="tab" aria-selected="false" data-panel="t-tipos">4. Tipos de robots</button>
+      <button role="tab" aria-selected="false" data-panel="t-gdl">5. Grados de libertad</button>
+      <button role="tab" aria-selected="false" data-panel="t-pdf">Apuntes en PDF</button>
+    </div>
+
+    <!-- 1 -->
+    <div class="panel" id="t-robot">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>¿Qué es un robot?</h3>
+          <p>Casi todos imaginamos un robot humanoide como los del cine, pero la tecnología actual está muy lejos de eso. Sin embargo, <strong>estamos rodeados de robots</strong> sin darnos cuenta.</p>
+          <p>Un ejemplo es un <strong>túnel de lavado</strong>: trabaja de forma autónoma, empieza cuando detecta un coche y adapta su funcionamiento a la forma de cada vehículo.</p>
+          <div class="callout"><strong>Definición.</strong> Un robot es una máquina capaz de realizar una acción o un trabajo de forma automática, pudiendo adaptar su actividad en función de la información que percibe de su entorno.</div>
+          <p>Por eso un sistema de control de temperatura es un <strong>automatismo</strong> que se ajusta a la definición de robot.</p>
+        </div>
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-02.jpg" alt="Diapositiva: Redefiniendo la máquina. El robot de ficción frente al túnel de lavado real." loading="lazy" data-caption="Redefiniendo la máquina">
+          <figcaption>Redefiniendo la máquina. <span class="hint">(pulsa para ampliar)</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="panel" id="t-control" hidden>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Un robot es un sistema de control</h3>
+          <p>Los sistemas de control (o <strong>automatismos</strong>) captan información de su entorno —luz, temperatura, contacto, presencia, humedad, presión, velocidad…— y, según los datos recibidos, realizan una acción.</p>
+          <h3>Ejemplo con Arduino</h3>
+          <ol>
+            <li><strong>Captura:</strong> el sensor de luz (LDR) convierte la luz en señal eléctrica. Con más luz baja su resistencia.</li>
+            <li><strong>Comparación:</strong> Arduino compara esa señal con una referencia (umbral).</li>
+            <li><strong>Generación de la señal de control:</strong> si se cruza el umbral, Arduino enciende o apaga el LED.</li>
+          </ol>
+          <h3>Componentes</h3>
+          <ul>
+            <li><strong>Sensor:</strong> capta una magnitud del entorno y la convierte en señal eléctrica.</li>
+            <li><strong>Referencia:</strong> valor fijado para comparar (también «punto de ajuste»).</li>
+            <li><strong>Elementos de control:</strong> comparador y controlador (en el ejemplo, la placa Arduino).</li>
+            <li><strong>Actuador:</strong> realiza la acción y corrige la variable controlada (el LED).</li>
+            <li><strong>Variable controlada:</strong> magnitud vigilada y controlada (la intensidad luminosa).</li>
+            <li><strong>Realimentación:</strong> vigilancia continua de la variable controlada por el sensor.</li>
+          </ul>
+        </div>
+        <div class="grid">
+          <figure>
+            <img class="zoomable" src="img/slides/diapositiva-10.jpg" alt="Anatomía de un automatismo: sensor, referencia, elementos de control, actuador y variable controlada." loading="lazy" data-caption="Anatomía de un automatismo">
+            <figcaption>Anatomía de un automatismo</figcaption>
+          </figure>
+          <figure>
+            <img class="zoomable" src="img/slides/diapositiva-06.jpg" alt="El flujo de decisión en hardware: captura, comparación y generación." loading="lazy" data-caption="El flujo de decisión en hardware: captura, comparación y generación">
+            <figcaption>Captura → Comparación → Generación</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="grid cols-3" style="margin-top:1.1rem">
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-04.jpg" alt="Diagrama de un lazo de control con referencia, controlador, actuador y sensor." loading="lazy" data-caption="Anatomía de un lazo de control">
+          <figcaption>Anatomía de un lazo de control</figcaption>
+        </figure>
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-08.jpg" alt="Código de Arduino con el sensor LDR y el LED, junto al montaje." loading="lazy" data-caption="Del código a la realidad física">
+          <figcaption>Del código a la realidad física</figcaption>
+        </figure>
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-07.jpg" alt="Montaje real con placa Arduino, LDR y LED." loading="lazy" data-caption="El sistema de control en acción">
+          <figcaption>El sistema de control en acción</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="panel" id="t-lazos" hidden>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Lazo abierto</h3>
+          <p>No monitoriza la variable controlada: <strong>no tiene sensor ni realimentación</strong>. Sigue una secuencia de operación prefijada y no cambia según el entorno.</p>
+          <ul><li>Calefacción con temporizador.</li><li>Puerta de garaje con mando a distancia.</li></ul>
+        </div>
+        <div class="card">
+          <h3>Lazo cerrado</h3>
+          <p>Vigila permanentemente la variable controlada y actúa cuando cambia. <strong>Necesita sensor y realimentación.</strong></p>
+          <ul><li>Control automático de la luz de una habitación.</li><li>Barrera de parking que sube al detectar un coche.</li></ul>
+        </div>
+      </div>
+      <div class="callout"><strong>Idea clave.</strong> Un robot se puede ver como un sistema de control de <strong>lazo cerrado</strong> cuya acción controlada es el <strong>movimiento</strong> de sus elementos.</div>
+      <div class="grid cols-2">
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-05.jpg" alt="Tabla comparativa de lazo abierto y lazo cerrado." loading="lazy" data-caption="Diagnóstico de sistemas: abierto vs. cerrado">
+          <figcaption>Abierto vs. cerrado</figcaption>
+        </figure>
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-09.jpg" alt="Robot industrial soldando: un lazo cerrado en movimiento." loading="lazy" data-caption="El robot: un lazo cerrado en movimiento">
+          <figcaption>El robot: un lazo cerrado en movimiento</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="panel" id="t-tipos" hidden>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Tipos de robots</h3>
+          <ul>
+            <li><strong>Industriales</strong> (≈ 90 % de los robots): brazos poliarticulados y sedentarios que repiten movimientos con gran precisión (soldar, pintar, recoger, pulir…).</li>
+            <li><strong>Androides:</strong> intentan parecerse a las personas. Función experimental y divulgativa.</li>
+            <li><strong>Médicos:</strong> prótesis robóticas y robots de asistencia en quirófano (como el Da Vinci).</li>
+            <li><strong>Móviles:</strong> ruedas u orugas; teledirigidos o autónomos. Exploración, transporte de mercancía peligrosa, artificieros, tareas domésticas…</li>
+          </ul>
+        </div>
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-12.jpg" alt="Cuatro tipos de robots: industrial, androide, médico y móvil." loading="lazy" data-caption="La taxonomía de los robots modernos">
+          <figcaption>La taxonomía de los robots modernos</figcaption>
+        </figure>
+      </div>
+      <figure style="margin-top:1.1rem">
+        <img class="zoomable" src="img/slides/diapositiva-11.jpg" alt="Cuadro de taxonomía robótica según movilidad y entorno." loading="lazy" data-caption="Taxonomía robótica: movilidad y entorno" style="max-width:820px;margin:auto">
+        <figcaption style="text-align:center">Taxonomía robótica según movilidad y entorno</figcaption>
+      </figure>
+    </div>
+
+    <!-- 5 -->
+    <div class="panel" id="t-gdl" hidden>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Grados de libertad (GDL)</h3>
+          <p>Los grados de libertad son el <strong>número de movimientos independientes</strong> que puede realizar un sistema mecánico. En un robot, <strong>cada articulación aporta un grado de libertad</strong>.</p>
+          <ul>
+            <li><strong>Brazo:</strong> hombro, codo y muñeca → cada uno, un GDL.</li>
+            <li><strong>Robot móvil:</strong> ruedas o patas que permiten avanzar, retroceder, girar…</li>
+          </ul>
+          <h3>Tipos</h3>
+          <ol>
+            <li><strong>Translacionales:</strong> movimiento en línea recta.</li>
+            <li><strong>Rotacionales:</strong> giro alrededor de un eje.</li>
+            <li><strong>Mixtos o compuestos:</strong> combinan traslación y rotación.</li>
+          </ol>
+          <h3>¿Por qué importan?</h3>
+          <ul>
+            <li><strong>Flexibilidad:</strong> más GDL, tareas más complejas.</li>
+            <li><strong>Precisión:</strong> más ejes para ajustar la tarea.</li>
+            <li><strong>Diseño eficiente:</strong> optimizar GDL mejora el rendimiento.</li>
+          </ul>
+          <div class="callout">Prueba estos conceptos en el <a href="#simulador">simulador de brazos</a>.</div>
+        </div>
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-13.jpg" alt="Cinemática: grados de libertad en un brazo robótico." loading="lazy" data-caption="Cinemática: grados de libertad (GDL)">
+          <figcaption>Cinemática: grados de libertad</figcaption>
+        </figure>
+      </div>
+      <div class="grid cols-3" style="margin-top:1.1rem">
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-14.jpg" alt="Seis grados de libertad en un dron: surge, sway, heave, roll, pitch y yaw." loading="lazy" data-caption="El motor espacial: 6 grados de libertad">
+          <figcaption>6 GDL en un dron</figcaption>
+        </figure>
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-15.jpg" alt="Seis grados de libertad en una pinza: heave, surge, sway, roll, pitch y yaw." loading="lazy" data-caption="La síntesis espacial: 6 grados de libertad">
+          <figcaption>La síntesis espacial: 6 GDL</figcaption>
+        </figure>
+        <figure>
+          <img class="zoomable" src="img/slides/diapositiva-16.jpg" alt="El propósito del movimiento: flexibilidad, precisión y diseño eficiente." loading="lazy" data-caption="El propósito del movimiento">
+          <figcaption>El propósito del movimiento</figcaption>
+        </figure>
+      </div>
+      <div class="card" style="margin-top:1.1rem">
+        <h3>Los 6 GDL en el espacio</h3>
+        <p><strong>Translacionales:</strong> <em>Surge</em> (adelante/atrás), <em>Sway</em> (izquierda/derecha), <em>Heave</em> (arriba/abajo). <strong>Rotacionales:</strong> <em>Roll</em> (alabeo, inclinación lateral), <em>Pitch</em> (cabeceo, adelante/atrás), <em>Yaw</em> (guiñada, giro izquierda/derecha).</p>
+        <p class="hint">3 traslaciones + 3 rotaciones = máxima capacidad de posicionamiento y orientación en un espacio tridimensional.</p>
+      </div>
+    </div>
+
+    <!-- PDF -->
+    <div class="panel" id="t-pdf" hidden>
+      <div class="grid">
+        <details class="pdf" open>
+          <summary>Control y robótica (apuntes, 4 páginas)</summary>
+          <iframe src="docs/control-y-robotica.pdf" title="Apuntes de control y robótica"></iframe>
+          <div class="pdf-actions"><a class="btn small" href="docs/control-y-robotica.pdf" target="_blank" rel="noopener">Abrir / descargar PDF</a></div>
+        </details>
+        <details class="pdf">
+          <summary>Grados de libertad en robótica (2 páginas)</summary>
+          <iframe src="docs/grados-de-libertad.pdf" title="Grados de libertad en robótica" loading="lazy"></iframe>
+          <div class="pdf-actions"><a class="btn small" href="docs/grados-de-libertad.pdf" target="_blank" rel="noopener">Abrir / descargar PDF</a></div>
+        </details>
+        <div class="card">
+          <h3>Diapositivas «Robótica y control» (18 diap.)</h3>
+          <p>El PDF completo pesa unos 20 MB (puede tardar en abrirse), así que se abre aparte. Las diapositivas también están en la <a href="#diapositivas">galería</a>.</p>
+          <div class="pdf-actions"><a class="btn small" href="docs/diapositivas-robotica-y-control.pdf" target="_blank" rel="noopener">Abrir / descargar PDF</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DIAPOSITIVAS ============ -->
+  <section class="block" id="diapositivas">
+    <p class="eyebrow">Material visual</p>
+    <h2>Diapositivas: la anatomía del movimiento automático</h2>
+    <p class="lead">Las 18 diapositivas, en orden. Pulsa una para ampliarla; dentro puedes hacer zoom, moverte y pasar a la siguiente con las flechas del teclado.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <!-- ============ VÍDEOS ============ -->
+  <section class="block" id="videos">
+    <p class="eyebrow">Para ver y comentar</p>
+    <h2>Vídeos</h2>
+    <p class="lead">Mira los vídeos y relaciónalos con lo visto: ¿qué sensores, qué actuadores y cuántos grados de libertad identificas?</p>
+    <div class="grid cols-2">
+      <div>
+        <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/GzX1qOIO1bE" title="Vídeo 1: robot humanoide" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <h3>Vídeo 1 · Un robot humanoide</h3>
+        <p>Es un <strong>androide</strong>. ¿Qué sensores crees que usa para percibir? ¿Qué actuadores le permiten moverse? ¿Es un sistema de lazo abierto o cerrado?</p>
+        <p class="hint"><a href="https://www.youtube.com/watch?v=GzX1qOIO1bE" target="_blank" rel="noopener">Verlo en YouTube</a></p>
+      </div>
+      <div>
+        <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/55O-DGeoFic" title="Vídeo 2: brazo robótico y sus movimientos" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <h3>Vídeo 2 · Un brazo robótico y sus movimientos</h3>
+        <p>Cuenta las articulaciones y decide si cada una gira o se desliza. Después <a href="#simulador3d">reproduce esos movimientos en el simulador 3D</a>.</p>
+        <p class="hint"><a href="https://www.youtube.com/watch?v=55O-DGeoFic" target="_blank" rel="noopener">Verlo en YouTube</a></p>
+      </div>
+    </div>
+    <h3 style="margin-top:1.6rem">Vídeos de los apuntes</h3>
+    <div class="grid cols-3">
+      <div class="card"><h3>Robots industriales</h3><p>Brazos poliarticulados en fábricas.</p><a class="btn small ghost" href="https://www.youtube.com/watch?v=s-yne8xTNM0" target="_blank" rel="noopener">Ver vídeo ↗</a></div>
+      <div class="card"><h3>Androides</h3><p>Robots que imitan a las personas.</p><a class="btn small ghost" href="https://www.youtube.com/watch?v=iWxRgjyRTCc" target="_blank" rel="noopener">Ver vídeo ↗</a></div>
+      <div class="card"><h3>Robots médicos</h3><p>Prótesis y cirugía asistida (Da Vinci).</p><a class="btn small ghost" href="https://www.youtube.com/watch?v=ZYJaf25ZEAo" target="_blank" rel="noopener">Ver vídeo ↗</a></div>
+      <div class="card"><h3>Robots móviles</h3><p>Exploración, transporte y rescate.</p><a class="btn small ghost" href="https://www.youtube.com/watch?v=LQhZj2ywVQM" target="_blank" rel="noopener">Ver vídeo ↗</a></div>
+      <div class="card"><h3>Más ejemplos de robots</h3><p>Selección de robots reales.</p><a class="btn small ghost" href="https://www.youtube.com/watch?v=M-IzaLUZsvk" target="_blank" rel="noopener">Ver vídeo ↗</a></div>
+    </div>
+  </section>
+
+  <!-- ============ SIMULADOR ============ -->
+  <section class="block" id="simulador">
+    <p class="eyebrow">Laboratorio virtual</p>
+    <h2>Simulador 2D de brazos robóticos</h2>
+    <p class="lead">Elige un brazo, mueve sus articulaciones y observa los grados de libertad. Cambia a «Llevar la pinza» y arrastra con el ratón o el dedo para que el robot calcule solo los ángulos (cinemática inversa).</p>
+
+    <div class="sim">
+      <div class="sim-stage">
+        <canvas id="sim-canvas" role="img" aria-label="Brazo robótico plano que se mueve según las articulaciones elegidas" tabindex="0"></canvas>
+        <div class="sim-toolbar">
+          <label><input type="checkbox" id="chk-ws" checked> Espacio de trabajo</label>
+          <label><input type="checkbox" id="chk-trace"> Dejar rastro</label>
+          <button class="btn small ghost" id="btn-clear-trace" type="button">Borrar rastro</button>
+          <button class="btn small ghost" id="btn-reset" type="button">Posición inicial</button>
+        </div>
+      </div>
+
+      <div class="sim-panel">
+        <label class="field" for="preset">Tipo de brazo</label>
+        <select id="preset"></select>
+        <p id="preset-desc"></p>
+
+        <div class="mode" role="radiogroup" aria-label="Modo de control">
+          <label><input type="radio" name="sim-mode" value="fk" checked><span>Mover articulaciones</span></label>
+          <label><input type="radio" name="sim-mode" value="ik"><span>Llevar la pinza</span></label>
+        </div>
+
+        <div id="sliders"></div>
+
+        <div class="builder">
+          <h4>Construye tu brazo</h4>
+          <div class="row">
+            <button class="btn small" id="btn-add-r" type="button">+ Rotativa</button>
+            <button class="btn small" id="btn-add-p" type="button">+ Prismática</button>
+            <button class="btn small ghost" id="btn-del" type="button">− Quitar última</button>
+          </div>
+          <div class="row">
+            <label for="p-dir" class="hint">Dirección de la prismática:</label>
+            <select id="p-dir">
+              <option value="0">Alineada con el eslabón</option>
+              <option value="90">Perpendicular (90°)</option>
+            </select>
+          </div>
+        </div>
+
+        <dl class="readout" id="readout" aria-live="polite"></dl>
+      </div>
+    </div>
+
+    <div class="grid cols-3" style="margin-top:1.1rem">
+      <div class="card"><h3><span class="chip R">R</span> Rotativa</h3><p>Gira alrededor de un eje (como un codo). Se mide en grados.</p></div>
+      <div class="card"><h3><span class="chip P">P</span> Prismática</h3><p>Se desliza en línea recta (como un pistón). Se mide en centímetros.</p></div>
+      <div class="card"><h3>Mixto</h3><p>Combina giros y deslizamientos. Prueba el brazo «RRP».</p></div>
+    </div>
+    <p class="hint">Es un modelo plano (2D): cada articulación añade 1 GDL. En 3D se necesitan 6 GDL para colocar y orientar libremente un objeto.</p>
+  </section>
+
+  <!-- ============ SIMULADOR 3D ============ -->
+  <section class="block" id="simulador3d">
+    <p class="eyebrow">Laboratorio virtual</p>
+    <h2>Simulador 3D de brazos robóticos</h2>
+    <p class="lead">Gira la cámara arrastrando, acércate con la rueda o con dos dedos. En el brazo articulado puedes <strong>activar de 1 a 6 grados de libertad</strong> y ver qué movimientos se ganan con cada uno.</p>
+
+    <div class="sim">
+      <div class="sim-stage">
+        <div id="sim3d" class="sim3d" role="img" aria-label="Brazo robótico en 3D que se puede girar con el ratón o el dedo"></div>
+        <p id="sim3d-msg" class="hint" hidden></p>
+        <div class="sim-toolbar">
+          <label><input type="checkbox" id="s3-axes" checked> Ejes de giro / deslizamiento</label>
+          <button class="btn small" id="s3-demo" type="button" aria-pressed="false">▶ Demostración</button>
+          <button class="btn small ghost" id="s3-reset" type="button">Posición inicial</button>
+          <button class="btn small ghost" id="s3-view" type="button">Vista inicial</button>
+        </div>
+      </div>
+
+      <div class="sim-panel">
+        <label class="field" for="s3-preset">Tipo de brazo</label>
+        <select id="s3-preset"></select>
+        <p id="s3-desc" class="preset-desc"></p>
+
+        <div id="s3-gdl-box">
+          <label class="field" for="s3-gdl">Grados de libertad activos: <output id="s3-gdl-out">6</output></label>
+          <input type="range" id="s3-gdl" min="1" max="6" step="1" value="6" style="width:100%;accent-color:var(--brand)">
+          <p class="hint">Las articulaciones desactivadas quedan bloqueadas en su posición inicial.</p>
+        </div>
+
+        <div id="s3-sliders"></div>
+        <dl class="readout" id="s3-readout" aria-live="polite"></dl>
+      </div>
+    </div>
+    <p class="hint">Unidades en centímetros. El ratón, el dedo y las flechas del teclado mueven la cámara; los deslizadores mueven las articulaciones.</p>
+  </section>
+
+  <!-- ============ ACTIVIDADES ============ -->
+  <section class="block" id="actividades">
+    <p class="eyebrow">Autoevaluación</p>
+    <h2>Actividades</h2>
+    <p class="lead">Responde y comprueba al instante. Puedes repetir todas las veces que quieras.</p>
+
+    <div class="subnav" role="tablist" aria-label="Tipo de actividad" data-tabs="act">
+      <button role="tab" aria-selected="true"  data-panel="a-test">Test de opciones</button>
+      <button role="tab" aria-selected="false" data-panel="a-cloze">Completa los conceptos</button>
+    </div>
+
+    <div class="panel" id="a-test">
+      <div id="quiz"></div>
+      <div class="scorebar" role="status" aria-live="polite">
+        <span id="quiz-score">Aciertos: 0 / 0</span>
+        <span>
+          <button class="btn small" id="quiz-restart" type="button">Reiniciar y mezclar</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="panel" id="a-cloze" hidden>
+      <p class="hint">Elige la palabra correcta en cada hueco y pulsa «Comprobar».</p>
+      <div id="cloze"></div>
+      <div class="scorebar" role="status" aria-live="polite">
+        <span id="cloze-score">Huecos correctos: —</span>
+        <span>
+          <button class="btn small" id="cloze-check" type="button">Comprobar</button>
+          <button class="btn small ghost" id="cloze-reset" type="button">Borrar</button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EVALUACIÓN ============ -->
+  <section class="block" id="evaluacion">
+    <p class="eyebrow">Prueba de evaluación</p>
+    <h2>Evaluación de Control y Robótica</h2>
+
+    <div id="ev-gate" class="card ev-card">
+      <h3>Acceso a la prueba</h3>
+      <p>Introduce el código que te ha dado tu profesor o profesora.</p>
+      <form id="ev-code-form" autocomplete="off" novalidate>
+        <label class="field" for="ev-code">Código de acceso</label>
+        <div class="ev-row">
+          <input id="ev-code" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="•••••" aria-describedby="ev-code-msg">
+          <button class="btn" type="submit">Acceder</button>
+        </div>
+        <p id="ev-code-msg" class="ev-msg" role="alert"></p>
+      </form>
+      <p class="hint"><button type="button" class="linkbtn" id="ev-teacher-toggle">Profesorado: ver registro de intentos</button></p>
+      <div id="ev-teacher" hidden>
+        <form id="ev-teacher-form" autocomplete="off" novalidate>
+          <label class="field" for="ev-teacher-code">Código de profesorado</label>
+          <div class="ev-row">
+            <input id="ev-teacher-code" type="password" autocomplete="off">
+            <button class="btn small" type="submit">Ver registro</button>
+          </div>
+          <p id="ev-teacher-msg" class="ev-msg" role="alert"></p>
+        </form>
+      </div>
+      <div id="ev-registry" hidden></div>
+    </div>
+
+    <div id="ev-start" class="card ev-card" hidden>
+      <h3>Antes de empezar</h3>
+      <ul>
+        <li><strong>20 preguntas</strong> de tipo test, verdadero/falso y completar. Cada una vale lo mismo; los fallos no restan.</li>
+        <li>Tienes <strong id="ev-minutes">25</strong> minutos. Al terminar el tiempo, la prueba se entrega sola.</li>
+        <li>Al final verás tu nota y un resumen que puedes imprimir o guardar en PDF para enseñárselo a tu profesor o profesora.</li>
+      </ul>
+      <form id="ev-start-form" novalidate>
+        <div class="ev-row">
+          <div><label class="field" for="ev-name">Nombre y apellidos</label><input id="ev-name" type="text" autocomplete="name" required></div>
+          <div><label class="field" for="ev-group">Grupo</label><input id="ev-group" type="text" placeholder="3.º A" required></div>
+        </div>
+        <p id="ev-start-msg" class="ev-msg" role="alert"></p>
+        <button class="btn" type="submit">Comenzar la prueba</button>
+      </form>
+    </div>
+
+    <div id="ev-exam" hidden>
+      <div class="ev-timer" role="timer"><span id="ev-who"></span><span>Tiempo: <strong id="ev-time">25:00</strong></span><span id="ev-progress">0 / 20</span></div>
+      <div id="ev-questions"></div>
+      <div class="scorebar"><span id="ev-unanswered"></span><button class="btn" id="ev-submit" type="button">Entregar la prueba</button></div>
+    </div>
+
+    <div id="ev-result" class="card ev-card" hidden></div>
+  </section>
+
+  <!-- ============ ENLACES ============ -->
+  <section class="block" id="enlaces">
+    <p class="eyebrow">Para seguir practicando</p>
+    <h2>Enlaces y simuladores externos</h2>
+    <div class="grid cols-2">
+      <a class="link-card" href="https://trayectoria.org/" target="_blank" rel="noopener"><div class="card"><h3>Trayectoria.org <span>↗</span></h3><p>Página más completa para trabajar trayectorias y movimientos.</p></div></a>
+      <a class="link-card" href="https://vr.vex.com/" target="_blank" rel="noopener"><div class="card"><h3>VEXcode VR <span>↗</span></h3><p>Programa los movimientos de un robot virtual <strong>por bloques</strong>, sin instalar nada.</p></div></a>
+      <a class="link-card" href="https://mytekdev.com/tools/robotic-arm-simulator" target="_blank" rel="noopener"><div class="card"><h3>MyTekDev · Simulador de brazo robótico <span>↗</span></h3><p>Simulador online de un brazo robótico (en inglés).</p></div></a>
+      <a class="link-card" href="https://rabahdj2002.github.io/robot-arm-sim/" target="_blank" rel="noopener"><div class="card"><h3>Robot Arm Sim <span>↗</span></h3><p>Otro simulador de brazo robótico para experimentar con las articulaciones.</p></div></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>IES Comuneros de Castilla</strong> · Departamento de Tecnología · Control y Robótica</p>
+  <p>Material didáctico para alumnado de 3.º ESO.</p>
+</footer>
+
+<!-- Visor de imágenes con zoom -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de imagen" hidden>
+  <div class="lb-bar">
+    <span class="cap" id="lb-cap"></span>
+    <button type="button" id="lb-prev" aria-label="Anterior">‹</button>
+    <button type="button" id="lb-next" aria-label="Siguiente">›</button>
+    <button type="button" id="lb-out" aria-label="Alejar">−</button>
+    <button type="button" id="lb-in" aria-label="Acercar">+</button>
+    <button type="button" id="lb-reset" aria-label="Ajustar a pantalla">1:1</button>
+    <button type="button" id="lb-close" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/simulador.js"></script>
+<script src="js/simulador3d.js"></script>
+<script src="js/evaluacion.js"></script>
+</body>
+</html>
