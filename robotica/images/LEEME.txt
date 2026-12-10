@@ -1,0 +1,17 @@
+Imágenes que espera index.html (guárdalas en esta carpeta con estos nombres):
+
+  logo.png                  Escudo del IES Comuneros de Castilla (ya incluido)
+  favicon.png               Icono de pestaña (ya incluido)
+  portada.jpg               Foto principal del proyecto
+  esquema.png               Esquema eléctrico
+  paso1-componentes-1.jpg   Paso 1: componentes (foto 1)
+  paso1-componentes-2.jpg   Paso 1: componentes (foto 2)
+  paso1-componentes-3.jpg   Paso 1: componentes (foto 3)
+  paso3-brazo-servo.jpg     Paso 3: brazo de servo con cartón
+  paso4-montaje-1.jpg       Paso 4: sensor en el cubo
+  paso4-montaje-2.jpg       Paso 4: servo junto a la tapa
+  paso4-montaje-3.jpg       Paso 4: vista general
+
+Fuente: https://www.hackster.io/ashraf_minhaj/arduino-trash-bot-auto-open-close-trash-bin-fef238
+Las que falten se muestran como un marcador con el nombre del archivo esperado.
+Si tus fotos tienen otro nombre o formato (.png, .webp), cambia la ruta en index.html.
