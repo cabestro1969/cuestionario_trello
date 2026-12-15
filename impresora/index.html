@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial de impresión 3D · IES Comuneros de Castilla</title>
+<meta name="description" content="Tutorial básico: de SketchUp a la impresora 3D Creality K1C con Creality Print 6.3. Departamento de Tecnología, IES Comuneros de Castilla.">
+<style>
+  :root{
+    --verde:#0a9f55; --verde-osc:#07703d; --verde-cl:#e6f7ee;
+    --tinta:#1d2733; --gris:#5b6773; --fondo:#f5f7f9; --card:#fff;
+    --borde:#dde3e9; --aviso:#fff4d6; --aviso-b:#e8b923;
+    --peligro:#fdeaea; --peligro-b:#d64545; --info:#e8f1fd; --info-b:#2f6fd0;
+    --r:14px; --sombra:0 2px 10px rgba(20,40,60,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--tinta);background:var(--fondo);line-height:1.6}
+  a{color:var(--verde-osc)}
+  /* Cabecera */
+  header.hero{background:linear-gradient(135deg,#07703d,#0a9f55 60%,#35c486);color:#fff;padding:42px 20px 34px}
+  .wrap{max-width:1000px;margin:0 auto}
+  .centro{font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+  .hero h1{margin:.3em 0 .2em;font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.15}
+  .hero p{margin:.4em 0 0;max-width:680px;font-size:1.05rem;opacity:.95}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:99px;font-size:.88rem}
+  /* Nav */
+  nav.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--borde)}
+  nav.top .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;scrollbar-width:thin}
+  nav.top a{white-space:nowrap;text-decoration:none;color:var(--tinta);font-size:.88rem;padding:6px 12px;border-radius:99px;border:1px solid var(--borde);background:#fff}
+  nav.top a:hover,nav.top a.act{background:var(--verde);color:#fff;border-color:var(--verde)}
+  #barra{height:4px;background:var(--verde);width:0;position:absolute;left:0;bottom:-1px;transition:width .15s}
+  main{padding:26px 16px 60px}
+  /* Bloques */
+  section.bloque{margin:0 0 34px}
+  .bloque>h2{display:flex;align-items:center;gap:12px;font-size:1.5rem;margin:0 0 6px}
+  .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font-weight:700}
+  .lead{color:var(--gris);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--borde);border-radius:var(--r);box-shadow:var(--sombra);padding:18px 20px;margin:0 0 18px}
+  .card h3{margin:.1em 0 .4em;font-size:1.12rem}
+  .card ol,.card ul{margin:.4em 0 .6em;padding-left:1.3em}
+  .card li{margin:.3em 0}
+  .pasos-img{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
+  figure{margin:0;background:#fff;border:1px solid var(--borde);border-radius:12px;overflow:hidden}
+  figure .imgbox{position:relative;aspect-ratio:16/10;background:#e9eef2;cursor:zoom-in;overflow:hidden}
+  figure img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+  figure .imgbox:hover img{transform:scale(1.04)}
+  figure .lupa{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;font-size:.78rem;padding:3px 10px;pointer-events:none}
+  figure .falta{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:10px;color:var(--gris);font-size:.85rem}
+  figure.sinimg .falta{display:grid}
+  figure.sinimg img{display:none}
+  figcaption{padding:9px 12px;font-size:.9rem;color:var(--gris)}
+  figcaption b{color:var(--tinta)}
+  .aviso,.peligro,.info,.truco{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.95rem}
+  .aviso{background:var(--aviso);border-color:var(--aviso-b)}
+  .peligro{background:var(--peligro);border-color:var(--peligro-b)}
+  .info{background:var(--info);border-color:var(--info-b)}
+  .truco{background:var(--verde-cl);border-color:var(--verde)}
+  .aviso b:first-child,.peligro b:first-child,.info b:first-child,.truco b:first-child{display:block;margin-bottom:2px}
+  kbd{background:#eef1f4;border:1px solid #c9d1d9;border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:.85em}
+  code{background:#eef1f4;padding:1px 6px;border-radius:5px;font-size:.92em}
+  .btn-ui{display:inline-block;background:var(--verde);color:#fff;border-radius:6px;padding:0 8px;font-size:.88em;font-weight:600}
+  .ruta{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;background:#eef1f4;border-radius:8px;padding:2px 10px;font-weight:600;font-size:.92rem}
+  .ruta i{font-style:normal;color:var(--gris)}
+  /* Resumen */
+  .flujo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0;padding:0;list-style:none;counter-reset:f}
+  .flujo li{counter-increment:f;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px;text-align:center;font-size:.9rem;position:relative}
+  .flujo li::before{content:counter(f);display:block;margin:0 auto 6px;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#fff;line-height:28px;font-weight:700}
+  .flujo small{display:block;color:var(--gris)}
+  /* Checklist */
+  .check label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;cursor:pointer;border-bottom:1px dashed var(--borde)}
+  .check label:last-child{border:0}
+  .check input{margin-top:5px;width:18px;height:18px;accent-color:var(--verde)}
+  .check input:checked+span{text-decoration:line-through;color:var(--gris)}
+  /* Tabla */
+  table{border-collapse:collapse;width:100%;font-size:.93rem}
+  th,td{border:1px solid var(--borde);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--verde-cl)}
+  .tabla-wrap{overflow-x:auto}
+  details{background:#fff;border:1px solid var(--borde);border-radius:10px;margin:8px 0;padding:2px 14px}
+  summary{cursor:pointer;font-weight:600;padding:10px 0}
+  details p{margin:0 0 12px}
+  footer{background:#1d2733;color:#cfd7df;padding:26px 16px;font-size:.9rem}
+  footer a{color:#7be0ac}
+  .volver{position:fixed;right:16px;bottom:16px;z-index:15;background:var(--verde);color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:1.2rem;cursor:pointer;box-shadow:var(--sombra);display:none}
+  /* Lightbox */
+  #lb{position:fixed;inset:0;z-index:100;background:rgba(10,15,20,.93);display:none;flex-direction:column}
+  #lb.on{display:flex}
+  #lb .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;color:#fff;font-size:.92rem}
+  #lb .tools{display:flex;gap:6px}
+  #lb button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;min-width:40px;height:38px;font-size:1.05rem;cursor:pointer}
+  #lb button:hover{background:rgba(255,255,255,.3)}
+  #lb .stage{flex:1;overflow:hidden;position:relative;display:grid;place-items:center;cursor:zoom-in;touch-action:none}
+  #lb .stage.zoom{cursor:grab}
+  #lb .stage.drag{cursor:grabbing}
+  #lb img{max-width:96%;max-height:100%;user-select:none;-webkit-user-drag:none;transform-origin:center;will-change:transform}
+  #lb .cap{color:#e8edf1;text-align:center;padding:8px 14px 14px;font-size:.95rem}
+  #lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px!important;height:56px!important;font-size:1.6rem!important;z-index:2}
+  #lb .prev{left:10px}#lb .next{right:10px}
+  @media print{
+    nav.top,.volver,#lb{display:none!important}
+    header.hero{background:#fff;color:#000;padding:0}
+    .chip{border-color:#999;color:#000;background:none}
+    .card,figure{box-shadow:none;break-inside:avoid}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="centro">IES Comuneros de Castilla · Departamento de Tecnología</div>
+    <h1>De SketchUp a la impresora 3D</h1>
+    <p>Tutorial básico paso a paso: diseñar una pieza, exportarla en STL, laminarla con Creality Print 6.3 y fabricarla en la Creality K1C con un pendrive.</p>
+    <div class="chips">
+      <span class="chip">⏱ Duración: 1 sesión</span>
+      <span class="chip">🧰 SketchUp web · Creality Print 6.3</span>
+      <span class="chip">🖨 Creality K1C · PLA</span>
+      <span class="chip">💾 Pendrive USB</span>
+    </div>
+  </div>
+</header>
+
+<nav class="top" aria-label="Índice del tutorial">
+  <div class="wrap" id="indice"></div>
+  <div id="barra"></div>
+</nav>
+
+<main>
+<div class="wrap">
+
+  <!-- RESUMEN -->
+  <section class="bloque" id="resumen">
+    <h2>Resumen del proceso</h2>
+    <p class="lead">Antes de empezar, mira el recorrido completo. Cada fase tiene su apartado con fotos: <b>pulsa en cualquier imagen para ampliarla</b>.</p>
+    <ol class="flujo">
+      <li><b>Diseñar</b><small>SketchUp</small></li>
+      <li><b>Exportar</b><small>archivo .STL</small></li>
+      <li><b>Laminar</b><small>Creality Print</small></li>
+      <li><b>Guardar</b><small>archivo .gcode</small></li>
+      <li><b>Imprimir</b><small>USB → K1C</small></li>
+    </ol>
+    <div class="info" style="margin-top:16px"><b>💡 ¿Por qué tantos archivos?</b>
+      El <code>.skp</code> es tu diseño editable. El <code>.stl</code> es la forma 3D "congelada" que entiende el laminador. El <code>.gcode</code> son las instrucciones línea a línea (temperaturas, movimientos…) que entiende la impresora.</div>
+
+    <div class="card check">
+      <h3>✅ Lista de comprobación previa</h3>
+      <label><input type="checkbox"><span>Tengo mi usuario para entrar en <b>app.sketchup.com</b>.</span></label>
+      <label><input type="checkbox"><span>Tengo un <b>pendrive</b> USB (formato FAT32, con pocos GB basta).</span></label>
+      <label><input type="checkbox"><span>Mi profesor/a ha comprobado que la impresora tiene <b>filamento PLA</b> cargado.</span></label>
+      <label><input type="checkbox"><span>Sé que <b>nunca se toca</b> la boquilla ni la cama caliente con la impresora en marcha.</span></label>
+    </div>
+  </section>
+
+  <!-- FASE 1 -->
+  <section class="bloque" id="f1">
+    <h2><span class="num">1</span> Diseñar la pieza en SketchUp</h2>
+    <p class="lead">Trabajamos con la versión web: <code>app.sketchup.com</code> (no hay que instalar nada).</p>
+    <div class="card">
+      <h3>Pasos</h3>
+      <ol>
+        <li>Entra en <b>app.sketchup.com</b> con tu cuenta y crea un modelo nuevo. Ponle un <b>nombre corto, sin espacios ni tildes</b> (en nuestro ejemplo, <code>imprimird</code>).</li>
+        <li>Comprueba las <b>unidades</b>: en el panel <i>Información del modelo → Unidades de longitud</i> elige formato <b>Centímetro</b> (o milímetro). Así las medidas del diseño coinciden con las de la impresión.</li>
+        <li>Dibuja la base con <b>Rectángulo</b> y dale volumen con <b>Empujar/Tirar</b>. Con ello construyes el sólido; en la foto, un bloque con un rebaje en escalón.</li>
+        <li>Cuando el estado arriba muestre <b>"Guardado"</b>, tu diseño está a salvo.</li>
+      </ol>
+      <div class="pasos-img" data-fotos="1"></div>
+      <div class="aviso"><b>⚠ Antes de exportar, revisa tu pieza</b>
+        <ul>
+          <li>Debe ser un <b>sólido cerrado</b>: sin caras que falten ni aristas sueltas. Si no, el laminador dará errores.</li>
+          <li>Elimina lo que no vaya a imprimirse (ejes, figuras humanas, líneas auxiliares).</li>
+          <li>Tamaño máximo en la K1C: <b>220 × 220 × 250 mm</b>.</li>
+          <li>Piensa en cómo se apoyará: la cara más grande y plana debe quedar <b>abajo</b>, así evitas soportes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASE 2 -->
+  <section class="bloque" id="f2">
+    <h2><span class="num">2</span> Exportar el diseño en formato STL</h2>
+    <p class="lead">El STL describe la superficie de tu pieza mediante triángulos. Es el formato estándar para laminar.</p>
+    <div class="card">
+      <ol>
+        <li>Abre el menú principal (☰) de SketchUp.</li>
+        <li>Ve a <span class="ruta">Descarga <i>›</i> STL</span>. El tooltip dice <i>"Descargar el modelo como archivo STL"</i>.</li>
+        <li>El navegador guardará el archivo en la carpeta <b>Descargas</b>.</li>
+      </ol>
+      <div class="pasos-img" data-fotos="2"></div>
+      <div class="truco"><b>🔎 Pista para no confundirte</b>
+        En el menú también aparece <b>SKP</b> (tu diseño editable) y <b>PNG</b> (una imagen). Para imprimir necesitas siempre el <b>STL</b>. Y ojo: <i>Exportar</i> y <i>Descarga</i> son dos entradas distintas del menú; aquí usamos <b>Descarga</b>.</div>
+    </div>
+  </section>
+
+  <!-- FASE 3 -->
+  <section class="bloque" id="f3">
+    <h2><span class="num">3</span> Abrir Creality Print e importar la pieza</h2>
+    <p class="lead">Creality Print es el <b>laminador</b>: convierte el modelo 3D en capas e instrucciones para la impresora.</p>
+    <div class="card">
+      <ol>
+        <li>En el escritorio del ordenador abre el acceso directo <b>Creality Print 6.3</b> (icono verde en forma de "A").</li>
+        <li>Pulsa el menú <span class="btn-ui">Archivo</span> arriba a la izquierda.</li>
+        <li>Elige <span class="ruta">Importar <i>›</i> Importar 3MF/STL/STEP/SVG/OBJ…</span></li>
+        <li>Se abre el explorador de archivos. Ve a <b>Descargas</b>, selecciona tu archivo (<code>imprimird</code>) y pulsa <b>Abrir</b>.</li>
+      </ol>
+      <div class="pasos-img" data-fotos="3,4,5"></div>
+      <div class="info"><b>📐 Revisa la pieza en pantalla</b>
+        Comprueba que aparece sobre la cama de impresión, con el tamaño correcto y apoyada por su cara plana. Si está girada, usa las herramientas de <i>Rotar</i> o <i>Colocar cara abajo</i>. Si es muy pequeña o enorme, revisa las unidades de SketchUp (cm frente a mm).</div>
+    </div>
+  </section>
+
+  <!-- FASE 4 -->
+  <section class="bloque" id="f4">
+    <h2><span class="num">4</span> Laminar la bandeja</h2>
+    <p class="lead">Laminar = cortar la pieza en capas finas y calcular cómo deposita plástico la impresora.</p>
+    <div class="card">
+      <h3>Antes de laminar: parámetros típicos en el aula</h3>
+      <div class="tabla-wrap">
+      <table>
+        <tr><th>Parámetro</th><th>Valor recomendado</th><th>Para qué sirve</th></tr>
+        <tr><td>Material</td><td><b>PLA</b></td><td>Fácil de imprimir, no huele, ideal para clase.</td></tr>
+        <tr><td>Boquilla</td><td>≈ 220 °C</td><td>Temperatura a la que se funde el filamento.</td></tr>
+        <tr><td>Cama</td><td>≈ 50 °C</td><td>Ayuda a que la primera capa se pegue.</td></tr>
+        <tr><td>Altura de capa</td><td>0,20 mm</td><td>Equilibrio entre calidad y tiempo.</td></tr>
+        <tr><td>Relleno</td><td>10 – 20 %</td><td>Menos relleno = más rápido y menos plástico.</td></tr>
+        <tr><td>Soportes</td><td>Solo si hay voladizos</td><td>Estructura provisional bajo zonas "en el aire".</td></tr>
+      </table>
+      </div>
+      <p>Pulsa el botón verde <span class="btn-ui">Laminar bandeja</span> (abajo a la derecha). Espera a que termine: verás el recorrido por capas y el <b>tiempo estimado</b> y el <b>filamento</b> que gastará.</p>
+      <div class="pasos-img" data-fotos="6"></div>
+      <div class="truco"><b>🎞 Revisa el resultado</b>
+        Antes de continuar, desliza la barra de capas para ver cómo se construye la pieza. Si ves huecos o zonas flotando, vuelve atrás y reorienta la pieza o activa soportes.</div>
+    </div>
+  </section>
+
+  <!-- FASE 5 -->
+  <section class="bloque" id="f5">
+    <h2><span class="num">5</span> Guardar el archivo G-code en el ordenador</h2>
+    <p class="lead">Nuestra impresora recibirá el trabajo por pendrive, así que no usaremos "Enviar impresión" directo, sino que exportaremos el fichero.</p>
+    <div class="card">
+      <ol>
+        <li>Tras laminar, el botón verde pasa a ser <span class="btn-ui">Enviar impresión</span>.</li>
+        <li>Pulsa la flechita <b>^</b> que hay a su lado para desplegar las opciones.</li>
+        <li>Elige <span class="btn-ui">Exportar G-Code</span>.</li>
+        <li>En la ventana de guardado, comprueba que el tipo es <code>G-code files (*.gcode)</code>. El programa propone un nombre automático, por ejemplo <code>triangulop_PLA_13m41s</code> (pieza + material + tiempo estimado: 13 min 41 s).</li>
+        <li>Guárdalo en <b>Descargas</b>… o directamente en el <b>pendrive</b> si ya lo tienes conectado al ordenador.</li>
+      </ol>
+      <div class="pasos-img" data-fotos="7,8,9"></div>
+      <div class="aviso"><b>⚠ Cuidado con la ventana de guardado</b>
+        Fíjate bien en la carpeta de destino. En la foto aparece "Ningún elemento coincide con el criterio de búsqueda" porque aún no hay ningún .gcode en esa carpeta: es normal. Si guardas en Descargas, después <b>copia el archivo al pendrive</b>.</div>
+      <div class="info"><b>📝 Nombres de archivo</b>
+        Usa nombres cortos, sin tildes, sin símbolos raros y sin espacios (mejor <code>_</code> o <code>-</code>). La pantalla de la impresora puede mostrar mal los nombres complicados.</div>
+    </div>
+  </section>
+
+  <!-- FASE 6 -->
+  <section class="bloque" id="f6">
+    <h2><span class="num">6</span> Llevar el pendrive a la impresora</h2>
+    <p class="lead">Ya tenemos el <code>.gcode</code> en el pendrive. Ahora toca ir a la impresora (Creality K1C).</p>
+    <div class="card">
+      <ol>
+        <li>En el ordenador, <b>expulsa el pendrive de forma segura</b> (icono de la barra de tareas → Expulsar). Así evitas archivos corruptos.</li>
+        <li>Inserta el pendrive en el puerto <b>USB</b> de la parte frontal de la impresora.</li>
+        <li>Comprueba que la impresora está <b>encendida</b> y que la cama está <b>libre y limpia</b>.</li>
+      </ol>
+      <div class="pasos-img" data-fotos="10"></div>
+      <div class="peligro"><b>⛔ Seguridad</b>
+        El cartel amarillo de la impresora lo recuerda: <b>mantén libre el interior de la carcasa</b>, sin objetos sobre la cama ni en la zona de movimiento del eje Z.</div>
+    </div>
+  </section>
+
+  <!-- FASE 7 -->
+  <section class="bloque" id="f7">
+    <h2><span class="num">7</span> Seleccionar el archivo en la pantalla e imprimir</h2>
+    <div class="card">
+      <ol>
+        <li>En la pantalla táctil entra en la carpeta 📁 de <b>archivos</b>.</li>
+        <li>Arriba verás dos pestañas: <b>Local</b> (memoria de la impresora) y <b>Unidad USB</b>. Pulsa <b>Unidad USB</b>.</li>
+        <li>El pendrive aparece como <code>sda1</code>. Busca tu archivo en la lista de la derecha (aparecerá junto a carpetas del sistema como <code>LOST.DIR</code> y <code>System Volume Information</code>, que debes ignorar).</li>
+        <li>Pulsa sobre tu <code>.gcode</code>. A la izquierda aparece la <b>vista previa</b> y los datos: material PLA, 220 °C, cama 50 °C, tiempo (0 h 13 min) y filamento (1,04 m).</li>
+        <li>Deja marcada la casilla <b>Calibración</b> (nivela y ajusta antes de imprimir) y pulsa <span class="btn-ui">Imprimir</span>.</li>
+      </ol>
+      <div class="pasos-img" data-fotos="11,12"></div>
+      <div class="info"><b>📋 Fíjate en la pestaña "Local"</b>
+        La primera foto muestra un archivo que está en la memoria <i>Local</i> de la impresora (<code>Epicicloidal_M3_Impresion</code>). Tu pieza está en <i>Unidad USB</i>. No imprimas por error el trabajo de otro compañero.</div>
+    </div>
+  </section>
+
+  <!-- FASE 8 -->
+  <section class="bloque" id="f8">
+    <h2><span class="num">8</span> Vigilar la primera capa y recoger la pieza</h2>
+    <div class="card">
+      <div class="pasos-img" data-fotos="13"></div>
+      <ol>
+        <li>La impresora se calienta, calibra y empieza. <b>Observa la primera capa</b> a través de la puerta: debe quedar lisa y pegada a la cama, sin enrollarse.</li>
+        <li>Si la línea no se pega o queda hecha un "espagueti", <b>cancela</b> desde la pantalla y avisa al profesorado.</li>
+        <li>Al terminar, <b>espera a que se enfríe</b> la cama (la pieza suele soltarse sola al enfriar). Retira la placa flexible o despega la pieza con cuidado.</li>
+        <li>Quita el pendrive, deja la cama limpia y <b>tu puesto recogido</b>.</li>
+      </ol>
+      <div class="peligro"><b>🔥 Riesgo de quemaduras</b>
+        La boquilla llega a unos 220 °C y la cama a unos 50 °C. No metas la mano mientras la impresora esté funcionando o caliente. Nunca dejes una impresión sin que un docente conozca que está en marcha.</div>
+    </div>
+  </section>
+
+  <!-- PROBLEMAS -->
+  <section class="bloque" id="problemas">
+    <h2>🛠 Si algo falla…</h2>
+    <details><summary>Creality Print no me deja importar el archivo</summary>
+      <p>Comprueba que descargaste el <b>STL</b> y no el SKP. Si lo has descargado varias veces, el navegador añade (1), (2)… al nombre: elige el más reciente (columna "Fecha de modificación").</p></details>
+    <details><summary>La pieza sale diminuta o gigante</summary>
+      <p>Es un problema de unidades. Revisa en SketchUp que el formato sea cm o mm y comprueba el tamaño en Creality Print (panel de escala).</p></details>
+    <details><summary>Error o aviso de que el modelo no es estanco ("non-manifold")</summary>
+      <p>La pieza tiene caras sin cerrar. Vuelve a SketchUp, revisa que todo el sólido esté cerrado, y borra aristas o caras sueltas. Prueba con la herramienta "Reparar" de Creality Print si la ofrece.</p></details>
+    <details><summary>No veo mi archivo en "Unidad USB"</summary>
+      <p>Comprueba que el .gcode está en la <b>raíz</b> del pendrive o en una carpeta, que la extensión es <code>.gcode</code> y que el pendrive está en formato FAT32. Prueba a sacarlo y volver a meterlo.</p></details>
+    <details><summary>La pieza no se pega a la cama</summary>
+      <p>Pide al profesorado que limpie la placa con alcohol isopropílico y revise la calibración. No toques la superficie con los dedos (deja grasa).</p></details>
+    <details><summary>Quiero imprimir otra versión de mi pieza</summary>
+      <p>Edita el modelo en SketchUp, guarda, descarga de nuevo el STL y repite desde el paso 3. Guarda cada versión con un nombre distinto (<code>pieza_v2</code>…).</p></details>
+  </section>
+
+  <!-- GLOSARIO -->
+  <section class="bloque" id="glosario">
+    <h2>📚 Glosario rápido</h2>
+    <div class="card tabla-wrap">
+      <table>
+        <tr><th>Término</th><th>Significa</th></tr>
+        <tr><td><b>SKP</b></td><td>Formato propio de SketchUp (diseño editable).</td></tr>
+        <tr><td><b>STL</b></td><td>Modelo 3D formado por triángulos; sirve para laminar.</td></tr>
+        <tr><td><b>Laminador</b></td><td>Programa que corta el modelo en capas (aquí, Creality Print).</td></tr>
+        <tr><td><b>G-code</b></td><td>Lista de órdenes que ejecuta la impresora.</td></tr>
+        <tr><td><b>PLA</b></td><td>Plástico biodegradable de origen vegetal, el más usado para empezar.</td></tr>
+        <tr><td><b>Boquilla / Hotend</b></td><td>Pieza que funde y deposita el plástico.</td></tr>
+        <tr><td><b>Cama</b></td><td>Superficie sobre la que se construye la pieza.</td></tr>
+        <tr><td><b>Relleno</b></td><td>Porcentaje de material en el interior de la pieza.</td></tr>
+        <tr><td><b>Soporte</b></td><td>Estructura temporal bajo partes que "vuelan" en el aire.</td></tr>
+      </table>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>IES Comuneros de Castilla · Departamento de Tecnología</b><br>
+    Tutorial básico de impresión 3D. Parte del proyecto <a href="https://cuestionario-trello.vercel.app/" target="_blank" rel="noopener">cuestionario-trello</a> ·
+    <a href="https://cuestionario-trello.vercel.app/impresora">/impresora</a>.<br>
+    <span id="fecha"></span>
+  </div>
+</footer>
+
+<button class="volver" id="volver" aria-label="Volver arriba">↑</button>
+
+<!-- Visor de imágenes -->
+<div id="lb" role="dialog" aria-modal="true" aria-label="Visor de imagen">
+  <div class="top">
+    <span id="lbTit"></span>
+    <div class="tools">
+      <button id="lbMenos" title="Alejar (−)">−</button>
+      <button id="lbMas" title="Acercar (+)">+</button>
+      <button id="lbReset" title="Ajustar (0)">⤢</button>
+      <button id="lbCerrar" title="Cerrar (Esc)">✕</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <button class="nav prev" id="lbPrev" aria-label="Anterior">‹</button>
+    <img id="lbImg" alt="">
+    <button class="nav next" id="lbNext" aria-label="Siguiente">›</button>
+  </div>
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<script>
+/* ================================================================
+   CONFIGURACIÓN DE LAS FOTOS
+   Guarda las imágenes en la carpeta  /img  junto a este index.html
+   con estos nombres (paso01.jpg … paso13.jpg).
+   ================================================================ */
+const FOTOS = {
+  1:  {f:"paso01.jpg", t:"Pieza diseñada en SketchUp",           d:"Modelo terminado y guardado. Panel «Información del modelo»: unidades en centímetros."},
+  2:  {f:"paso02.jpg", t:"Menú Descarga → STL",                  d:"Menú principal de SketchUp: Descarga › STL («Descargar el modelo como archivo STL»)."},
+  3:  {f:"paso03.jpg", t:"Icono de Creality Print 6.3",          d:"Acceso directo en el escritorio del ordenador."},
+  4:  {f:"paso04.jpg", t:"Archivo → Importar",                   d:"Menú Archivo › Importar › Importar 3MF/STL/STEP/SVG/OBJ…"},
+  5:  {f:"paso05.jpg", t:"Seleccionar el STL en Descargas",      d:"Elige el archivo recién descargado (carpeta Descargas, grupo «hoy»)."},
+  6:  {f:"paso06.jpg", t:"Botón Laminar bandeja",                d:"Botón verde de la esquina inferior derecha: calcula las capas de la pieza."},
+  7:  {f:"paso07.jpg", t:"Botón Enviar impresión",               d:"Tras laminar, el botón verde cambia a «Enviar impresión». Despliega la flecha ^ para ver más opciones."},
+  8:  {f:"paso08.jpg", t:"Exportar G-Code",                      d:"En el desplegable elige «Exportar G-Code» (no «Enviar impresión»)."},
+  9:  {f:"paso09.jpg", t:"Guardar el archivo .gcode",            d:"Tipo «G-code files (*.gcode)». Guárdalo en Descargas o directamente en el pendrive."},
+  10: {f:"paso10.jpg", t:"Pendrive conectado a la impresora",    d:"Puerto USB frontal de la Creality K1C. Fíjate en el cartel de seguridad amarillo."},
+  11: {f:"paso11.jpg", t:"Pantalla de la impresora: Local / Unidad USB", d:"Pulsa la pestaña «Unidad USB» para ver los archivos del pendrive."},
+  12: {f:"paso12.jpg", t:"Seleccionar el .gcode e imprimir",     d:"Unidad sda1: selecciona tu archivo, revisa datos (220 °C, 50 °C, tiempo y filamento) y pulsa «Imprimir»."},
+  13: {f:"paso13.jpg", t:"Impresión en marcha",                  d:"Observa la primera capa a través de la puerta transparente de la K1C."}
+};
+const BASE_IMG = "img/";
+
+/* ---------- Índice de secciones ---------- */
+const secciones = [
+  ["resumen","Resumen"],["f1","1 · Diseñar"],["f2","2 · Exportar STL"],["f3","3 · Importar"],
+  ["f4","4 · Laminar"],["f5","5 · G-code"],["f6","6 · USB"],["f7","7 · Imprimir"],
+  ["f8","8 · Vigilar"],["problemas","Problemas"],["glosario","Glosario"]
+];
+const indice = document.getElementById("indice");
+secciones.forEach(([id,txt])=>{
+  const a=document.createElement("a"); a.href="#"+id; a.textContent=txt; a.dataset.id=id; indice.appendChild(a);
+});
+
+/* ---------- Construcción de las galerías ---------- */
+const galeria = [];            // orden global de todas las imágenes
+document.querySelectorAll(".pasos-img").forEach(cont=>{
+  cont.dataset.fotos.split(",").forEach(n=>{
+    n=n.trim(); const d=FOTOS[n]; if(!d) return;
+    const idx=galeria.length; galeria.push({n:+n,...d});
+    const fig=document.createElement("figure");
+    fig.innerHTML=`<div class="imgbox" tabindex="0" role="button" aria-label="Ampliar: ${d.t}">
+        <img src="${BASE_IMG+d.f}" alt="${d.t}" loading="lazy">
+        <div class="falta">Falta la imagen<br><code>${BASE_IMG+d.f}</code></div>
+        <span class="lupa">🔍 Ampliar</span></div>
+      <figcaption><b>Foto ${n}.</b> ${d.t}</figcaption>`;
+    const img=fig.querySelector("img");
+    img.addEventListener("error",()=>fig.classList.add("sinimg"));
+    const box=fig.querySelector(".imgbox");
+    box.addEventListener("click",()=>abrir(idx));
+    box.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir(idx);} });
+    cont.appendChild(fig);
+  });
+});
+
+/* ---------- Visor con zoom ---------- */
+const lb=document.getElementById("lb"), stage=document.getElementById("stage"),
+      lbImg=document.getElementById("lbImg"), lbTit=document.getElementById("lbTit"),
+      lbCap=document.getElementById("lbCap");
+let actual=0, escala=1, tx=0, ty=0, arrastrando=false, ox=0, oy=0, movido=false;
+
+function aplicar(){
+  lbImg.style.transform=`translate(${tx}px,${ty}px) scale(${escala})`;
+  stage.classList.toggle("zoom",escala>1);
+}
+function reset(){ escala=1; tx=ty=0; aplicar(); }
+function zoomA(nueva,cx,cy){
+  nueva=Math.min(6,Math.max(1,nueva));
+  if(cx!==undefined){                       // zoom centrado en el punto del cursor
+    const r=stage.getBoundingClientRect();
+    const px=cx-(r.left+r.width/2), py=cy-(r.top+r.height/2);
+    tx=px-(px-tx)*(nueva/escala); ty=py-(py-ty)*(nueva/escala);
+  }
+  escala=nueva; if(escala===1){tx=ty=0;} aplicar();
+}
+function mostrar(i){
+  actual=(i+galeria.length)%galeria.length;
+  const g=galeria[actual];
+  lbImg.src=BASE_IMG+g.f; lbImg.alt=g.t;
+  lbTit.textContent=`Foto ${g.n} de ${Object.keys(FOTOS).length} · ${g.t}`;
+  lbCap.textContent=g.d; reset();
+}
+function abrir(i){ mostrar(i); lb.classList.add("on"); document.body.style.overflow="hidden"; }
+function cerrar(){ lb.classList.remove("on"); document.body.style.overflow=""; }
+
+document.getElementById("lbCerrar").onclick=cerrar;
+document.getElementById("lbMas").onclick=()=>zoomA(escala*1.4);
+document.getElementById("lbMenos").onclick=()=>zoomA(escala/1.4);
+document.getElementById("lbReset").onclick=reset;
+document.getElementById("lbPrev").onclick=e=>{e.stopPropagation();mostrar(actual-1);};
+document.getElementById("lbNext").onclick=e=>{e.stopPropagation();mostrar(actual+1);};
+
+stage.addEventListener("wheel",e=>{ e.preventDefault(); zoomA(escala*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY); },{passive:false});
+stage.addEventListener("pointerdown",e=>{
+  if(e.target.closest(".nav")) return;
+  arrastrando=true; movido=false; ox=e.clientX-tx; oy=e.clientY-ty; stage.setPointerCapture(e.pointerId);
+  if(escala>1) stage.classList.add("drag");
+});
+stage.addEventListener("pointermove",e=>{
+  if(!arrastrando||escala<=1) return;
+  const nx=e.clientX-ox, ny=e.clientY-oy;
+  if(Math.abs(nx-tx)+Math.abs(ny-ty)>2) movido=true;
+  tx=nx; ty=ny; aplicar();
+});
+stage.addEventListener("pointerup",e=>{
+  arrastrando=false; stage.classList.remove("drag");
+  if(movido||e.target.closest(".nav")) return;
+  // clic simple: alterna zoom 1 ↔ 2.5 en el punto pulsado; clic fuera de la imagen cierra
+  if(e.target===stage){ cerrar(); return; }
+  escala>1 ? reset() : zoomA(2.5,e.clientX,e.clientY);
+});
+document.addEventListener("keydown",e=>{
+  if(!lb.classList.contains("on")) return;
+  if(e.key==="Escape") cerrar();
+  else if(e.key==="ArrowRight") mostrar(actual+1);
+  else if(e.key==="ArrowLeft") mostrar(actual-1);
+  else if(e.key==="+"||e.key==="=") zoomA(escala*1.4);
+  else if(e.key==="-") zoomA(escala/1.4);
+  else if(e.key==="0") reset();
+});
+
+/* ---------- Barra de progreso, índice activo y botón subir ---------- */
+const barra=document.getElementById("barra"), volver=document.getElementById("volver");
+function scroll(){
+  const h=document.documentElement; const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;
+  barra.style.width=p+"%"; volver.style.display=h.scrollTop>500?"block":"none";
+  let act=secciones[0][0];
+  secciones.forEach(([id])=>{ const el=document.getElementById(id); if(el.getBoundingClientRect().top<140) act=id; });
+  indice.querySelectorAll("a").forEach(a=>a.classList.toggle("act",a.dataset.id===act));
+}
+addEventListener("scroll",scroll,{passive:true}); scroll();
+volver.onclick=()=>scrollTo({top:0,behavior:"smooth"});
+
+document.getElementById("fecha").textContent="Curso "+(new Date().getMonth()>7?new Date().getFullYear()+"-"+(new Date().getFullYear()+1):(new Date().getFullYear()-1)+"-"+new Date().getFullYear());
+</script>
+</body>
+</html>
