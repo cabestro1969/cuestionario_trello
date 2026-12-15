@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth"><head><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial Sello Ambiental | Guía de Entrega de Actividades</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JSZip para generar el paquete descargable con HTML + carpeta imagenes/ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        eco: {
+                            50: '#f2fbf5',
+                            100: '#e1f6e8',
+                            200: '#c4ecd2',
+                            300: '#96dcb0',
+                            400: '#60c386',
+                            500: '#3aa866',
+                            600: '#2a8950',
+                            700: '#246d42',
+                            800: '#205737',
+                            900: '#1c472f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para animaciones, scrollbar y vista de impresión */
+        body {
+            background-color: #f6faf7;
+            color: #1e293b;
+        }
+
+        .step-transition {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hotspot-pulse {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(58, 168, 102, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(58, 168, 102, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(58, 168, 102, 0); }
+        }
+
+        /* Estilos limpios para imprimir o guardar como PDF */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+            }
+            .step-card {
+                display: block !important;
+                break-inside: avoid;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 1.5rem !important;
+                page-break-inside: avoid;
+            }
+            .print-header {
+                display: block !important;
+            }
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.top-0{top:0px}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-6{margin-bottom:1.5rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-3{margin-top:0.75rem}.mt-8{margin-top:2rem}.mb-0\.5{margin-bottom:0.125rem}.mb-4{margin-bottom:1rem}.ml-2{margin-left:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-2\.5{margin-top:0.625rem}.mb-1{margin-bottom:0.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-2\.5{height:0.625rem}.h-20{height:5rem}.h-3\.5{height:0.875rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-14{height:3.5rem}.max-h-\[74vh\]{max-height:74vh}.max-h-\[80vh\]{max-height:80vh}.max-h-\[82vh\]{max-height:82vh}.max-h-\[430px\]{max-height:430px}.min-h-screen{min-height:100vh}.min-h-\[260px\]{min-height:260px}.w-10{width:2.5rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-full{width:100%}.w-2\.5{width:0.625rem}.w-20{width:5rem}.w-3\.5{width:0.875rem}.w-9{width:2.25rem}.w-14{width:3.5rem}.min-w-\[640px\]{min-width:640px}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-full{max-width:100%}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.cursor-zoom-in{cursor:zoom-in}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2\.5{gap:0.625rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-r-xl{border-top-right-radius:0.75rem;border-bottom-right-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-dashed{border-style:dashed}.border-eco-200{--tw-border-opacity:1;border-color:rgb(196 236 210 / var(--tw-border-opacity, 1))}.border-eco-200\/70{border-color:rgb(196 236 210 / 0.7)}.border-eco-200\/80{border-color:rgb(196 236 210 / 0.8)}.border-eco-300{--tw-border-opacity:1;border-color:rgb(150 220 176 / var(--tw-border-opacity, 1))}.border-eco-600{--tw-border-opacity:1;border-color:rgb(42 137 80 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-eco-100{--tw-border-opacity:1;border-color:rgb(225 246 232 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-300\/60{border-color:rgb(203 213 225 / 0.6)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-eco-100{--tw-bg-opacity:1;background-color:rgb(225 246 232 / var(--tw-bg-opacity, 1))}.bg-eco-50{--tw-bg-opacity:1;background-color:rgb(242 251 245 / var(--tw-bg-opacity, 1))}.bg-eco-50\/40{background-color:rgb(242 251 245 / 0.4)}.bg-eco-600{--tw-bg-opacity:1;background-color:rgb(42 137 80 / var(--tw-bg-opacity, 1))}.bg-eco-800\/60{background-color:rgb(32 87 55 / 0.6)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900\/70{background-color:rgb(15 23 42 / 0.7)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-eco-50\/60{background-color:rgb(242 251 245 / 0.6)}.bg-eco-50\/80{background-color:rgb(242 251 245 / 0.8)}.bg-eco-600\/95{background-color:rgb(42 137 80 / 0.95)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-rose-400{--tw-bg-opacity:1;background-color:rgb(251 113 133 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-200\/80{background-color:rgb(226 232 240 / 0.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-eco-500{--tw-gradient-from:#3aa866 var(--tw-gradient-from-position);--tw-gradient-to:rgb(58 168 102 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-eco-700{--tw-gradient-from:#246d42 var(--tw-gradient-from-position);--tw-gradient-to:rgb(36 109 66 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-eco-50{--tw-gradient-from:#f2fbf5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(242 251 245 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-eco-600{--tw-gradient-from:#2a8950 var(--tw-gradient-from-position);--tw-gradient-to:rgb(42 137 80 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-white{--tw-gradient-to:rgb(255 255 255 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fff var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-eco-600{--tw-gradient-to:#2a8950 var(--tw-gradient-to-position)}.to-eco-700{--tw-gradient-to:#246d42 var(--tw-gradient-to-position)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-eco-50\/40{--tw-gradient-to:rgb(242 251 245 / 0.4) var(--tw-gradient-to-position)}.to-emerald-700{--tw-gradient-to:#047857 var(--tw-gradient-to-position)}.object-contain{object-fit:contain}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-5{padding:1.25rem}.p-7{padding:1.75rem}.p-8{padding:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pt-2{padding-top:0.5rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[11px\]{font-size:11px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-extrabold{font-weight:800}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.leading-none{line-height:1}.tracking-wider{letter-spacing:0.05em}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-eco-100{--tw-text-opacity:1;color:rgb(225 246 232 / var(--tw-text-opacity, 1))}.text-eco-700{--tw-text-opacity:1;color:rgb(36 109 66 / var(--tw-text-opacity, 1))}.text-eco-800{--tw-text-opacity:1;color:rgb(32 87 55 / var(--tw-text-opacity, 1))}.text-eco-900{--tw-text-opacity:1;color:rgb(28 71 47 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-eco-400{--tw-text-opacity:1;color:rgb(96 195 134 / var(--tw-text-opacity, 1))}.text-eco-600{--tw-text-opacity:1;color:rgb(42 137 80 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-2{text-underline-offset:2px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.duration-300{transition-duration:300ms}.selection\:bg-eco-200 *::selection{--tw-bg-opacity:1;background-color:rgb(196 236 210 / var(--tw-bg-opacity, 1))}.selection\:text-eco-900 *::selection{--tw-text-opacity:1;color:rgb(28 71 47 / var(--tw-text-opacity, 1))}.selection\:bg-eco-200::selection{--tw-bg-opacity:1;background-color:rgb(196 236 210 / var(--tw-bg-opacity, 1))}.selection\:text-eco-900::selection{--tw-text-opacity:1;color:rgb(28 71 47 / var(--tw-text-opacity, 1))}.hover\:border-eco-300:hover{--tw-border-opacity:1;border-color:rgb(150 220 176 / var(--tw-border-opacity, 1))}.hover\:bg-eco-50:hover{--tw-bg-opacity:1;background-color:rgb(242 251 245 / var(--tw-bg-opacity, 1))}.hover\:bg-eco-700:hover{--tw-bg-opacity:1;background-color:rgb(36 109 66 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-eco-800:hover{--tw-bg-opacity:1;background-color:rgb(32 87 55 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:text-eco-800:hover{--tw-text-opacity:1;color:rgb(32 87 55 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:text-eco-700:hover{--tw-text-opacity:1;color:rgb(36 109 66 / var(--tw-text-opacity, 1))}.hover\:shadow:hover{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:ring-eco-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(58 168 102 / var(--tw-ring-opacity, 1))}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:opacity-40:disabled{opacity:0.4}.group:hover .group-hover\:scale-\[1\.01\]{--tw-scale-x:1.01;--tw-scale-y:1.01;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:mb-8{margin-bottom:2rem}.sm\:flex{display:flex}.sm\:w-auto{width:auto}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-3{gap:0.75rem}.sm\:p-4{padding:1rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline-flex{display:inline-flex}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:gap-8{gap:2rem}}</style></head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-eco-200 selection:text-eco-900">
+
+    <!-- Notificación Toast Flotante (Sustituye a alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal Lightbox para ampliar capturas -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8" onclick="closeLightbox()">
+        <div class="relative max-w-5xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-200">
+                <span id="lightbox-title" class="font-semibold text-slate-800 text-sm sm:text-base">Vista ampliada</span>
+                <button onclick="closeLightbox()" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-2 sm:p-4 bg-slate-100 flex justify-center items-center max-h-[80vh] overflow-auto">
+                <img id="lightbox-img" src="" alt="Captura ampliada" class="max-w-full max-h-[74vh] rounded-lg shadow-md object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Gestor de Descarga y Paquete ZIP -->
+    <div id="download-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 hidden" onclick="closeDownloadModal()">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-eco-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="bg-gradient-to-r from-eco-700 to-eco-600 px-6 py-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">📦</span>
+                    <div>
+                        <h3 class="font-bold text-lg">Descargar Tutorial Offline</h3>
+                        <p class="text-eco-100 text-xs">Obtén el archivo HTML listo junto con la carpeta <code class="bg-eco-800/60 px-1.5 py-0.5 rounded">imagenes/</code></p>
+                    </div>
+                </div>
+                <button onclick="closeDownloadModal()" class="p-2 rounded-xl hover:bg-white/10 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+                <!-- Explicación de estructura -->
+                <div class="bg-eco-50 border border-eco-200 rounded-2xl p-4 text-sm text-eco-900">
+                    <p class="font-semibold mb-1.5 flex items-center gap-2">
+                        <span>📁</span> Estructura de carpetas del paquete:
+                    </p>
+                    <pre class="bg-white/80 border border-eco-200 rounded-xl p-3 text-xs font-mono text-slate-700 leading-relaxed">tutorial-sello-ambiental/
+├── index.html               <span class="text-eco-700 font-semibold">(Este tutorial completo)</span>
+└── imagenes/
+    ├── imagen1.png          <span class="text-slate-500">(Acceso Aula Virtual Educa)</span>
+    ├── imagen2.png          <span class="text-slate-500">(Curso 6. Buzón Profesorado)</span>
+    ├── imagen3.png          <span class="text-slate-500">(Enlace Actividades Sello Ambiental)</span>
+    ├── imagen5.png          <span class="text-slate-500">(Carpetas OneDrive Departamentos)</span>
+    └── imagen6.png          <span class="text-slate-500">(Plantilla Word Tabla Actividades)</span></pre>
+                </div>
+
+                <!-- Carga opcional de capturas locales para empaquetarlas directamente en el ZIP -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-semibold text-slate-800 text-sm">1. Vincular tus capturas (Opcional antes de crear el ZIP)</h4>
+                        <span id="images-linked-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0/5 vinculadas</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">
+                        Si ya tienes tus archivos <code class="text-slate-700 font-semibold">imagen1.png</code> a <code class="text-slate-700 font-semibold">imagen6.png</code>, selecciónalos aquí para previsualizarlos ahora mismo e incluirlos automáticamente dentro de <code class="text-slate-700 font-semibold">imagenes/</code> al descargar el ZIP:
+                    </p>
+
+                    <label class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-eco-300 rounded-2xl bg-eco-50/40 hover:bg-eco-50 cursor-pointer transition">
+                        <div class="flex items-center gap-2 text-eco-700 font-medium text-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            <span>Seleccionar imágenes (imagen1.png, imagen2.png, imagen3.png, imagen5.png, imagen6.png)</span>
+                        </div>
+                        <span class="text-xs text-slate-400 mt-1">Puedes seleccionar las 5 imágenes a la vez</span>
+                        <input type="file" id="bulk-image-input" accept="image/*" multiple="" class="hidden" onchange="handleBulkImageUpload(event)">
+                    </label>
+
+                    <!-- Estado individual de cada imagen -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3" id="image-status-grid">
+                    <div class="p-2 rounded-xl border text-center text-xs bg-slate-50 border-slate-200 text-slate-500">
+                        <div class="text-base mb-0.5">📄</div>
+                        <div class="truncate font-mono text-[11px]">imagen1.png</div>
+                    </div>
+                
+                    <div class="p-2 rounded-xl border text-center text-xs bg-slate-50 border-slate-200 text-slate-500">
+                        <div class="text-base mb-0.5">📄</div>
+                        <div class="truncate font-mono text-[11px]">imagen2.png</div>
+                    </div>
+                
+                    <div class="p-2 rounded-xl border text-center text-xs bg-slate-50 border-slate-200 text-slate-500">
+                        <div class="text-base mb-0.5">📄</div>
+                        <div class="truncate font-mono text-[11px]">imagen3.png</div>
+                    </div>
+                
+                    <div class="p-2 rounded-xl border text-center text-xs bg-slate-50 border-slate-200 text-slate-500">
+                        <div class="text-base mb-0.5">📄</div>
+                        <div class="truncate font-mono text-[11px]">imagen5.png</div>
+                    </div>
+                
+                    <div class="p-2 rounded-xl border text-center text-xs bg-slate-50 border-slate-200 text-slate-500">
+                        <div class="text-base mb-0.5">📄</div>
+                        <div class="truncate font-mono text-[11px]">imagen6.png</div>
+                    </div>
+                </div>
+                </div>
+
+                <!-- Botones de descarga -->
+                <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+                    <button onclick="downloadZipBundle()" class="flex-1 bg-eco-600 hover:bg-eco-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Descargar ZIP (HTML + carpeta imagenes/)</span>
+                    </button>
+                    <button onclick="downloadSingleHtml()" class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                        <span>Solo HTML</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-eco-200/80 shadow-sm no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Identidad del Tutorial -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-eco-500 to-eco-700 text-white flex items-center justify-center text-xl shadow-sm">
+                    🌱
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Sello Ambiental de Centro</h1>
+                        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-eco-100 text-eco-800">Guía Docente</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Procedimiento de registro y subida de actividades</p>
+                </div>
+            </div>
+
+            <!-- Controles de Vista y Descarga -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Selector Modo Guiado / Modo Lista Completa -->
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center text-xs font-medium">
+                    <button id="btn-mode-guided" onclick="setViewMode('guided')" class="px-3 py-1.5 rounded-lg bg-white text-eco-700 shadow-sm transition">
+                        Paso a paso
+                    </button>
+                    <button id="btn-mode-all" onclick="setViewMode('all')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Ver todos
+                    </button>
+                </div>
+
+                <!-- Botón Imprimir / PDF -->
+                <button onclick="window.print()" title="Imprimir o guardar en PDF" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                </button>
+
+                <!-- Botón Descargar Paquete -->
+                <button onclick="openDownloadModal()" class="bg-eco-600 hover:bg-eco-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm hover:shadow transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Descargar Tutorial</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="w-full bg-eco-100 h-1.5">
+            <div id="progress-bar" class="bg-gradient-to-r from-eco-500 to-emerald-400 h-1.5 transition-all duration-500" style="width: 14.2857%;"></div>
+        </div>
+    </header>
+
+    <!-- Cabecera solo visible al imprimir -->
+    <div class="hidden print-header max-w-4xl mx-auto pt-6 pb-4 px-6 border-b-2 border-eco-600 mb-6">
+        <h1 class="text-2xl font-bold text-eco-900">🌱 Guía para el Profesorado: Actividades del Sello Ambiental</h1>
+        <p class="text-sm text-slate-600 mt-1">Instrucciones paso a paso para documentar y subir evidencias al espacio compartido de OneDrive.</p>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        
+        <!-- Navegador de pasos (Píldoras interactivas) -->
+        <nav id="step-pills" aria-label="Progreso del tutorial" class="mb-6 sm:mb-8 overflow-x-auto pb-2 no-print">
+            <ol class="flex items-center justify-between min-w-[640px] gap-2 bg-white p-2 rounded-2xl border border-eco-200/70 shadow-sm">
+                    <li class="flex-1">
+                        <button onclick="goToStep(1)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-eco-600 text-white shadow-sm">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-white text-eco-700">
+                                1
+                            </span>
+                            <span class="truncate">Aula Virtual</span>
+                        </button>
+                    </li>
+                
+                    <li class="flex-1">
+                        <button onclick="goToStep(2)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-600">
+                                2
+                            </span>
+                            <span class="truncate">6. Buzón</span>
+                        </button>
+                    </li>
+                
+                    <li class="flex-1">
+                        <button onclick="goToStep(3)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-600">
+                                3
+                            </span>
+                            <span class="truncate">Enlace Sello</span>
+                        </button>
+                    </li>
+                
+                    <li class="flex-1">
+                        <button onclick="goToStep(4)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-600">
+                                4
+                            </span>
+                            <span class="truncate">Departamento</span>
+                        </button>
+                    </li>
+                
+                    <li class="flex-1">
+                        <button onclick="goToStep(5)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-600">
+                                5
+                            </span>
+                            <span class="truncate">Plantilla Word</span>
+                        </button>
+                    </li>
+                
+                    <li class="flex-1">
+                        <button onclick="goToStep(6)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-600">
+                                6
+                            </span>
+                            <span class="truncate">Subir Evidencias</span>
+                        </button>
+                    </li>
+                
+                    <li class="flex-1">
+                        <button onclick="goToStep(7)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-600">
+                                7
+                            </span>
+                            <span class="truncate">¡Descansar! ;)</span>
+                        </button>
+                    </li>
+                </ol>
+        </nav>
+
+        <!-- Contenedor de Pasos -->
+        <div id="steps-container" class="space-y-8">
+                    <article id="step-card-1" class="step-card bg-white rounded-3xl border border-eco-200/80 shadow-sm overflow-hidden step-transition block">
+                        <!-- Cabecera de tarjeta -->
+                        <div class="bg-gradient-to-r from-eco-50 via-white to-eco-50/40 px-6 sm:px-8 py-5 border-b border-eco-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-2xl bg-eco-600 text-white font-bold text-base flex items-center justify-center shadow-sm">
+                                    1
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-eco-700 block">Paso 1 · Acceso Educacyl</span>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Acceder al Aula Virtual desde Educa</h2>
+                                </div>
+                            </div>
+                            
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
+                                    🖼️ imagenes/imagen1.png
+                                </span>
+                            
+                        </div>
+
+                        <!-- Cuerpo de tarjeta -->
+                        <div class="p-6 sm:p-8">
+                            
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    <!-- Columna de Instrucciones -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <p class="text-slate-700 text-base leading-relaxed">Inicia sesión en el Portal de Educación (Educacyl) con tus credenciales docentes. Una vez dentro de tu <strong>Zona de usuario</strong>, dirígete al bloque de <strong>Accesos personales</strong> y haz clic sobre el icono de <strong>Aula Virtual</strong>.</p>
+                        
+                        <div class="bg-eco-50 border border-eco-200 rounded-2xl p-4">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-eco-600 font-bold text-lg leading-none mt-0.5">👉</span>
+                                <p class="text-sm font-semibold text-eco-900">Haz clic en el icono «Aula Virtual» (cuadro con docente ante la pizarra).</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
+                            <span class="text-base leading-none mt-0.5">💡</span>
+                            <p>Si no ves el icono en tus accesos directos, pulsa en «¿Te faltan iconos?» justo encima para activar los servicios docentes.</p>
+                        </div>
+                    </div>
+
+                    <!-- Columna de Captura Visual -->
+                    <div class="lg:col-span-7">
+                        <div class="bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden shadow-inner group relative">
+                            <!-- Barra superior estilo ventana -->
+                            <div class="bg-slate-200/80 px-4 py-2 flex items-center justify-between border-b border-slate-300/60">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    <span class="ml-2 text-[11px] font-mono text-slate-600">imagenes/imagen1.png</span>
+                                </div>
+                                <button onclick="openLightbox('imagenes/imagen1.png', 'Pantalla de Zona de Usuario en Educacyl → Accesos personales → Aula Virtual')" class="text-xs font-medium text-slate-600 hover:text-eco-700 flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-lg shadow-sm transition no-print">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                                    <span>Ampliar</span>
+                                </button>
+                            </div>
+
+                            <!-- Contenedor de Imagen con fallback elegante si aún no está en la carpeta local -->
+                            <div class="relative bg-white flex items-center justify-center min-h-[260px]">
+                <div class="p-8 text-center max-w-md mx-auto">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-eco-100 text-eco-700 flex items-center justify-center text-2xl">
+                        🖼️
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">Captura vinculada: <code class="text-eco-700 bg-eco-50 px-1.5 py-0.5 rounded">imagenes/imagen1.png</code></h4>
+                    <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                        Pantalla de Zona de Usuario en Educacyl → Accesos personales → Aula Virtual.<br>
+                        Al guardar este HTML junto a tu carpeta <strong>imagenes/</strong> se mostrará automáticamente.
+                    </p>
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition no-print">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>Cargar imagen1.png para previsualizar</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, 'imagen1.png')">
+                    </label>
+                </div>
+            </div>
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-2.5 font-medium">Pantalla de Zona de Usuario en Educacyl → Accesos personales → Aula Virtual</p>
+                    </div>
+                </div>
+            
+                        </div>
+                    </article>
+                
+                    <article id="step-card-2" class="step-card bg-white rounded-3xl border border-eco-200/80 shadow-sm overflow-hidden step-transition hidden">
+                        <!-- Cabecera de tarjeta -->
+                        <div class="bg-gradient-to-r from-eco-50 via-white to-eco-50/40 px-6 sm:px-8 py-5 border-b border-eco-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-2xl bg-eco-600 text-white font-bold text-base flex items-center justify-center shadow-sm">
+                                    2
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-eco-700 block">Paso 2 · Espacio Docente</span>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Entrar en el curso «6. Buzón (Profesorado)»</h2>
+                                </div>
+                            </div>
+                            
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
+                                    🖼️ imagenes/imagen2.png
+                                </span>
+                            
+                        </div>
+
+                        <!-- Cuerpo de tarjeta -->
+                        <div class="p-6 sm:p-8">
+                            
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    <!-- Columna de Instrucciones -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <p class="text-slate-700 text-base leading-relaxed">Dentro de la página principal del Aula Virtual, localiza el bloque <strong>Cursos a los que se ha accedido recientemente</strong> (o búscalo en la pestaña <em>Mis cursos</em>) y pulsa sobre la tarjeta <strong>6. Buzón (Profesorado)</strong>.</p>
+                        
+                        <div class="bg-eco-50 border border-eco-200 rounded-2xl p-4">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-eco-600 font-bold text-lg leading-none mt-0.5">👉</span>
+                                <p class="text-sm font-semibold text-eco-900">Selecciona «6. Buzón» para acceder al tablón y recursos internos del claustro.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
+                            <span class="text-base leading-none mt-0.5">💡</span>
+                            <p>Este espacio centraliza las comunicaciones internas, encuestas abiertas y enlaces de coordinación del centro.</p>
+                        </div>
+                    </div>
+
+                    <!-- Columna de Captura Visual -->
+                    <div class="lg:col-span-7">
+                        <div class="bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden shadow-inner group relative">
+                            <!-- Barra superior estilo ventana -->
+                            <div class="bg-slate-200/80 px-4 py-2 flex items-center justify-between border-b border-slate-300/60">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    <span class="ml-2 text-[11px] font-mono text-slate-600">imagenes/imagen2.png</span>
+                                </div>
+                                <button onclick="openLightbox('imagenes/imagen2.png', 'Vista del Aula Virtual → Cursos recientes → 6. Buzón (Profesorado)')" class="text-xs font-medium text-slate-600 hover:text-eco-700 flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-lg shadow-sm transition no-print">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                                    <span>Ampliar</span>
+                                </button>
+                            </div>
+
+                            <!-- Contenedor de Imagen con fallback elegante si aún no está en la carpeta local -->
+                            <div class="relative bg-white flex items-center justify-center min-h-[260px]">
+                <div class="p-8 text-center max-w-md mx-auto">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-eco-100 text-eco-700 flex items-center justify-center text-2xl">
+                        🖼️
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">Captura vinculada: <code class="text-eco-700 bg-eco-50 px-1.5 py-0.5 rounded">imagenes/imagen2.png</code></h4>
+                    <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                        Vista del Aula Virtual → Cursos recientes → 6. Buzón (Profesorado).<br>
+                        Al guardar este HTML junto a tu carpeta <strong>imagenes/</strong> se mostrará automáticamente.
+                    </p>
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition no-print">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>Cargar imagen2.png para previsualizar</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, 'imagen2.png')">
+                    </label>
+                </div>
+            </div>
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-2.5 font-medium">Vista del Aula Virtual → Cursos recientes → 6. Buzón (Profesorado)</p>
+                    </div>
+                </div>
+            
+                        </div>
+                    </article>
+                
+                    <article id="step-card-3" class="step-card bg-white rounded-3xl border border-eco-200/80 shadow-sm overflow-hidden step-transition hidden">
+                        <!-- Cabecera de tarjeta -->
+                        <div class="bg-gradient-to-r from-eco-50 via-white to-eco-50/40 px-6 sm:px-8 py-5 border-b border-eco-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-2xl bg-eco-600 text-white font-bold text-base flex items-center justify-center shadow-sm">
+                                    3
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-eco-700 block">Paso 3 · Localizar Sección</span>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Pulsar en «🌱 Actividades para el sello ambiental»</h2>
+                                </div>
+                            </div>
+                            
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
+                                    🖼️ imagenes/imagen3.png
+                                </span>
+                            
+                        </div>
+
+                        <!-- Cuerpo de tarjeta -->
+                        <div class="p-6 sm:p-8">
+                            
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    <!-- Columna de Instrucciones -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <p class="text-slate-700 text-base leading-relaxed">Una vez dentro del curso <strong>6. Buzón</strong>, desplázate hacia abajo hasta la sección <strong>6.1 Encuestas abiertas</strong> (o el bloque correspondiente del plan ambiental). Allí encontrarás el recurso web <strong>🌱 Actividades para el sello ambiental</strong> junto con el resumen de instrucciones.</p>
+                        
+                        <div class="bg-eco-50 border border-eco-200 rounded-2xl p-4">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-eco-600 font-bold text-lg leading-none mt-0.5">👉</span>
+                                <p class="text-sm font-semibold text-eco-900">Haz clic sobre el enlace «🌱 Actividades para el sello ambiental» para abrir la carpeta compartida en OneDrive.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
+                            <span class="text-base leading-none mt-0.5">💡</span>
+                            <p>Se abrirá una nueva pestaña del navegador conectada directamente al almacenamiento institucional en la nube.</p>
+                        </div>
+                    </div>
+
+                    <!-- Columna de Captura Visual -->
+                    <div class="lg:col-span-7">
+                        <div class="bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden shadow-inner group relative">
+                            <!-- Barra superior estilo ventana -->
+                            <div class="bg-slate-200/80 px-4 py-2 flex items-center justify-between border-b border-slate-300/60">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    <span class="ml-2 text-[11px] font-mono text-slate-600">imagenes/imagen3.png</span>
+                                </div>
+                                <button onclick="openLightbox('imagenes/imagen3.png', 'Interior de 6. Buzón → Apartado 🌱 Actividades para el sello ambiental')" class="text-xs font-medium text-slate-600 hover:text-eco-700 flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-lg shadow-sm transition no-print">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                                    <span>Ampliar</span>
+                                </button>
+                            </div>
+
+                            <!-- Contenedor de Imagen con fallback elegante si aún no está en la carpeta local -->
+                            <div class="relative bg-white flex items-center justify-center min-h-[260px]">
+                <div class="p-8 text-center max-w-md mx-auto">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-eco-100 text-eco-700 flex items-center justify-center text-2xl">
+                        🖼️
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">Captura vinculada: <code class="text-eco-700 bg-eco-50 px-1.5 py-0.5 rounded">imagenes/imagen3.png</code></h4>
+                    <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                        Interior de 6. Buzón → Apartado 🌱 Actividades para el sello ambiental.<br>
+                        Al guardar este HTML junto a tu carpeta <strong>imagenes/</strong> se mostrará automáticamente.
+                    </p>
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition no-print">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>Cargar imagen3.png para previsualizar</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, 'imagen3.png')">
+                    </label>
+                </div>
+            </div>
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-2.5 font-medium">Interior de 6. Buzón → Apartado 🌱 Actividades para el sello ambiental</p>
+                    </div>
+                </div>
+            
+                        </div>
+                    </article>
+                
+                    <article id="step-card-4" class="step-card bg-white rounded-3xl border border-eco-200/80 shadow-sm overflow-hidden step-transition hidden">
+                        <!-- Cabecera de tarjeta -->
+                        <div class="bg-gradient-to-r from-eco-50 via-white to-eco-50/40 px-6 sm:px-8 py-5 border-b border-eco-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-2xl bg-eco-600 text-white font-bold text-base flex items-center justify-center shadow-sm">
+                                    4
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-eco-700 block">Paso 4 · OneDrive Compartido</span>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Entrar en la carpeta de tu Departamento</h2>
+                                </div>
+                            </div>
+                            
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
+                                    🖼️ imagenes/imagen5.png
+                                </span>
+                            
+                        </div>
+
+                        <!-- Cuerpo de tarjeta -->
+                        <div class="p-6 sm:p-8">
+                            
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    <!-- Columna de Instrucciones -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <p class="text-slate-700 text-base leading-relaxed">El enlace abrirá la carpeta principal <strong>SELLO MEDIOAMBIENTAL</strong> en OneDrive, organizada por carpetas para cada departamento didáctico (<em>Economía, Matemáticas, Música, Orientación, Religión, Tecnología</em>, etc.). Haz clic sobre la carpeta correspondiente a tu departamento.</p>
+                        
+                        <div class="bg-eco-50 border border-eco-200 rounded-2xl p-4">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-eco-600 font-bold text-lg leading-none mt-0.5">👉</span>
+                                <p class="text-sm font-semibold text-eco-900">Abre únicamente la carpeta de tu departamento para mantener ordenada la documentación del centro.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
+                            <span class="text-base leading-none mt-0.5">💡</span>
+                            <p>Si realizas una actividad interdisciplinar entre varios departamentos, súbela en el departamento coordinador e indica los participantes en la ficha.</p>
+                        </div>
+                    </div>
+
+                    <!-- Columna de Captura Visual -->
+                    <div class="lg:col-span-7">
+                        <div class="bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden shadow-inner group relative">
+                            <!-- Barra superior estilo ventana -->
+                            <div class="bg-slate-200/80 px-4 py-2 flex items-center justify-between border-b border-slate-300/60">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    <span class="ml-2 text-[11px] font-mono text-slate-600">imagenes/imagen5.png</span>
+                                </div>
+                                <button onclick="openLightbox('imagenes/imagen5.png', 'OneDrive → Carpeta SELLO MEDIOAMBIENTAL → Selección de Departamento')" class="text-xs font-medium text-slate-600 hover:text-eco-700 flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-lg shadow-sm transition no-print">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                                    <span>Ampliar</span>
+                                </button>
+                            </div>
+
+                            <!-- Contenedor de Imagen con fallback elegante si aún no está en la carpeta local -->
+                            <div class="relative bg-white flex items-center justify-center min-h-[260px]">
+                <div class="p-8 text-center max-w-md mx-auto">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-eco-100 text-eco-700 flex items-center justify-center text-2xl">
+                        🖼️
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">Captura vinculada: <code class="text-eco-700 bg-eco-50 px-1.5 py-0.5 rounded">imagenes/imagen5.png</code></h4>
+                    <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                        OneDrive → Carpeta SELLO MEDIOAMBIENTAL → Selección de Departamento.<br>
+                        Al guardar este HTML junto a tu carpeta <strong>imagenes/</strong> se mostrará automáticamente.
+                    </p>
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition no-print">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>Cargar imagen5.png para previsualizar</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, 'imagen5.png')">
+                    </label>
+                </div>
+            </div>
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-2.5 font-medium">OneDrive → Carpeta SELLO MEDIOAMBIENTAL → Selección de Departamento</p>
+                    </div>
+                </div>
+            
+                        </div>
+                    </article>
+                
+                    <article id="step-card-5" class="step-card bg-white rounded-3xl border border-eco-200/80 shadow-sm overflow-hidden step-transition hidden">
+                        <!-- Cabecera de tarjeta -->
+                        <div class="bg-gradient-to-r from-eco-50 via-white to-eco-50/40 px-6 sm:px-8 py-5 border-b border-eco-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-2xl bg-eco-600 text-white font-bold text-base flex items-center justify-center shadow-sm">
+                                    5
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-eco-700 block">Paso 5 · Modelo de Ficha</span>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Descargar la tabla modelo en Word</h2>
+                                </div>
+                            </div>
+                            
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
+                                    🖼️ imagenes/imagen6.png
+                                </span>
+                            
+                        </div>
+
+                        <!-- Cuerpo de tarjeta -->
+                        <div class="p-6 sm:p-8">
+                            
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    <!-- Columna de Instrucciones -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <p class="text-slate-700 text-base leading-relaxed">Dentro de la carpeta de tu departamento verás el archivo de Microsoft Word con el modelo oficial: <strong><code>Tabla actividades _Sello...</code></strong>. Descárgalo en tu ordenador (pulsando en los tres puntos <code>···</code> → <em>Descargar</em> o abriéndolo y guardando una copia local) para poder rellenarlo sin modificar la plantilla original.</p>
+                        
+                        <div class="bg-eco-50 border border-eco-200 rounded-2xl p-4">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-eco-600 font-bold text-lg leading-none mt-0.5">👉</span>
+                                <p class="text-sm font-semibold text-eco-900">Descarga el archivo Word antes de editarlo para no sobrescribir el modelo vacío del departamento.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
+                            <span class="text-base leading-none mt-0.5">💡</span>
+                            <p>Guarda el archivo descargado con un nombre identificativo, por ejemplo: <code>Tabla_Huerto_Escolar_2ESO.docx</code>.</p>
+                        </div>
+                    </div>
+
+                    <!-- Columna de Captura Visual -->
+                    <div class="lg:col-span-7">
+                        <div class="bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden shadow-inner group relative">
+                            <!-- Barra superior estilo ventana -->
+                            <div class="bg-slate-200/80 px-4 py-2 flex items-center justify-between border-b border-slate-300/60">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    <span class="ml-2 text-[11px] font-mono text-slate-600">imagenes/imagen6.png</span>
+                                </div>
+                                <button onclick="openLightbox('imagenes/imagen6.png', 'Carpeta de Departamento → Archivo Word «Tabla actividades _Sello...»')" class="text-xs font-medium text-slate-600 hover:text-eco-700 flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-lg shadow-sm transition no-print">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                                    <span>Ampliar</span>
+                                </button>
+                            </div>
+
+                            <!-- Contenedor de Imagen con fallback elegante si aún no está en la carpeta local -->
+                            <div class="relative bg-white flex items-center justify-center min-h-[260px]">
+                <div class="p-8 text-center max-w-md mx-auto">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-eco-100 text-eco-700 flex items-center justify-center text-2xl">
+                        🖼️
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">Captura vinculada: <code class="text-eco-700 bg-eco-50 px-1.5 py-0.5 rounded">imagenes/imagen6.png</code></h4>
+                    <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                        Carpeta de Departamento → Archivo Word «Tabla actividades _Sello...».<br>
+                        Al guardar este HTML junto a tu carpeta <strong>imagenes/</strong> se mostrará automáticamente.
+                    </p>
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition no-print">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>Cargar imagen6.png para previsualizar</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, 'imagen6.png')">
+                    </label>
+                </div>
+            </div>
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-2.5 font-medium">Carpeta de Departamento → Archivo Word «Tabla actividades _Sello...»</p>
+                    </div>
+                </div>
+            
+                        </div>
+                    </article>
+                
+                    <article id="step-card-6" class="step-card bg-white rounded-3xl border border-eco-200/80 shadow-sm overflow-hidden step-transition hidden">
+                        <!-- Cabecera de tarjeta -->
+                        <div class="bg-gradient-to-r from-eco-50 via-white to-eco-50/40 px-6 sm:px-8 py-5 border-b border-eco-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-2xl bg-eco-600 text-white font-bold text-base flex items-center justify-center shadow-sm">
+                                    6
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-eco-700 block">Paso 6 · Carpeta y Archivos</span>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Crear carpeta de la actividad y subir tabla + evidencias</h2>
+                                </div>
+                            </div>
+                            
+                        </div>
+
+                        <!-- Cuerpo de tarjeta -->
+                        <div class="p-6 sm:p-8">
+                            
+                    <p class="text-slate-700 text-base leading-relaxed mb-6">Ahora completa los tres pasos clave dentro de la carpeta de tu departamento en OneDrive:</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        
+                            <div class="bg-eco-50/60 border border-eco-200 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <span class="inline-block px-2.5 py-1 rounded-lg bg-eco-600 text-white text-xs font-bold mb-3">
+                                        Paso 6.1
+                                    </span>
+                                    <h3 class="font-bold text-slate-900 text-base mb-2">Crear nueva carpeta de actividad</h3>
+                                    <p class="text-sm text-slate-600 leading-relaxed">Pulsa en <strong>+ Nuevo → Carpeta</strong> dentro de tu departamento y nómbrala con el <strong>nombre de la actividad y el curso</strong> (ejemplo: <code>Reciclaje creativo - 1º ESO</code>).</p>
+                                </div>
+                            </div>
+                        
+                            <div class="bg-eco-50/60 border border-eco-200 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <span class="inline-block px-2.5 py-1 rounded-lg bg-eco-600 text-white text-xs font-bold mb-3">
+                                        Paso 6.2
+                                    </span>
+                                    <h3 class="font-bold text-slate-900 text-base mb-2">Rellenar y subir la tabla Word</h3>
+                                    <p class="text-sm text-slate-600 leading-relaxed">Completa la tabla descargada con los datos de la actividad (objetivos, alumnado participante, fecha, descripción...) y súbela dentro de la carpeta que acabas de crear.</p>
+                                </div>
+                            </div>
+                        
+                            <div class="bg-eco-50/60 border border-eco-200 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <span class="inline-block px-2.5 py-1 rounded-lg bg-eco-600 text-white text-xs font-bold mb-3">
+                                        Paso 6.3
+                                    </span>
+                                    <h3 class="font-bold text-slate-900 text-base mb-2">Subir evidencias gráficas y materiales</h3>
+                                    <p class="text-sm text-slate-600 leading-relaxed">Sube a esa misma carpeta todas las <strong>evidencias</strong>: fotografías del desarrollo, carteles, presentaciones, trabajos del alumnado o enlaces relevantes.</p>
+                                </div>
+                            </div>
+                        
+                    </div>
+
+                    <!-- Ejemplo visual de estructura recomendada en OneDrive -->
+                    <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 mb-6 font-mono text-xs sm:text-sm overflow-x-auto">
+                        <div class="text-eco-400 font-sans font-semibold text-xs uppercase tracking-wider mb-2">
+                            📂 Ejemplo de organización correcta dentro de tu departamento en OneDrive:
+                        </div>
+                        <pre class="leading-relaxed text-slate-200">📁 SELLO MEDIOAMBIENTAL /
+ └── 📁 TU_DEPARTAMENTO /
+      ├── 📄 Tabla actividades _Sello... (Plantilla original - NO modificar)
+      └── 📁 <span class="text-amber-300 font-bold">Nombre de la Actividad - Curso</span>  <span class="text-slate-400">← Carpeta creada por ti</span>
+           ├── 📄 <span class="text-emerald-300">Tabla_Actividad_Curso.docx</span>   <span class="text-slate-400">← Ficha rellenada</span>
+           ├── 🖼️ <span class="text-sky-300">foto_evidencia_01.jpg</span>        <span class="text-slate-400">← Evidencia 1</span>
+           └── 🖼️ <span class="text-sky-300">cartel_actividad.pdf</span>         <span class="text-slate-400">← Evidencia 2</span></pre>
+                    </div>
+
+                    <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-xl text-sm text-amber-900 flex items-start gap-3">
+                        <span class="text-lg">💡</span>
+                        <div>
+                            <strong class="font-semibold">Consejo práctico:</strong> Procura que las fotografías no muestren primeros planos reconocibles del alumnado si no cuentan con autorización de imagen, o difumina los rostros si se van a difundir.
+                        </div>
+                    </div>
+                
+                        </div>
+                    </article>
+                
+                    <article id="step-card-7" class="step-card bg-white rounded-3xl border border-eco-200/80 shadow-sm overflow-hidden step-transition hidden">
+                        <!-- Cabecera de tarjeta -->
+                        <div class="bg-gradient-to-r from-eco-50 via-white to-eco-50/40 px-6 sm:px-8 py-5 border-b border-eco-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-2xl bg-eco-600 text-white font-bold text-base flex items-center justify-center shadow-sm">
+                                    7
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-eco-700 block">Paso 7 · Proceso Completado</span>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">¡Enhorabuena! Ya puedes descansar ;)</h2>
+                                </div>
+                            </div>
+                            
+                        </div>
+
+                        <!-- Cuerpo de tarjeta -->
+                        <div class="p-6 sm:p-8">
+                            
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-5">
+                            <p class="text-slate-700 text-base leading-relaxed">Has completado correctamente el registro de tu actividad para el <strong>Sello Ambiental de Centro</strong>. Gracias por tu implicación en la educación ecosostenible y en la mejora ambiental de nuestro instituto.</p>
+                            
+                            <div class="bg-eco-50/80 border border-eco-200 rounded-2xl p-5">
+                                <h3 class="font-bold text-eco-900 text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+                                    <span>✅</span> Repasa esta lista de verificación rápida para asegurarte de que no falta nada:
+                                </h3>
+                                <div class="space-y-2.5">
+                                    
+                                        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-eco-100 hover:border-eco-300 cursor-pointer transition">
+                                            <input type="checkbox" onchange="toggleChecklist(0)" class="mt-0.5 w-4 h-4 rounded text-eco-600 focus:ring-eco-500 border-slate-300">
+                                            <span class="text-sm text-slate-700">He entrado en Aula Virtual → 6. Buzón → 🌱 Actividades para el sello ambiental.</span>
+                                        </label>
+                                    
+                                        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-eco-100 hover:border-eco-300 cursor-pointer transition">
+                                            <input type="checkbox" onchange="toggleChecklist(1)" class="mt-0.5 w-4 h-4 rounded text-eco-600 focus:ring-eco-500 border-slate-300">
+                                            <span class="text-sm text-slate-700">He localizado la carpeta de mi departamento en OneDrive.</span>
+                                        </label>
+                                    
+                                        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-eco-100 hover:border-eco-300 cursor-pointer transition">
+                                            <input type="checkbox" onchange="toggleChecklist(2)" class="mt-0.5 w-4 h-4 rounded text-eco-600 focus:ring-eco-500 border-slate-300">
+                                            <span class="text-sm text-slate-700">He descargado la plantilla Word sin alterar el archivo modelo original.</span>
+                                        </label>
+                                    
+                                        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-eco-100 hover:border-eco-300 cursor-pointer transition">
+                                            <input type="checkbox" onchange="toggleChecklist(3)" class="mt-0.5 w-4 h-4 rounded text-eco-600 focus:ring-eco-500 border-slate-300">
+                                            <span class="text-sm text-slate-700">He creado una carpeta nueva con el «Nombre de la actividad y el curso».</span>
+                                        </label>
+                                    
+                                        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-eco-100 hover:border-eco-300 cursor-pointer transition">
+                                            <input type="checkbox" onchange="toggleChecklist(4)" class="mt-0.5 w-4 h-4 rounded text-eco-600 focus:ring-eco-500 border-slate-300">
+                                            <span class="text-sm text-slate-700">He subido a esa carpeta la tabla Word debidamente rellenada.</span>
+                                        </label>
+                                    
+                                        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-eco-100 hover:border-eco-300 cursor-pointer transition">
+                                            <input type="checkbox" onchange="toggleChecklist(5)" class="mt-0.5 w-4 h-4 rounded text-eco-600 focus:ring-eco-500 border-slate-300">
+                                            <span class="text-sm text-slate-700">He subido las evidencias (fotos, carteles, documentos) a la misma carpeta.</span>
+                                        </label>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="bg-gradient-to-br from-eco-600 to-emerald-700 text-white rounded-3xl p-7 text-center shadow-lg">
+                                <div class="w-20 h-20 mx-auto bg-white/15 backdrop-blur rounded-full flex items-center justify-center text-4xl mb-4">
+                                    ☕🌱
+                                </div>
+                                <h3 class="text-2xl font-extrabold mb-2">¡Misión cumplida!</h3>
+                                <p class="text-eco-100 text-sm leading-relaxed mb-6">
+                                    Tu aportación suma puntos para renovar y fortalecer el <strong>Sello Ambiental</strong> de nuestro centro educativo. ¡Tómate un respiro!
+                                </p>
+                                <div class="flex flex-col gap-2.5 no-print">
+                                    <button onclick="goToStep(1)" class="w-full py-2.5 px-4 rounded-xl bg-white text-eco-800 font-semibold text-sm hover:bg-eco-50 transition">
+                                        Volver al inicio del tutorial
+                                    </button>
+                                    <button onclick="openDownloadModal()" class="w-full py-2.5 px-4 rounded-xl bg-eco-800/60 hover:bg-eco-800 text-white font-medium text-xs transition">
+                                        Descargar este tutorial para compartir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                
+                        </div>
+                    </article>
+                </div>
+
+        <!-- Controles inferiores de navegación (Modo Guiado) -->
+        <div id="bottom-nav" class="mt-8 flex items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-eco-200/80 shadow-sm no-print">
+            <button id="btn-prev" onclick="prevStep()" class="px-5 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition" disabled="">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>Paso anterior</span>
+            </button>
+
+            <div class="text-center">
+                <span id="step-indicator-text" class="text-xs sm:text-sm font-semibold text-eco-800 bg-eco-50 px-3.5 py-1.5 rounded-full border border-eco-200">Paso 1 de 7</span>
+            </div>
+
+            <button id="btn-next" onclick="nextStep()" class="px-5 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 bg-eco-600 text-white hover:bg-eco-700 shadow-sm hover:shadow transition">
+                <span id="btn-next-label">Siguiente paso</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-eco-200/70 py-6 mt-12 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="text-base">🌿</span>
+                <span>Plan Medioambiental de Centro · Guía interactiva para el profesorado</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="openDownloadModal()" class="text-eco-700 hover:text-eco-800 font-semibold underline underline-offset-2">
+                    Descargar paquete HTML + carpeta imagenes/
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * DATOS ESTRUCTURADOS DEL TUTORIAL (7 PASOS)
+         * Referencia exactamente las rutas relativas:
+         * imagenes/imagen1.png, imagenes/imagen2.png, imagenes/imagen3.png, imagenes/imagen5.png, imagenes/imagen6.png
+         */
+        const tutorialSteps = [
+            {
+                id: 1,
+                shortTitle: "Aula Virtual",
+                badge: "Paso 1 · Acceso Educacyl",
+                title: "Acceder al Aula Virtual desde Educa",
+                description: "Inicia sesión en el Portal de Educación (Educacyl) con tus credenciales docentes. Una vez dentro de tu <strong>Zona de usuario</strong>, dirígete al bloque de <strong>Accesos personales</strong> y haz clic sobre el icono de <strong>Aula Virtual</strong>.",
+                actionHighlight: "Haz clic en el icono «Aula Virtual» (cuadro con docente ante la pizarra).",
+                tip: "Si no ves el icono en tus accesos directos, pulsa en «¿Te faltan iconos?» justo encima para activar los servicios docentes.",
+                imageFile: "imagen1.png",
+                imagePath: "imagenes/imagen1.png",
+                imageCaption: "Pantalla de Zona de Usuario en Educacyl → Accesos personales → Aula Virtual",
+                hotspot: { top: "73%", left: "27%", label: "Clic aquí: Aula Virtual" }
+            },
+            {
+                id: 2,
+                shortTitle: "6. Buzón",
+                badge: "Paso 2 · Espacio Docente",
+                title: "Entrar en el curso «6. Buzón (Profesorado)»",
+                description: "Dentro de la página principal del Aula Virtual, localiza el bloque <strong>Cursos a los que se ha accedido recientemente</strong> (o búscalo en la pestaña <em>Mis cursos</em>) y pulsa sobre la tarjeta <strong>6. Buzón (Profesorado)</strong>.",
+                actionHighlight: "Selecciona «6. Buzón» para acceder al tablón y recursos internos del claustro.",
+                tip: "Este espacio centraliza las comunicaciones internas, encuestas abiertas y enlaces de coordinación del centro.",
+                imageFile: "imagen2.png",
+                imagePath: "imagenes/imagen2.png",
+                imageCaption: "Vista del Aula Virtual → Cursos recientes → 6. Buzón (Profesorado)",
+                hotspot: { top: "63%", left: "58%", label: "Entrar en 6. Buzón" }
+            },
+            {
+                id: 3,
+                shortTitle: "Enlace Sello",
+                badge: "Paso 3 · Localizar Sección",
+                title: "Pulsar en «🌱 Actividades para el sello ambiental»",
+                description: "Una vez dentro del curso <strong>6. Buzón</strong>, desplázate hacia abajo hasta la sección <strong>6.1 Encuestas abiertas</strong> (o el bloque correspondiente del plan ambiental). Allí encontrarás el recurso web <strong>🌱 Actividades para el sello ambiental</strong> junto con el resumen de instrucciones.",
+                actionHighlight: "Haz clic sobre el enlace «🌱 Actividades para el sello ambiental» para abrir la carpeta compartida en OneDrive.",
+                tip: "Se abrirá una nueva pestaña del navegador conectada directamente al almacenamiento institucional en la nube.",
+                imageFile: "imagen3.png",
+                imagePath: "imagenes/imagen3.png",
+                imageCaption: "Interior de 6. Buzón → Apartado 🌱 Actividades para el sello ambiental",
+                hotspot: { top: "84%", left: "34%", label: "Pulsar enlace 🌱" }
+            },
+            {
+                id: 4,
+                shortTitle: "Departamento",
+                badge: "Paso 4 · OneDrive Compartido",
+                title: "Entrar en la carpeta de tu Departamento",
+                description: "El enlace abrirá la carpeta principal <strong>SELLO MEDIOAMBIENTAL</strong> en OneDrive, organizada por carpetas para cada departamento didáctico (<em>Economía, Matemáticas, Música, Orientación, Religión, Tecnología</em>, etc.). Haz clic sobre la carpeta correspondiente a tu departamento.",
+                actionHighlight: "Abre únicamente la carpeta de tu departamento para mantener ordenada la documentación del centro.",
+                tip: "Si realizas una actividad interdisciplinar entre varios departamentos, súbela en el departamento coordinador e indica los participantes en la ficha.",
+                imageFile: "imagen5.png",
+                imagePath: "imagenes/imagen5.png",
+                imageCaption: "OneDrive → Carpeta SELLO MEDIOAMBIENTAL → Selección de Departamento",
+                hotspot: { top: "48%", left: "44%", label: "Elegir tu Departamento" }
+            },
+            {
+                id: 5,
+                shortTitle: "Plantilla Word",
+                badge: "Paso 5 · Modelo de Ficha",
+                title: "Descargar la tabla modelo en Word",
+                description: "Dentro de la carpeta de tu departamento verás el archivo de Microsoft Word con el modelo oficial: <strong><code>Tabla actividades _Sello...</code></strong>. Descárgalo en tu ordenador (pulsando en los tres puntos <code>···</code> → <em>Descargar</em> o abriéndolo y guardando una copia local) para poder rellenarlo sin modificar la plantilla original.",
+                actionHighlight: "Descarga el archivo Word antes de editarlo para no sobrescribir el modelo vacío del departamento.",
+                tip: "Guarda el archivo descargado con un nombre identificativo, por ejemplo: <code>Tabla_Huerto_Escolar_2ESO.docx</code>.",
+                imageFile: "imagen6.png",
+                imagePath: "imagenes/imagen6.png",
+                imageCaption: "Carpeta de Departamento → Archivo Word «Tabla actividades _Sello...»",
+                hotspot: { top: "58%", left: "58%", label: "Descargar modelo Word" }
+            },
+            {
+                id: 6,
+                shortTitle: "Subir Evidencias",
+                badge: "Paso 6 · Carpeta y Archivos",
+                title: "Crear carpeta de la actividad y subir tabla + evidencias",
+                description: "Ahora completa los tres pasos clave dentro de la carpeta de tu departamento en OneDrive:",
+                substeps: [
+                    {
+                        num: "6.1",
+                        title: "Crear nueva carpeta de actividad",
+                        text: "Pulsa en <strong>+ Nuevo → Carpeta</strong> dentro de tu departamento y nómbrala con el <strong>nombre de la actividad y el curso</strong> (ejemplo: <code>Reciclaje creativo - 1º ESO</code>)."
+                    },
+                    {
+                        num: "6.2",
+                        title: "Rellenar y subir la tabla Word",
+                        text: "Completa la tabla descargada con los datos de la actividad (objetivos, alumnado participante, fecha, descripción...) y súbela dentro de la carpeta que acabas de crear."
+                    },
+                    {
+                        num: "6.3",
+                        title: "Subir evidencias gráficas y materiales",
+                        text: "Sube a esa misma carpeta todas las <strong>evidencias</strong>: fotografías del desarrollo, carteles, presentaciones, trabajos del alumnado o enlaces relevantes."
+                    }
+                ],
+                actionHighlight: "Verifica que tanto el Word cumplimentado como las fotos/evidencias queden dentro de la subcarpeta de la actividad.",
+                tip: "Procura que las fotografías no muestren primeros planos reconocibles del alumnado si no cuentan con autorización de imagen, o difumina los rostros si se van a difundir.",
+                isActionStep: true
+            },
+            {
+                id: 7,
+                shortTitle: "¡Descansar! ;)",
+                badge: "Paso 7 · Proceso Completado",
+                title: "¡Enhorabuena! Ya puedes descansar ;)",
+                description: "Has completado correctamente el registro de tu actividad para el <strong>Sello Ambiental de Centro</strong>. Gracias por tu implicación en la educación ecosostenible y en la mejora ambiental de nuestro instituto.",
+                actionHighlight: "Repasa esta lista de verificación rápida para asegurarte de que no falta nada:",
+                isFinalStep: true
+            }
+        ];
+
+        // Estado de la aplicación
+        let currentStep = 1;
+        let viewMode = 'guided'; // 'guided' | 'all'
+        const uploadedImagesMap = {}; // Almacena { "imagen1.png": { dataUrl, file } }
+        const checklistState = [false, false, false, false, false, false];
+
+        const finalChecklistItems = [
+            "He entrado en Aula Virtual → 6. Buzón → 🌱 Actividades para el sello ambiental.",
+            "He localizado la carpeta de mi departamento en OneDrive.",
+            "He descargado la plantilla Word sin alterar el archivo modelo original.",
+            "He creado una carpeta nueva con el «Nombre de la actividad y el curso».",
+            "He subido a esa carpeta la tabla Word debidamente rellenada.",
+            "He subido las evidencias (fotos, carteles, documentos) a la misma carpeta."
+        ];
+
+        /**
+         * Inicialización al cargar la página
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderStepPills();
+            renderSteps();
+            updateUIState();
+            renderImageStatusGrid();
+        });
+
+        /**
+         * Renderiza las píldoras de navegación superior
+         */
+        function renderStepPills() {
+            const container = document.querySelector('#step-pills ol');
+            container.innerHTML = tutorialSteps.map(step => {
+                const isActive = step.id === currentStep;
+                const isCompleted = step.id < currentStep;
+                return `
+                    <li class="flex-1">
+                        <button onclick="goToStep(${step.id})"
+                            class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                                isActive 
+                                ? 'bg-eco-600 text-white shadow-sm' 
+                                : isCompleted 
+                                    ? 'bg-eco-50 text-eco-800 hover:bg-eco-100' 
+                                    : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+                            }">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                                isActive 
+                                ? 'bg-white text-eco-700' 
+                                : isCompleted 
+                                    ? 'bg-eco-200 text-eco-900' 
+                                    : 'bg-slate-200 text-slate-600'
+                            }">
+                                ${isCompleted ? '✓' : step.id}
+                            </span>
+                            <span class="truncate">${step.shortTitle}</span>
+                        </button>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Renderiza las tarjetas de los 7 pasos
+         */
+        function renderSteps() {
+            const container = document.getElementById('steps-container');
+            container.innerHTML = tutorialSteps.map(step => {
+                const isVisible = viewMode === 'all' || step.id === currentStep;
+                return `
+                    <article id="step-card-${step.id}" class="step-card bg-white rounded-3xl border border-eco-200/80 shadow-sm overflow-hidden step-transition ${isVisible ? 'block' : 'hidden'}">
+                        <!-- Cabecera de tarjeta -->
+                        <div class="bg-gradient-to-r from-eco-50 via-white to-eco-50/40 px-6 sm:px-8 py-5 border-b border-eco-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-2xl bg-eco-600 text-white font-bold text-base flex items-center justify-center shadow-sm">
+                                    ${step.id}
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-eco-700 block">${step.badge}</span>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">${step.title}</h2>
+                                </div>
+                            </div>
+                            ${step.imagePath ? `
+                                <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
+                                    🖼️ ${step.imagePath}
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- Cuerpo de tarjeta -->
+                        <div class="p-6 sm:p-8">
+                            ${renderStepBody(step)}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Genera el contenido interno según el tipo de paso (con imagen, paso 6 detallado o paso 7 final)
+         */
+        function renderStepBody(step) {
+            // Caso especial: Paso 6 (Crear carpeta + subir Word + subir evidencias)
+            if (step.isActionStep) {
+                return `
+                    <p class="text-slate-700 text-base leading-relaxed mb-6">${step.description}</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        ${step.substeps.map(sub => `
+                            <div class="bg-eco-50/60 border border-eco-200 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <span class="inline-block px-2.5 py-1 rounded-lg bg-eco-600 text-white text-xs font-bold mb-3">
+                                        Paso ${sub.num}
+                                    </span>
+                                    <h3 class="font-bold text-slate-900 text-base mb-2">${sub.title}</h3>
+                                    <p class="text-sm text-slate-600 leading-relaxed">${sub.text}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Ejemplo visual de estructura recomendada en OneDrive -->
+                    <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 mb-6 font-mono text-xs sm:text-sm overflow-x-auto">
+                        <div class="text-eco-400 font-sans font-semibold text-xs uppercase tracking-wider mb-2">
+                            📂 Ejemplo de organización correcta dentro de tu departamento en OneDrive:
+                        </div>
+                        <pre class="leading-relaxed text-slate-200">📁 SELLO MEDIOAMBIENTAL /
+ └── 📁 TU_DEPARTAMENTO /
+      ├── 📄 Tabla actividades _Sello... (Plantilla original - NO modificar)
+      └── 📁 <span class="text-amber-300 font-bold">Nombre de la Actividad - Curso</span>  <span class="text-slate-400">← Carpeta creada por ti</span>
+           ├── 📄 <span class="text-emerald-300">Tabla_Actividad_Curso.docx</span>   <span class="text-slate-400">← Ficha rellenada</span>
+           ├── 🖼️ <span class="text-sky-300">foto_evidencia_01.jpg</span>        <span class="text-slate-400">← Evidencia 1</span>
+           └── 🖼️ <span class="text-sky-300">cartel_actividad.pdf</span>         <span class="text-slate-400">← Evidencia 2</span></pre>
+                    </div>
+
+                    <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-xl text-sm text-amber-900 flex items-start gap-3">
+                        <span class="text-lg">💡</span>
+                        <div>
+                            <strong class="font-semibold">Consejo práctico:</strong> ${step.tip}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Caso especial: Paso 7 (Cierre y checklist interactivo)
+            if (step.isFinalStep) {
+                return `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-5">
+                            <p class="text-slate-700 text-base leading-relaxed">${step.description}</p>
+                            
+                            <div class="bg-eco-50/80 border border-eco-200 rounded-2xl p-5">
+                                <h3 class="font-bold text-eco-900 text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+                                    <span>✅</span> ${step.actionHighlight}
+                                </h3>
+                                <div class="space-y-2.5">
+                                    ${finalChecklistItems.map((item, idx) => `
+                                        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-eco-100 hover:border-eco-300 cursor-pointer transition">
+                                            <input type="checkbox" ${checklistState[idx] ? 'checked' : ''} onchange="toggleChecklist(${idx})"
+                                                class="mt-0.5 w-4 h-4 rounded text-eco-600 focus:ring-eco-500 border-slate-300">
+                                            <span class="text-sm ${checklistState[idx] ? 'line-through text-slate-400' : 'text-slate-700'}">${item}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="bg-gradient-to-br from-eco-600 to-emerald-700 text-white rounded-3xl p-7 text-center shadow-lg">
+                                <div class="w-20 h-20 mx-auto bg-white/15 backdrop-blur rounded-full flex items-center justify-center text-4xl mb-4">
+                                    ☕🌱
+                                </div>
+                                <h3 class="text-2xl font-extrabold mb-2">¡Misión cumplida!</h3>
+                                <p class="text-eco-100 text-sm leading-relaxed mb-6">
+                                    Tu aportación suma puntos para renovar y fortalecer el <strong>Sello Ambiental</strong> de nuestro centro educativo. ¡Tómate un respiro!
+                                </p>
+                                <div class="flex flex-col gap-2.5 no-print">
+                                    <button onclick="goToStep(1)" class="w-full py-2.5 px-4 rounded-xl bg-white text-eco-800 font-semibold text-sm hover:bg-eco-50 transition">
+                                        Volver al inicio del tutorial
+                                    </button>
+                                    <button onclick="openDownloadModal()" class="w-full py-2.5 px-4 rounded-xl bg-eco-800/60 hover:bg-eco-800 text-white font-medium text-xs transition">
+                                        Descargar este tutorial para compartir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Pasos 1 a 5 (Texto explicativo a la izquierda + Captura con zoom y fallback inteligente a la derecha)
+            const customSrc = uploadedImagesMap[step.imageFile]?.dataUrl || step.imagePath;
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    <!-- Columna de Instrucciones -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <p class="text-slate-700 text-base leading-relaxed">${step.description}</p>
+                        
+                        <div class="bg-eco-50 border border-eco-200 rounded-2xl p-4">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-eco-600 font-bold text-lg leading-none mt-0.5">👉</span>
+                                <p class="text-sm font-semibold text-eco-900">${step.actionHighlight}</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
+                            <span class="text-base leading-none mt-0.5">💡</span>
+                            <p>${step.tip}</p>
+                        </div>
+                    </div>
+
+                    <!-- Columna de Captura Visual -->
+                    <div class="lg:col-span-7">
+                        <div class="bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden shadow-inner group relative">
+                            <!-- Barra superior estilo ventana -->
+                            <div class="bg-slate-200/80 px-4 py-2 flex items-center justify-between border-b border-slate-300/60">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    <span class="ml-2 text-[11px] font-mono text-slate-600">${step.imagePath}</span>
+                                </div>
+                                <button onclick="openLightbox('${customSrc}', '${step.imageCaption}')" 
+                                    class="text-xs font-medium text-slate-600 hover:text-eco-700 flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-lg shadow-sm transition no-print">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                                    <span>Ampliar</span>
+                                </button>
+                            </div>
+
+                            <!-- Contenedor de Imagen con fallback elegante si aún no está en la carpeta local -->
+                            <div class="relative bg-white flex items-center justify-center min-h-[260px]">
+                                <img id="img-step-${step.id}"
+                                    src="${customSrc}" 
+                                    alt="${step.imageCaption}"
+                                    onclick="openLightbox(this.src, '${step.imageCaption}')"
+                                    onerror="handleImageFallback(this, '${step.imageFile}', '${step.imageCaption}')"
+                                    class="w-full h-auto max-h-[430px] object-contain cursor-zoom-in transition duration-300 group-hover:scale-[1.01]">
+                                
+                                <!-- Indicador visual animado (Hotspot) -->
+                                ${step.hotspot ? `
+                                    <div id="hotspot-${step.id}" style="top: ${step.hotspot.top}; left: ${step.hotspot.left};" 
+                                        class="hidden sm:flex items-center gap-1.5 -translate-x-1/2 -translate-y-1/2 absolute pointer-events-none bg-eco-600/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg border-2 border-white hotspot-pulse">
+                                        <span>🎯</span>
+                                        <span>${step.hotspot.label}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-2.5 font-medium">${step.imageCaption}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Si la imagen relativa `imagenes/imagenX.png` aún no existe en disco (por ejemplo en vista previa),
+         * muestra un marcador visual claro y permite cargarla con un clic.
+         */
+        function handleImageFallback(imgEl, filename, caption) {
+            // Ocultar hotspot asociado si falla la imagen
+            const hotspot = imgEl.parentElement.querySelector('[id^="hotspot-"]');
+            if (hotspot) hotspot.style.display = 'none';
+
+            const wrapper = imgEl.parentElement;
+            wrapper.innerHTML = `
+                <div class="p-8 text-center max-w-md mx-auto">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-eco-100 text-eco-700 flex items-center justify-center text-2xl">
+                        🖼️
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">Captura vinculada: <code class="text-eco-700 bg-eco-50 px-1.5 py-0.5 rounded">imagenes/${filename}</code></h4>
+                    <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                        ${caption}.<br>
+                        Al guardar este HTML junto a tu carpeta <strong>imagenes/</strong> se mostrará automáticamente.
+                    </p>
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition no-print">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span>Cargar ${filename} para previsualizar</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, '${filename}')">
+                    </label>
+                </div>
+            `;
+        }
+
+        /**
+         * Carga una imagen individual desde el botón de fallback
+         */
+        function handleSingleImageUpload(event, expectedFilename) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImagesMap[expectedFilename] = {
+                    dataUrl: e.target.result,
+                    file: file
+                };
+                renderSteps();
+                renderImageStatusGrid();
+                showToast(`Imagen vinculada como imagenes/${expectedFilename}`, 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * Carga múltiple de imágenes en el modal de descarga
+         */
+        function handleBulkImageUpload(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            const validNames = ['imagen1.png', 'imagen2.png', 'imagen3.png', 'imagen5.png', 'imagen6.png'];
+            let matchedCount = 0;
+
+            files.forEach(file => {
+                const lowerName = file.name.toLowerCase();
+                // Emparejar por nombre exacto o por número (1, 2, 3, 5, 6)
+                let targetName = validNames.find(v => v === lowerName);
+                if (!targetName) {
+                    const numMatch = lowerName.match(/imagen\s*([12356])/);
+                    if (numMatch) targetName = `imagen${numMatch[1]}.png`;
+                }
+
+                if (targetName) {
+                    matchedCount++;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        uploadedImagesMap[targetName] = {
+                            dataUrl: e.target.result,
+                            file: file
+                        };
+                        renderSteps();
+                        renderImageStatusGrid();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            if (matchedCount > 0) {
+                showToast(`Se han vinculado ${matchedCount} captura(s) al tutorial.`, 'success');
+            } else {
+                showToast('Asegúrate de que los archivos se llamen imagen1.png, imagen2.png, imagen3.png, imagen5.png o imagen6.png.', 'info');
+            }
+        }
+
+        /**
+         * Actualiza el grid de estado de las 5 imágenes en el modal de descarga
+         */
+        function renderImageStatusGrid() {
+            const expected = ['imagen1.png', 'imagen2.png', 'imagen3.png', 'imagen5.png', 'imagen6.png'];
+            const grid = document.getElementById('image-status-grid');
+            const badge = document.getElementById('images-linked-badge');
+            if (!grid) return;
+
+            let linkedCount = 0;
+            grid.innerHTML = expected.map(name => {
+                const isLinked = Boolean(uploadedImagesMap[name]);
+                if (isLinked) linkedCount++;
+                return `
+                    <div class="p-2 rounded-xl border text-center text-xs ${
+                        isLinked 
+                        ? 'bg-eco-50 border-eco-300 text-eco-800 font-semibold' 
+                        : 'bg-slate-50 border-slate-200 text-slate-500'
+                    }">
+                        <div class="text-base mb-0.5">${isLinked ? '✅' : '📄'}</div>
+                        <div class="truncate font-mono text-[11px]">${name}</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (badge) {
+                badge.textContent = `${linkedCount}/5 vinculadas`;
+                badge.className = linkedCount === 5
+                    ? 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-eco-100 text-eco-800'
+                    : 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            }
+        }
+
+        /**
+         * Navegación entre pasos
+         */
+        function goToStep(stepNumber) {
+            if (stepNumber < 1 || stepNumber > tutorialSteps.length) return;
+            currentStep = stepNumber;
+            if (viewMode === 'all') {
+                const el = document.getElementById(`step-card-${stepNumber}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            renderStepPills();
+            renderSteps();
+            updateUIState();
+            if (viewMode === 'guided') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < tutorialSteps.length) {
+                goToStep(currentStep + 1);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        }
+
+        /**
+         * Alterna entre modo "Paso a paso" y "Ver todos los pasos"
+         */
+        function setViewMode(mode) {
+            viewMode = mode;
+            const btnGuided = document.getElementById('btn-mode-guided');
+            const btnAll = document.getElementById('btn-mode-all');
+            const bottomNav = document.getElementById('bottom-nav');
+
+            if (mode === 'guided') {
+                btnGuided.className = 'px-3 py-1.5 rounded-lg bg-white text-eco-700 shadow-sm transition';
+                btnAll.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                bottomNav.classList.remove('hidden');
+            } else {
+                btnAll.className = 'px-3 py-1.5 rounded-lg bg-white text-eco-700 shadow-sm transition';
+                btnGuided.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                bottomNav.classList.add('hidden');
+            }
+            renderSteps();
+            updateUIState();
+        }
+
+        /**
+         * Actualiza barra de progreso y botones inferior
+         */
+        function updateUIState() {
+            const progressPct = viewMode === 'all' ? 100 : (currentStep / tutorialSteps.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+            document.getElementById('step-indicator-text').textContent = `Paso ${currentStep} de ${tutorialSteps.length}`;
+
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnNextLabel = document.getElementById('btn-next-label');
+
+            btnPrev.disabled = currentStep === 1;
+            if (currentStep === tutorialSteps.length) {
+                btnNext.classList.add('opacity-50', 'pointer-events-none');
+                btnNextLabel.textContent = 'Finalizado';
+            } else {
+                btnNext.classList.remove('opacity-50', 'pointer-events-none');
+                btnNextLabel.textContent = 'Siguiente paso';
+            }
+        }
+
+        /**
+         * Marca/desmarca ítems del checklist final
+         */
+        function toggleChecklist(idx) {
+            checklistState[idx] = !checklistState[idx];
+            renderSteps();
+            if (checklistState.every(Boolean)) {
+                showToast('¡Todo verificado! Ya puedes descansar ;)', 'success');
+            }
+        }
+
+        /**
+         * Lightbox para ampliar capturas
+         */
+        function openLightbox(src, title) {
+            const modal = document.getElementById('lightbox-modal');
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-title').textContent = title;
+            modal.classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        /**
+         * Modal de descarga
+         */
+        function openDownloadModal() {
+            renderImageStatusGrid();
+            document.getElementById('download-modal').classList.remove('hidden');
+        }
+
+        function closeDownloadModal() {
+            document.getElementById('download-modal').classList.add('hidden');
+        }
+
+        /**
+         * Descarga únicamente el archivo index.html autocontenido
+         */
+        function downloadSingleHtml() {
+            const cleanHtml = getCleanHtmlSource();
+            const blob = new Blob([cleanHtml], { type: 'text/html;charset=utf-8' });
+            triggerDownload(blob, 'index.html');
+            showToast('Archivo index.html descargado. Colócalo junto a tu carpeta imagenes/.', 'success');
+        }
+
+        /**
+         * Genera y descarga un archivo ZIP con index.html + carpeta imagenes/
+         */
+        async function downloadZipBundle() {
+            if (typeof JSZip === 'undefined') {
+                downloadSingleHtml();
+                return;
+            }
+
+            try {
+                const zip = new JSZip();
+                const rootFolder = zip.folder('tutorial-sello-ambiental');
+                
+                // Añadir index.html limpio que apunta a imagenes/imagenX.png
+                rootFolder.file('index.html', getCleanHtmlSource());
+
+                // Crear subcarpeta imagenes/
+                const imgFolder = rootFolder.folder('imagenes');
+                const expectedImages = ['imagen1.png', 'imagen2.png', 'imagen3.png', 'imagen5.png', 'imagen6.png'];
+
+                for (const imgName of expectedImages) {
+                    if (uploadedImagesMap[imgName] && uploadedImagesMap[imgName].file) {
+                        imgFolder.file(imgName, uploadedImagesMap[imgName].file);
+                    }
+                }
+
+                // Añadir archivo LEEME.txt explicativo dentro de imagenes/
+                imgFolder.file('LEEME.txt', 
+                    'CARPETA DE IMÁGENES DEL TUTORIAL SELLO AMBIENTAL\n' +
+                    '================================================\n\n' +
+                    'Asegúrate de que en esta carpeta estén guardadas las siguientes capturas:\n' +
+                    '- imagen1.png (Acceso al Aula Virtual desde Educa)\n' +
+                    '- imagen2.png (Curso 6. Buzón - Profesorado)\n' +
+                    '- imagen3.png (Apartado Actividades para el sello ambiental)\n' +
+                    '- imagen5.png (Carpetas de Departamentos en OneDrive)\n' +
+                    '- imagen6.png (Archivo Word Tabla actividades _Sello)\n\n' +
+                    'Al abrir el archivo index.html situado en la carpeta superior, todas las imágenes se cargarán automáticamente.'
+                );
+
+                const content = await zip.generateAsync({ type: 'blob' });
+                triggerDownload(content, 'tutorial-sello-ambiental.zip');
+                showToast('¡Paquete ZIP descargado con index.html y la carpeta imagenes/!', 'success');
+                closeDownloadModal();
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo empaquetar el ZIP. Descargando HTML individual...', 'info');
+                downloadSingleHtml();
+            }
+        }
+
+        /**
+         * Obtiene el código HTML limpio restaurando el estado inicial (Paso 1) para distribución
+         */
+        function getCleanHtmlSource() {
+            // Clonamos el documento actual para limpiar modales abiertos o toasts antes de serializar
+            const clone = document.documentElement.cloneNode(true);
+            const toastCont = clone.querySelector('#toast-container');
+            if (toastCont) toastCont.innerHTML = '';
+            const dlModal = clone.querySelector('#download-modal');
+            if (dlModal) dlModal.classList.add('hidden');
+            const lbModal = clone.querySelector('#lightbox-modal');
+            if (lbModal) lbModal.classList.add('hidden');
+            return '<!DOCTYPE html>\n' + clone.outerHTML;
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        /**
+         * Sistema de notificaciones no intrusivas (Toast)
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-eco-800 text-white border-eco-600' : 'bg-slate-800 text-white border-slate-600';
+            toast.className = `${bgClass} border px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 max-w-sm transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `<span>${type === 'success' ? '✅' : 'ℹ️'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Navegación rápida con teclado (flechas izquierda/derecha)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                closeDownloadModal();
+            } else if (viewMode === 'guided' && document.getElementById('download-modal').classList.contains('hidden')) {
+                if (e.key === 'ArrowRight') nextStep();
+                if (e.key === 'ArrowLeft') prevStep();
+            }
+        });
+    </script>
+
+</body></html>
