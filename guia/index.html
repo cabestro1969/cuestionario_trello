@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IA y protección de datos en el aula · IES Comuneros de Castilla</title>
+<meta name="description" content="Tutorial: inteligencia artificial y protección de datos en educación. IES Comuneros de Castilla, Burgos.">
+<style>
+:root{--bg:#faf8fb;--card:#fff;--ink:#231b26;--mut:#6b5f70;--line:#e6dee9;--brand:#6a1f5c;--brand2:#4a1541;--ok:#1d7a4f;--warn:#a86400;--stop:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#171219;--card:#211a24;--ink:#eee7f0;--mut:#b4a7ba;--line:#3a2f3f;--brand:#e3a3d4;--brand2:#3a1033;--ok:#63c796;--warn:#f0b354;--stop:#ff8a80}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--brand)}:focus-visible{outline:3px solid #d98a00;outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--brand2);color:#fff;display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:64px}
+header b{display:block;line-height:1.2;font-size:.95rem}header small{display:block;line-height:1.3}header small{opacity:.8}
+#menu{display:none;white-space:nowrap;background:none;border:1px solid #ffffff66;color:#fff;border-radius:6px;padding:6px 10px;font:inherit}
+#bar{position:absolute;left:0;bottom:0;height:3px;background:#f2b441;width:0;transition:width .3s}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1150px;margin:auto}
+nav{position:sticky;top:64px;align-self:start;height:calc(100vh - 64px);overflow:auto;padding:20px 12px;border-right:1px solid var(--line)}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:n -1}
+nav a{display:flex;gap:10px;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.93rem}
+nav a::before{counter-increment:n;content:counter(n);min-width:1.4em;color:var(--mut)}
+nav a.seen::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav a:hover{background:var(--line)}nav a[aria-current]{background:var(--brand2);color:#fff}nav a[aria-current]::before,nav a[aria-current]::after{color:#fff}
+main{padding:34px clamp(18px,4vw,56px) 60px;max-width:830px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.2;color:var(--brand);margin:0 0 4px}
+h2{font-size:clamp(1.6rem,4vw,2.2rem)}h3{margin:1.4em 0 .4em;font-size:1.08rem}
+.pg{color:var(--mut);font-size:.82rem;margin:0 0 22px}.lead{font-size:1.18rem}
+.two,.keys{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0}
+.card,.keys div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+.two .card{margin:0}.card h3{margin-top:0}.keys div{border-top:4px solid var(--brand);margin:0}.keys b,.keys span{display:block}.keys span{font-size:.92rem;color:var(--mut)}
+.ok{border-left:6px solid var(--ok)}.warn{border-left:6px solid var(--warn)}.stop{border-left:6px solid var(--stop)}
+.ok>h3{color:var(--ok)}.warn>h3{color:var(--warn)}.stop>h3{color:var(--stop)}
+.note{background:var(--card);border:1px dashed var(--brand);border-radius:10px;padding:12px 16px}
+dt{font-weight:700;margin-top:12px}dd{margin:0}li{margin:5px 0}
+.time{list-style:none;padding:0;border-left:3px solid var(--brand)}.time li{padding:0 0 14px 18px}.time time{display:block;font-weight:700;color:var(--brand)}
+fieldset{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 18px}fieldset label{display:flex;gap:10px;padding:5px 0}input{accent-color:var(--brand)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}.q p{margin:0 0 8px;font-weight:600}
+.q button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.q button.good{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.q button.bad{border-color:var(--stop);box-shadow:inset 0 0 0 2px var(--stop)}
+.q button:disabled{cursor:default}.fb{font-size:.93rem;margin:8px 0 0}.score{font-weight:700;font-size:1.15rem}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:40px}.pn a{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;text-decoration:none}.pn a:last-child{margin-left:auto}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;color:var(--mut);font-size:.82rem}
+.js main>section{display:none}.js main>section.on{display:block}
+header .pdf{margin-left:auto;white-space:nowrap;color:#fff;border:1px solid #ffffff66;border-radius:6px;padding:6px 10px;text-decoration:none;font-size:.9rem}
+.btn{display:inline-block;background:var(--brand2);color:#fff;border-radius:10px;padding:11px 18px;text-decoration:none;font-weight:600}
+@media(max-width:820px){.wrap{display:block}.js #menu{display:block}nav{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}.js nav{display:none}.js nav.open{display:block;position:fixed;top:64px;left:0;right:0;bottom:0;height:auto;background:var(--bg);z-index:4}}
+@media(max-width:480px){header small{display:none}header b{font-size:.85rem}header{gap:8px}}
+@media print{header,nav,.pn{display:none!important}.wrap{display:block}.js main>section{display:block}section{margin-bottom:30px}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header><button id="menu" type="button" aria-expanded="false">☰ Índice</button><div><b>IES Comuneros de Castilla · Burgos</b><small>Tutorial: IA y protección de datos</small></div><a class="pdf" href="https://www.aepd.es/guias/guia-proteccion-datos-ambito-educativo.pdf" target="_blank" rel="noopener">📄 Guía PDF</a><div id="bar"></div></header>
+<div class="wrap">
+<nav aria-label="Índice"><ol><li><a href="#inicio">Inicio</a></li><li><a href="#marco">Marco legal y responsables</a></li><li><a href="#usos">Usos de la IA</a></li><li><a href="#riesgos">Prohibido y alto riesgo</a></li><li><a href="#profesorado">Profesorado</a></li><li><a href="#evaluacion">Corrección y evaluación</a></li><li><a href="#alumnado">Alumnado</a></li><li><a href="#acoso">Conversaciones y alertas</a></li><li><a href="#generativa">Imágenes y vídeos con IA</a></li><li><a href="#plataformas">Plataformas y biometría</a></li><li><a href="#fechas">Fechas clave</a></li><li><a href="#test">Comprueba lo aprendido</a></li><li><a href="#recursos">Recursos y contacto</a></li></ol></nav>
+<main>
+<section id="inicio"><h2 tabindex="-1">IA y protección de datos en el aula</h2><p class="pg">Guía AEPD, págs. 82–89</p>
+<p class="lead">Un recorrido breve por lo que dice sobre inteligencia artificial la <em>Guía sobre protección de datos personales en el ámbito educativo</em> de la Agencia Española de Protección de Datos (AEPD), publicada en noviembre de 2026.</p>
+<p><a class="btn" href="https://www.aepd.es/guias/guia-proteccion-datos-ambito-educativo.pdf" target="_blank" rel="noopener">📄 Abrir la guía completa (PDF)</a></p>
+<div class="keys">
+<div><b>No la elige cada docente</b><span>Las herramientas las decide y autoriza el responsable del tratamiento.</span></div>
+<div><b>Sin datos del alumnado</b><span>No se introducen en IA de acceso libre ni en cuentas personales sin autorización o base jurídica.</span></div>
+<div><b>La persona decide</b><span>Toda evaluación o decisión relevante exige supervisión humana real.</span></div>
+</div>
+<p>Pensado para el claustro, el equipo directivo, el personal del centro y las familias. Sigue el índice en orden o entra directamente en el apartado que necesites. Al final puedes comprobar lo aprendido.</p>
+<div class="pn"><a href="#marco">Marco legal y responsables →</a></div></section>
+<section id="marco"><h2 tabindex="-1">Dos normas a la vez</h2><p class="pg">Guía AEPD, págs. 83–84</p>
+<p>Al usar IA con información de alumnado, familias o personal se aplican al mismo tiempo dos normas. <strong>Cumplir una no exime de cumplir la otra.</strong></p>
+<div class="two">
+<div class="card"><h3>Protección de datos</h3><p>RGPD y LOPDGDD. Se aplica siempre que la herramienta trate datos personales.</p></div>
+<div class="card"><h3>Reglamento de IA (RIA)</h3><p>Reglamento (UE) 2024/1689. Clasifica los usos según su riesgo: prohibidos, con muchas condiciones o con obligaciones como transparencia y alfabetización en IA.</p></div>
+</div>
+<h3>Quién es quién</h3>
+<dl>
+<dt>Responsable del tratamiento (y del despliegue)</dt><dd>Decide qué herramientas se usan, en qué condiciones y con qué garantías. En un centro público, como el nuestro, es la Administración educativa. En concertados y privados, la entidad titular.</dd>
+<dt>Proveedor</dt><dd>Quien desarrolla o comercializa la herramienta. Si trata datos por cuenta del responsable necesita un contrato de encargo (art. 28 RGPD) que le impida usarlos para fines propios, incluido entrenar sus modelos.</dd>
+<dt>Delegado de Protección de Datos (DPD)</dt><dd>Asesora y supervisa: riesgos, evaluaciones de impacto, minimización de datos y formación del profesorado sobre sesgos y discriminación.</dd>
+</dl>
+<p class="note">«Alto riesgo» significa cosas distintas en cada norma. En el RGPD obliga a hacer una evaluación de impacto (EIPD). En el RIA son los usos listados en su anexo III. Puede haber EIPD obligatoria sin que el sistema sea de alto riesgo según el RIA, y al revés.</p>
+<div class="pn"><a href="#inicio">← Inicio</a><a href="#usos">Usos de la IA →</a></div></section>
+<section id="usos"><h2 tabindex="-1">Para qué se usa en educación</h2><p class="pg">Guía AEPD, págs. 82</p>
+<ul>
+<li><strong>Enseñar</strong> al alumnado, con documentos y material didáctico.</li>
+<li><strong>Apoyar el aprendizaje</strong> del alumnado.</li>
+<li><strong>Apoyar al profesorado:</strong> ejercicios de examen, asistentes de voz para idiomas, corrección de pruebas cerradas, contenidos para clase.</li>
+<li><strong>Apoyar al sistema:</strong> diagnóstico y planificación.</li>
+<li>IA <strong>integrada</strong> en plataformas educativas, redes sociales o mensajería.</li>
+</ul>
+<h3>No todos los usos pesan igual</h3>
+<div class="two">
+<div class="card ok"><h3>Menor impacto</h3><p>Preparar materiales genéricos, redactar comunicaciones o planificar actividades. Requiere seguridad, supervisión y formación. Si entran datos personales, se aplica además la protección de datos.</p></div>
+<div class="card warn"><h3>Exigencias muy estrictas</h3><p>Evaluar, decidir la admisión, orientar el itinerario o perfilar el rendimiento, las capacidades o el comportamiento del alumnado.</p></div>
+</div>
+<div class="pn"><a href="#marco">← Marco legal y responsables</a><a href="#riesgos">Prohibido y alto riesgo →</a></div></section>
+<section id="riesgos"><h2 tabindex="-1">El semáforo del Reglamento de IA</h2><p class="pg">Guía AEPD, págs. 83–85</p>
+<div class="card stop"><h3>Prohibido</h3><ul>
+<li>Reconocer emociones del alumnado en el centro (cámaras que analizan gestos, programas que interpretan el tono de voz), salvo motivos médicos o de seguridad.</li>
+<li>Manipular a las personas o aprovechar su vulnerabilidad por edad.</li>
+<li>Puntuación social que clasifique al alumnado y le cause un trato perjudicial injustificado o desproporcionado.</li>
+<li>Categorización biométrica que infiera categorías especiales de datos.</li>
+<li>Generar o manipular material íntimo no consentido o de abuso sexual infantil, en los sistemas que define la norma.</li>
+</ul></div>
+<div class="card warn"><h3>Alto riesgo (anexo III, punto 3)</h3><ul>
+<li>Decidir la admisión o la asignación de centro.</li>
+<li>Evaluar resultados de aprendizaje, también para orientar el proceso de cada alumno.</li>
+<li>Determinar el nivel o itinerario que recibirá o al que podrá acceder.</li>
+<li>Vigilar y detectar conductas prohibidas en exámenes.</li>
+</ul>
+<p>Los detectores de texto generado por IA no son de alto riesgo solo por serlo: depende de su finalidad. El análisis predictivo y los perfiles pueden serlo si se usan para evaluar u orientar.</p></div>
+<div class="card ok"><h3>Otros usos</h3><p>Asistentes conversacionales y herramientas generativas para preparar materiales o planificar. Piden seguridad, supervisión y alfabetización en IA, y transparencia en los casos del art. 50.</p></div>
+<h3>Obligaciones en un sistema de alto riesgo</h3>
+<p><strong>El centro o la Administración:</strong> seguir las instrucciones del proveedor, garantizar supervisión humana, informar cuando proceda y conservar los registros. Las entidades públicas deben además evaluar el impacto en los derechos fundamentales, algo distinto de la EIPD.</p>
+<p><strong>El proveedor:</strong> gestionar riesgos, cuidar la calidad de los datos, documentar, dar instrucciones claras, evaluar la conformidad y poner el marcado CE.</p>
+<div class="pn"><a href="#usos">← Usos de la IA</a><a href="#profesorado">Profesorado →</a></div></section>
+<section id="profesorado"><h2 tabindex="-1">Qué puede hacer el profesorado</h2><p class="pg">Guía AEPD, págs. 71–72, 85–86</p>
+<div class="two">
+<div class="card ok"><h3>Sí</h3><ul>
+<li>Usar asistentes de IA autorizados para crear materiales genéricos.</li>
+<li>Proponer una herramienta, justificando su utilidad y cumplimiento, y pedir autorización.</li>
+<li>Usar plataformas ya aprobadas, en sus condiciones.</li>
+<li>Usar herramientas que no impliquen ningún dato personal.</li>
+</ul></div>
+<div class="card stop"><h3>No</h3><ul>
+<li>Introducir nombre, correo, género, fecha de nacimiento o notas del alumnado en IA de acceso libre sin autorización o base jurídica.</li>
+<li>Hacerlo con cuentas personales de IA.</li>
+<li>Decidir por tu cuenta que una app con datos personales entra en el aula. Te convertirías en responsable y podría haber sanción disciplinaria.</li>
+</ul></div>
+</div>
+<p class="note">Los datos del alumnado solo entran en una IA autorizada si el responsable lo ha previsto expresamente.</p>
+<div class="pn"><a href="#riesgos">← Prohibido y alto riesgo</a><a href="#evaluacion">Corrección y evaluación →</a></div></section>
+<section id="evaluacion"><h2 tabindex="-1">Corregir y calificar con IA</h2><p class="pg">Guía AEPD, págs. 85–86</p>
+<h3>Quitar el nombre no anonimiza</h3>
+<p>El trabajo sigue siendo un dato personal si se puede saber de quién es: por un número de lista o código, el orden de entrega, la letra, la voz o porque la redacción cuenta experiencias personales.</p>
+<h3>No es lo mismo un test que una redacción</h3>
+<div class="two">
+<div class="card ok"><h3>Respuestas cerradas</h3><p>Plantillas o lectores ópticos que solo comparan respuestas suelen plantear menos riesgos, y no siempre son IA.</p></div>
+<div class="card warn"><h3>Respuestas abiertas</h3><p>Valorar, calificar o evaluar el aprendizaje con IA puede ser un uso de alto riesgo.</p></div>
+</div>
+<h3>Condiciones para evaluar con IA</h3>
+<ol><li>Herramienta autorizada por el responsable.</li><li>Evaluación de impacto previa.</li><li>Información al alumnado y a las familias.</li><li>Supervisión humana efectiva de las calificaciones.</li></ol>
+<p class="note">La responsabilidad de la evaluación sigue siendo del profesorado y los órganos competentes. La guía advierte de que esto <strong>no es una autorización general</strong> para evaluar con IA.</p>
+<h3>Decisiones automatizadas (art. 22 RGPD)</h3>
+<p>Como regla general, no se puede decidir solo con un sistema automatizado algo que produzca efectos jurídicos o afecte significativamente a una persona. Las excepciones son: contrato, autorización por norma o consentimiento explícito, siempre con garantías. La revisión debe ser real: aceptar sin más lo que propone la máquina no basta.</p>
+<div class="pn"><a href="#profesorado">← Profesorado</a><a href="#alumnado">Alumnado →</a></div></section>
+<section id="alumnado"><h2 tabindex="-1">¿Puede el alumnado usar IA?</h2><p class="pg">Guía AEPD, págs. 86–87</p>
+<p>En el centro, solo herramientas seleccionadas y autorizadas. Antes de autorizarlas hay que comprobar:</p>
+<ul><li>El proveedor no usa los datos del alumnado para entrenar ni para fines propios.</li>
+<li>La herramienta es adecuada para su edad (muchas exigen una edad mínima).</li>
+<li>Las transferencias fuera del Espacio Económico Europeo tienen garantías.</li>
+<li>Se usan cuentas educativas gestionadas, con la configuración más protectora por defecto.</li></ul>
+<p class="note">No se deberían poner tareas que obliguen a crear cuentas personales en servicios externos.</p>
+<h3>Qué debe aprender el alumnado</h3>
+<ul><li>No compartir datos propios y, sobre todo, de compañeros, profesorado o familia.</li>
+<li>La IA puede equivocarse.</li><li>Las normas del centro sobre su uso en trabajos académicos.</li></ul>
+<div class="pn"><a href="#evaluacion">← Corrección y evaluación</a><a href="#acoso">Conversaciones y alertas →</a></div></section>
+<section id="acoso"><h2 tabindex="-1">Cuando un alumno cuenta algo grave a la IA</h2><p class="pg">Guía AEPD, págs. 87–88</p>
+<p>Un asistente que recuerda conversaciones y actúa por sí mismo puede recibir información muy sensible, por ejemplo sobre acoso escolar.</p>
+<h3>¿Puede el centro leer las conversaciones?</h3>
+<p>No libremente. Con una cuenta personal, el centro no está habilitado solo por eso. Con una herramienta del centro, todo acceso necesita finalidad legítima, base jurídica, necesidad y proporcionalidad. La lectura sistemática e indiscriminada puede ser desproporcionada.</p>
+<h3>Mínimos de un mecanismo de alerta</h3>
+<p>La LOPIVI no permite, por sí sola, vigilar todas las conversaciones. Un mecanismo de alerta exige con carácter general una EIPD previa y, además:</p>
+<ol><li>Ayudar primero al alumno: animarle a hablar con el coordinador o coordinadora de bienestar y protección u otro adulto de confianza.</li>
+<li>Activarse solo ante indicios de riesgo grave, con criterios definidos.</li>
+<li>Una persona revisa cada alerta antes de actuar.</li>
+<li>Comunicar lo imprescindible, no la conversación, y solo a la persona designada.</li>
+<li>Alumnado y familias lo conocen antes de usar la herramienta.</li>
+<li>Usar la información solo para proteger, nunca para sancionar.</li></ol>
+<p class="note">La herramienta no debe actuar sola: ni contactar con presuntos acosadores o sus familias, ni compartir información con terceros, ni recordar datos de otros alumnos más de lo imprescindible.</p>
+<div class="pn"><a href="#alumnado">← Alumnado</a><a href="#generativa">Imágenes y vídeos con IA →</a></div></section>
+<section id="generativa"><h2 tabindex="-1">IA generativa en clase</h2><p class="pg">Guía AEPD, págs. 81, 88–89</p>
+<ul><li>Usar solo sistemas evaluados y puestos a disposición por la Administración (centros públicos) o el centro (privados y concertados).</li>
+<li><strong>No usar fotos, vídeos ni voces</strong> de alumnado o profesorado reales sin base jurídica e información previa, y nunca para contenidos que afecten a su dignidad o imagen.</li>
+<li><strong>Obligatorio</strong> advertir del origen artificial cuando se difundan imágenes, audios o vídeos que parezcan auténticos y representen personas, objetos, lugares o hechos reales (art. 50.4 RIA).</li>
+<li><strong>Buena práctica:</strong> rotular «Imagen generada por inteligencia artificial» y explicar cómo se creó. No hay obligación general de poner un icono en toda imagen educativa.</li>
+<li>Revisar todo lo generado, contrastar con fuentes fiables y corregir sesgos (sociales, raciales, de género).</li></ul>
+<p class="note">Las imágenes publicadas en redes pueden manipularse con IA para crear contenidos falsos y vejatorios. Otro motivo para cuidar qué se publica.</p>
+<div class="pn"><a href="#acoso">← Conversaciones y alertas</a><a href="#plataformas">Plataformas y biometría →</a></div></section>
+<section id="plataformas"><h2 tabindex="-1">IA dentro de plataformas y sistemas</h2><p class="pg">Guía AEPD, págs. 41–43, 69–73</p>
+<h3>Plataformas educativas</h3>
+<ul><li>La guía cita las herramientas de IA como ejemplo de <strong>servicio adicional</strong>, distinto del servicio educativo básico.</li>
+<li>Los servicios adicionales deben venir <strong>desactivados por defecto</strong>.</li>
+<li>Si hay alto riesgo, como la evaluación algorítmica del alumnado, se necesita EIPD.</li>
+<li>El proveedor que usa los datos para fines propios pasa a ser responsable de ese tratamiento.</li></ul>
+<h3>Biometría</h3>
+<p>Para asistencia, accesos o comedor debe justificarse su necesidad y proporcionalidad: la comodidad o la rapidez no bastan. Requiere base jurídica, una excepción del art. 9.2 RGPD y EIPD. Si se basa en consentimiento, debe haber una alternativa real no biométrica.</p>
+<div class="pn"><a href="#generativa">← Imágenes y vídeos con IA</a><a href="#fechas">Fechas clave →</a></div></section>
+<section id="fechas"><h2 tabindex="-1">Calendario del Reglamento de IA</h2><p class="pg">Guía AEPD, págs. 84–85</p>
+<ol class="time">
+<li><time>2 feb 2025</time><span>Se aplican las prohibiciones, entre ellas el reconocimiento de emociones en centros educativos.</span></li>
+<li><time>2 dic 2026</time><span>Se aplican las nuevas prohibiciones sobre material íntimo no consentido y abuso sexual infantil, añadidas por el Reglamento (UE) 2026/1744.</span></li>
+<li><time>2 dic 2027</time><span>Con carácter general, se aplican las obligaciones de alto riesgo del anexo III, incluidas las educativas.</span></li>
+</ol>
+<p class="note">Que las obligaciones de alto riesgo lleguen en 2027 no suspende la protección de datos: el RGPD se aplica ya.</p>
+<div class="pn"><a href="#plataformas">← Plataformas y biometría</a><a href="#test">Comprueba lo aprendido →</a></div></section>
+<section id="test"><h2 tabindex="-1">¿Lo tienes claro?</h2><p class="pg">Guía AEPD, págs. 82–89</p>
+<h3>Antes de usar una IA con el alumnado</h3>
+<fieldset id="check">
+<label><input type="checkbox"> La herramienta está autorizada por el responsable.</label>
+<label><input type="checkbox"> No introduzco datos personales, o está previsto expresamente.</label>
+<label><input type="checkbox"> No uso cuentas personales ni obligo al alumnado a crearlas.</label>
+<label><input type="checkbox"> Es adecuada para la edad.</label>
+<label><input type="checkbox"> Una persona revisa los resultados antes de usarlos.</label>
+<label><input type="checkbox"> No sirve para evaluar, o cumple las condiciones de evaluación.</label>
+</fieldset>
+<p id="checkres" class="note" aria-live="polite"></p>
+<h3>Cuestionario</h3>
+<div id="quiz"></div>
+<p id="score" class="score" aria-live="polite"></p>
+<div class="pn"><a href="#fechas">← Fechas clave</a><a href="#recursos">Recursos y contacto →</a></div></section>
+<section id="recursos"><h2 tabindex="-1">Para saber más</h2><p class="pg">Guía AEPD, págs. 89–90, 101–102</p>
+<ul>
+<li><a href="https://www.aepd.es" target="_blank" rel="noopener">AEPD</a>: guía completa, decálogo sobre privacidad al usar IA y preguntas frecuentes.</li>
+<li><a href="https://www.tudecideseninternet.es" target="_blank" rel="noopener">Tú decides en internet</a>: materiales para alumnado, familias y profesorado.</li>
+<li>INTEF: <em>Guía sobre el uso de la inteligencia artificial en el ámbito educativo</em> (septiembre 2026) y <em>Orientaciones para la integración de la IA en los centros educativos</em> (noviembre 2026).</li>
+<li>Comisión Europea: directrices éticas para educadores sobre IA y datos.</li>
+</ul>
+<p><a class="btn" href="https://www.aepd.es/guias/guia-proteccion-datos-ambito-educativo.pdf" target="_blank" rel="noopener">📄 Abrir la guía completa (PDF)</a></p>
+<h3>Canal Joven de la AEPD</h3>
+<p>Para dudas de la comunidad educativa: <a href="mailto:canaljoven@aepd.es">canaljoven@aepd.es</a> · <a href="tel:+34900293183">900 293 183</a> · WhatsApp 616 172 204.</p>
+<p>Si se difunden en internet imágenes, vídeos o audios sexuales o violentos sin consentimiento, se puede pedir su retirada en el <strong>Canal Prioritario</strong> de la AEPD.</p>
+<div class="pn"><a href="#test">← Comprueba lo aprendido</a></div></section>
+<footer>Resumen divulgativo elaborado con ayuda de inteligencia artificial a partir de la <em>Guía sobre protección de datos personales en el ámbito educativo</em> (AEPD, noviembre 2026). No sustituye al texto original, a las instrucciones de la Consejería de Educación ni al criterio del Delegado de Protección de Datos.</footer>
+</main>
+</div>
+<script>
+(function(){
+var secs=[].slice.call(document.querySelectorAll('main>section')),links=[].slice.call(document.querySelectorAll('nav a')),
+nav=document.querySelector('nav'),menu=document.getElementById('menu'),seen={};
+try{seen=JSON.parse(localStorage.getItem('guiaIA'))||{}}catch(e){}
+function show(scroll){
+ var id=location.hash.slice(1),i=secs.findIndex(function(s){return s.id===id});if(i<0)i=0;
+ seen[secs[i].id]=1;try{localStorage.setItem('guiaIA',JSON.stringify(seen))}catch(e){}
+ secs.forEach(function(s,j){s.classList.toggle('on',i===j)});
+ links.forEach(function(a,j){if(i===j)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.classList.toggle('seen',!!seen[secs[j].id])});
+ document.getElementById('bar').style.width=(secs.filter(function(s){return seen[s.id]}).length/secs.length*100)+'%';
+ nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
+ if(scroll){window.scrollTo(0,0);var h=secs[i].querySelector('h2');h.focus({preventScroll:true})}
+}
+addEventListener('hashchange',function(){show(true)});
+menu.onclick=function(){menu.setAttribute('aria-expanded',nav.classList.toggle('open'))};
+show(false);
+var boxes=[].slice.call(document.querySelectorAll('#check input'));
+function chk(){var n=boxes.filter(function(b){return b.checked}).length;
+ document.getElementById('checkres').textContent=n===boxes.length?'Cumples los puntos de este resumen. Ante cualquier duda, consulta con la dirección o el DPD.':'Marcados '+n+' de '+boxes.length+'. No la uses con el alumnado hasta cumplirlos todos.'}
+boxes.forEach(function(b){b.onchange=chk});chk();
+var Q=[
+['Borras el nombre de una redacción antes de pegarla en un chat de IA. ¿Es anónima?',['Sí, sin nombre no hay dato personal','No, si aún se puede saber de quién es'],1,'El contenido, la letra o el orden de entrega pueden identificar al autor.'],
+['Un programa analiza por cámara si el alumnado está aburrido en clase.',['Permitido si se avisa a las familias','Prohibido, salvo motivos médicos o de seguridad'],1,'El reconocimiento de emociones en centros educativos está prohibido (art. 5.1.f RIA).'],
+['Un docente quiere usar una app nueva que pide el nombre del alumnado.',['Puede, por autonomía pedagógica','Debe proponerla y esperar autorización'],1,'La decisión es institucional.'],
+['Una IA propone la nota de un trabajo abierto.',['Basta con aceptarla si parece razonable','Hace falta herramienta autorizada, EIPD, información y supervisión real'],1,'Aceptar sin más no es una revisión humana.'],
+['Publicas un vídeo generado con IA que parece real y muestra un lugar real.',['Hay que advertir que es artificial','No hace falta decir nada'],0,'Lo exige el art. 50.4 RIA.'],
+['Un alumno cuenta acoso a un asistente del centro.',['La herramienta avisa sola a las familias implicadas','Se le anima a hablar con un adulto y cualquier alerta la revisa una persona'],1,'La herramienta no debe adoptar medidas por sí sola.']];
+var box=document.getElementById('quiz'),ok=0,done=0,sc=document.getElementById('score');
+function quiz(){box.textContent='';ok=done=0;sc.textContent='';
+ Q.forEach(function(q,n){var d=document.createElement('div');d.className='q';var p=document.createElement('p');p.textContent=(n+1)+'. '+q[0];d.appendChild(p);
+  var f=document.createElement('div');f.className='fb';f.setAttribute('aria-live','polite');
+  var bs=q[1].map(function(t,k){var b=document.createElement('button');b.type='button';b.textContent=t;d.appendChild(b);
+   b.onclick=function(){bs.forEach(function(x){x.disabled=true});bs[q[2]].className='good';var r=k===q[2];if(!r)b.className='bad';else ok++;done++;
+    f.textContent=(r?'Correcto. ':'No es así. ')+q[3];
+    if(done===Q.length){sc.textContent='Resultado: '+ok+' de '+Q.length+'. ';var a=document.createElement('button');a.type='button';a.textContent='Repetir';a.onclick=quiz;sc.appendChild(a)}};return b});
+  d.appendChild(f);box.appendChild(d)})}
+quiz();
+})();
+</script>
+</body>
+</html>
