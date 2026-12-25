@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnergíaLab · Producción y transporte de la energía eléctrica</title>
+<meta name="description" content="Simuladores y actividades interactivas sobre centrales eléctricas, generador, transformador y transporte de la energía.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E⚡%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#16263a;--mut:#5b6b80;--line:#d5dfea;--pri:#1257a6;--pri2:#e8f1fc;--acc:#f2a300;--ok:#17804a;--okbg:#e3f6ea;--ko:#c0342b;--kobg:#fdeaea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(120deg,#0d2f5c,#1257a6);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.3rem}header small{opacity:.85;display:block}
+#score{background:#ffffff22;border-radius:20px;padding:5px 14px;font-weight:600}
+nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 8px}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+nav button.on{color:var(--pri);border-color:var(--acc)}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 60px}
+section{display:none}section.on{display:block}
+h2{margin:6px 0 4px}h3{margin:0 0 8px;font-size:1.08rem}
+.lead{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.grid>.card{margin:0}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button,.btn{border:1px solid var(--line);background:#fff;border-radius:22px;padding:7px 14px;font:inherit;font-size:.93rem;cursor:pointer;color:var(--ink)}
+.tabs button.on,.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.danger{background:var(--ko);border-color:var(--ko);color:#fff}
+.simgrid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(250px,1fr);gap:14px}
+.simgrid>div{min-width:0}
+@media(max-width:820px){.simgrid{grid-template-columns:1fr}}
+.stage{background:linear-gradient(#dcecfb,#f7fbff 70%,#e9f1dd);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.stage svg{display:block;width:100%;height:auto;min-width:620px}
+.stage.small svg{min-width:320px}
+label.ctl{display:block;margin:0 0 12px;font-weight:600;font-size:.92rem}
+label.ctl output{float:right;color:var(--pri)}
+input[type=range]{width:100%;accent-color:var(--pri)}
+select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.meter{background:var(--pri2);border-radius:10px;padding:8px 10px}
+.meter span{display:block;font-size:.76rem;color:var(--mut)}
+.meter b{font-size:1.15rem}
+.msg{border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--pri2)}
+.msg.ko{background:var(--kobg);color:#7d1f19}.msg.ok{background:var(--okbg);color:#0e5a33}
+.flow{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.dash{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:6 14;stroke-linecap:round;animation:fl var(--dur,1s) linear infinite}
+@keyframes fl{to{stroke-dashoffset:-20}}
+.spin{transform-box:fill-box;transform-origin:center;animation:sp var(--spin,2s) linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.node{cursor:pointer}.node:hover .hit,.node.sel .hit{stroke:var(--acc);stroke-width:3;fill:#fff8}
+.hit{fill:transparent;stroke:transparent;rx:10}
+.nl{font:600 12.5px system-ui,sans-serif;fill:#16263a;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;margin:8px 0 0;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:5px;vertical-align:middle}
+/* actividades */
+.bank{display:flex;flex-wrap:wrap;gap:7px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin:10px 0;min-height:54px;background:#f8fbff}
+.chip{border:1.5px solid var(--pri);background:#fff;color:var(--pri);border-radius:18px;padding:5px 12px;font:600 .9rem system-ui,sans-serif;cursor:grab;touch-action:manipulation;user-select:none}
+.chip.sel{background:var(--acc);border-color:var(--acc);color:#1d1400}
+.gap{display:inline-block;min-width:118px;min-height:30px;border-bottom:2.5px solid var(--pri);background:var(--pri2);border-radius:7px 7px 0 0;margin:2px 3px;padding:1px 8px;text-align:center;vertical-align:middle;cursor:pointer;font-weight:600}
+.gap.ok,.slotbox.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.gap.ko,.slotbox.ko{background:var(--kobg);border-color:var(--ko);color:var(--ko)}
+.cloze{line-height:2.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.res{font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}
+.slotrow{display:flex;gap:8px;align-items:center}
+.slotrow>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:.85rem}
+.slotbox{flex:1;min-height:38px;border:2px dashed var(--pri);border-radius:10px;padding:5px 10px;cursor:pointer;font-weight:600;background:#f8fbff}
+.num circle{fill:var(--pri);stroke:#fff;stroke-width:2}.num text{fill:#fff;font:700 13px system-ui;text-anchor:middle}
+.bins{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.bin{border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:130px;cursor:pointer}
+.bin h4{margin:0 0 8px}.bin .chip{margin:3px;display:inline-block}
+.chip.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.chip.ko{border-color:var(--ko);background:var(--kobg);color:var(--ko)}
+.order{list-style:none;padding:0}
+.order li{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px;background:#fff}
+.order li span{flex:1}.order li.ok{background:var(--okbg);border-color:var(--ok)}.order li.ko{background:var(--kobg);border-color:var(--ko)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+.scroll{overflow-x:auto}
+@media print{nav,header #score,.noprint{display:none!important}body{background:#fff}}
+@media(prefers-reduced-motion:reduce){.dash,.spin{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>⚡ EnergíaLab</h1><small>Producción y transporte de la energía eléctrica</small></div>
+  <div id="score">⭐ 0 puntos</div>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<section id="s-inicio">
+  <h2>¿Cómo llega la electricidad a tu casa?</h2>
+  <p class="lead">Aprende la teoría, experimenta con los simuladores y ponte a prueba con las actividades.</p>
+  <div class="card"><div class="stage" id="heroStage"></div><p class="lead" style="margin:10px 0 0">Pulsa sobre cada elemento del dibujo para saber qué hace.</p><div class="msg" id="heroInfo">Generación → elevación de tensión → transporte → reducción de tensión → consumo.</div></div>
+  <div class="grid" id="homeCards"></div>
+</section>
+
+<section id="s-teoria">
+  <h2>Teoría</h2><p class="lead">Lo esencial antes de experimentar.</p>
+  <div class="card"><h3>1. De dónde sale la electricidad</h3>
+    <p>La electricidad no se extrae de la naturaleza: se obtiene <b>transformando otra fuente de energía</b>. En casi todas las centrales algo hace girar una <b>turbina</b>, que mueve un <b>alternador</b> (generador de corriente alterna). La excepción es la <b>fotovoltaica</b>, que convierte la luz directamente en corriente continua mediante el <b>efecto fotovoltaico</b>.</p>
+    <p><b>Inducción electromagnética (Faraday):</b> cuando varía el flujo magnético que atraviesa una bobina, aparece en ella una tensión. Es la base del generador y del transformador.</p></div>
+  <div class="card scroll"><h3>2. Tipos de centrales</h3>
+    <table><tr><th>Central</th><th>Fuente</th><th>Renovable</th><th>Transformaciones de energía</th></tr>
+    <tr><td>Térmica convencional</td><td>Carbón, fuelóleo, gas</td><td>No</td><td>Química → térmica → mecánica → eléctrica</td></tr>
+    <tr><td>Nuclear</td><td>Uranio (fisión)</td><td>No</td><td>Nuclear → térmica → mecánica → eléctrica</td></tr>
+    <tr><td>Cogeneración</td><td>Gas natural o biomasa</td><td>Según el combustible</td><td>Química → eléctrica + calor útil</td></tr>
+    <tr><td>Hidroeléctrica</td><td>Agua embalsada</td><td>Sí</td><td>Potencial → cinética → mecánica → eléctrica</td></tr>
+    <tr><td>Eólica</td><td>Viento</td><td>Sí</td><td>Cinética → mecánica → eléctrica</td></tr>
+    <tr><td>Solar termoeléctrica</td><td>Sol</td><td>Sí</td><td>Radiante → térmica → mecánica → eléctrica</td></tr>
+    <tr><td>Solar fotovoltaica</td><td>Sol</td><td>Sí</td><td>Radiante → eléctrica</td></tr></table></div>
+  <div class="grid" style="margin-bottom:16px">
+    <div class="card"><h3>3. El transformador</h3><p>Dos bobinas (<b>primario</b> y <b>secundario</b>) sobre un <b>núcleo de hierro</b>. La corriente alterna del primario crea un flujo magnético variable que induce tensión en el secundario.</p><p style="text-align:center;font-size:1.15rem"><b>V₁ / V₂ = N₁ / N₂ = I₂ / I₁</b></p><p>No funciona con corriente continua, porque el flujo no varía.</p></div>
+    <div class="card"><h3>4. Transporte en alta tensión</h3><p>Los cables tienen resistencia y se calientan (<b>efecto Joule</b>): P<sub>pérdidas</sub> = I²·R.</p><p>Para una misma potencia (P = V·I), si <b>subimos la tensión</b> baja la intensidad. Al multiplicar la tensión por 10, las pérdidas se dividen entre 100.</p></div>
+  </div>
+  <div class="card"><h3>5. El camino de la electricidad</h3>
+    <ol><li><b>Central generadora:</b> produce entre 3 y 36 kV.</li><li><b>Estación elevadora:</b> sube a 110–400 kV.</li><li><b>Red de transporte:</b> lleva la energía a grandes distancias (en España, sobre todo 220 y 400 kV).</li><li><b>Subestación de transformación:</b> baja a 25–132 kV (red de reparto).</li><li><b>Estación transformadora de distribución:</b> baja a 3–30 kV (media tensión, grandes industrias).</li><li><b>Centro de transformación:</b> baja a baja tensión: <b>230 V</b> monofásica y 400 V trifásica.</li></ol></div>
+</section>
+
+<section id="s-centrales">
+  <h2>Simulador de centrales</h2><p class="lead">Elige una central, mueve los controles y pulsa en sus elementos.</p>
+  <div class="tabs" id="plantTabs"></div>
+  <div class="simgrid">
+    <div><div class="card"><div class="stage" id="plantStage"></div><div class="legend" id="legend"></div><div class="msg" id="plantInfo"></div><div class="meters" id="plantMeters"></div></div></div>
+    <div><div class="card"><h3>Panel de control</h3><div id="plantCtl"></div><div id="plantAlert"></div></div><div class="card"><h3>🎯 Retos</h3><div id="plantChal"></div></div></div>
+  </div>
+</section>
+
+<section id="s-generador">
+  <h2>Simulador de generador (alternador)</h2><p class="lead">Un imán gira dentro de una bobina e induce una tensión alterna.</p>
+  <div class="simgrid">
+    <div><div class="card"><div class="stage small"><svg id="genSvg" viewBox="0 0 520 260" role="img" aria-label="Generador"></svg></div><h3 style="margin-top:12px">Osciloscopio (ventana de 100 ms)</h3><div class="stage small"><svg id="scope" viewBox="0 0 520 220" style="background:#0b1c2e"></svg></div><div class="meters" id="genMeters"></div></div></div>
+    <div><div class="card" id="genCtl"></div><div class="card"><h3>🎯 Retos</h3><div id="genChal"></div></div><div class="card"><b>e(t) = N·B·S·ω·sen(ωt)</b><br><span class="lead">N: espiras · B: campo magnético · S: área de la espira · ω: velocidad angular. Frecuencia: f = rpm · pares de polos / 60.</span></div></div>
+  </div>
+</section>
+
+<section id="s-transformador">
+  <h2>Simulador de transformador</h2><p class="lead">Cambia las espiras, la tensión y la carga. Prueba también con corriente continua.</p>
+  <div class="simgrid">
+    <div><div class="card"><div class="stage small"><svg id="trSvg" viewBox="0 0 640 320" role="img" aria-label="Transformador"></svg></div><div class="msg" id="trMsg"></div><div class="meters" id="trMeters"></div></div></div>
+    <div><div class="card" id="trCtl"></div><div class="card"><h3>🎯 Retos</h3><div id="trChal"></div></div></div>
+  </div>
+</section>
+
+<section id="s-transporte">
+  <h2>Simulador de la red de transporte</h2><p class="lead">¿Por qué se transporta la electricidad en alta tensión? Compruébalo.</p>
+  <div class="card"><div class="stage" id="gridStage"></div></div>
+  <div class="simgrid">
+    <div><div class="card"><div class="meters" id="netMeters" style="margin:0"></div><div class="msg" id="netMsg"></div><h3 style="margin-top:14px">Pérdidas según la tensión de transporte</h3><div id="netBars"></div></div></div>
+    <div><div class="card" id="netCtl"></div><div class="card"><h3>🎯 Retos</h3><div id="netChal"></div></div></div>
+  </div>
+  <p class="lead">Modelo simplificado: línea trifásica, factor de potencia 1, resistencia de 0,05 Ω/km por fase. Pérdidas = P²·R / V².</p>
+</section>
+
+<section id="s-actividades">
+  <h2>Actividades</h2><p class="lead">Pulsa una etiqueta y luego el hueco donde va (o arrástrala). Pulsa un hueco lleno para vaciarlo.</p>
+  <div class="tabs" id="actTabs"></div>
+  <div id="actArea"></div>
+</section>
+
+<section id="s-resultados">
+  <h2>Mis resultados</h2><p class="lead">Se guardan en este navegador. Imprime o guarda en PDF para entregarlo.</p>
+  <div class="card"><label>Nombre y grupo: <input type="text" id="studentName" autocomplete="off"></label><div class="scroll" id="resTable" style="margin-top:10px"></div>
+    <div class="actions noprint"><button class="btn pri" onclick="window.print()">Imprimir / PDF</button><button class="btn" id="resetAll">Borrar mi progreso</button></div></div>
+</section>
+</main>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const fmt=(n,d=0)=>n.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d,useGrouping:'always'});
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const meters=(box,list)=>box.innerHTML=list.map(([l,v])=>`<div class="meter"><span>${l}</span><b>${v}</b></div>`).join('');
+
+/* ---------- progreso ---------- */
+let prog={acts:{},chal:{},name:''};
+try{Object.assign(prog,JSON.parse(localStorage.getItem('energialab')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('energialab',JSON.stringify(prog))}catch(e){}updateScore()};
+function updateScore(){
+  const pts=Object.values(prog.acts).reduce((s,a)=>s+a.best,0)+Object.keys(prog.chal).length*2;
+  $('#score').textContent=`⭐ ${pts} puntos`;
+}
+function challenges(box,list){
+  box.innerHTML=list.map(c=>`<div class="msg ${prog.chal[c.id]?'ok':''}" data-c="${c.id}">${prog.chal[c.id]?'✅':'⬜'} ${c.t}</div>`).join('');
+  return state=>list.forEach(c=>{
+    if(!prog.chal[c.id]&&c.f(state)){prog.chal[c.id]=c.t;save();const d=box.querySelector(`[data-c="${c.id}"]`);if(d){d.classList.add('ok');d.innerHTML='✅ '+c.t}}
+  });
+}
+function slider(id,label,min,max,val,step,unit){
+  return `<label class="ctl">${label}<output id="${id}O">${fmt(val,step<1?String(step).split('.')[1].length:0)} ${unit}</output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-u="${unit}"></label>`;
+}
+function bindSliders(box,fn){
+  $$('input,select',box).forEach(i=>i.addEventListener('input',()=>{
+    const o=$('#'+i.id+'O');
+    if(o)o.textContent=`${fmt(+i.value,(String(i.step).split('.')[1]||'').length)} ${i.dataset.u}`;
+    fn();
+  }));
+}
+
+/* ---------- iconos SVG (centrados en 0,0) ---------- */
+const R=(x,y,w,h,f,s='#33475f',r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="1.5"/>`;
+const C=(x,y,r,f,s='#33475f')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="1.5"/>`;
+const P=(d,f='none',s='#33475f',w=1.5)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const coil=(x,y,n,w,col)=>{let d=`M${x} ${y}`;for(let i=0;i<n;i++)d+=` h${w} v5 h${-w} v5`;return P(d,'none',col,2.5)};
+const ICON={
+ reactor:()=>P('M-38 36V-8a38 38 0 0 1 76 0v44z','#ffe7c4','#d96c00',3)+R(-13,-10,26,40,'#4f7a3a')+P('M-7-24v18M0-26v20M7-24v18','none','#222',3),
+ genvapor:()=>R(-18,-36,36,72,'#e9d5c3','#8a5a34',16)+P('M-9 30V-6a9 9 0 0 1 18 0v36','none','#c0392b',4),
+ turbina:()=>P('M-34-14 34-32V32L-34 14z','#b9c6d6')+[-20,-8,4,16,28].map(x=>P(`M${x} ${-16-(x+20)*.27}V${16+(x+20)*.27}`)).join('')+R(-40,-3,80,6,'#666','#444',2),
+ alternador:()=>R(-30,-22,60,44,'#f08c00','#8a4b00',8)+[-18,-6,6,18].map(x=>P(`M${x}-22V22`,'none','#8a4b00')).join('')+R(-38,-4,8,8,'#777')+P('M4-13-8 3h8l-4 11 12-16H0z','#fff','#fff'),
+ transformador:()=>R(-28,-18,56,44,'#9aa7b6')+[-16,0,16].map(x=>P(`M${x}-18v-14`,'none','#555',4)+C(x,-33,4,'#d9d9d9')).join('')+[-18,-9,0,9,18].map(x=>P(`M${x}-10V18`)).join(''),
+ red:()=>P('M-24 38-7-38H7L24 38M-18 12 14-8M18 12-14-8M-22 28 18 12M22 28-18 12M-34-26H34M-28-12H28','none','#33475f',2)+[-34,34,-28,28].map((x,i)=>C(x,i<2?-23:-9,2.5,'#f2a300')).join(''),
+ condensador:()=>R(-36,-26,72,52,'#cfe6fb','#1c6fbf',18)+P('M-28-12h56M-28 0h56M-28 12h56','none','#1c6fbf',4),
+ torre:()=>P('M-30 40C-12 10-12-10-22-36H22C12-10 12 10 30 40z','#e8e2d8')+P('M-18-44c-12-2-8-16 4-12 2-10 20-10 20 0 14-6 18 12 4 12z','#fff','#aab'),
+ bomba:()=>C(0,0,17,'#dfe7f1')+`<g class="spin">${C(0,0,11,'none','none')}${P('M0-11V11M-11 0H11','none','#1c6fbf',4)}</g>`,
+ caldera:()=>R(-32,-40,64,80,'#f4d0c4','#a53b23',6)+coil(-22,-30,3,40,'#1c6fbf')+P('M-20 34c2-14 10-10 10-20 10 8 4 10 10 14 2-6 6-8 8-12 6 8 12 12 8 18z','#ff8c1a','#c0392b'),
+ chimenea:()=>P('M-14 44-9-28H9L14 44z','#d9cdbd')+R(-10,-30,20,8,'#a53b23')+P('M-6-36c-12-4-4-18 6-12 6-10 24-2 16 8z','#d5d8dd','#9aa'),
+ combustible:()=>P('M-38 26-16-8 0 10 12-4 38 26z','#3b3b3b')+R(6,-32,26,30,'#e0a100')+P('M19-28c8 9 7 17 0 17s-8-8 0-17z','#c0392b','none'),
+ rio:()=>R(-38,-18,76,42,'#5fa8e8','#1c6fbf',8)+P('M-30-4q8-7 16 0t16 0t16 0t16 0M-30 12q8-7 16 0t16 0t16 0t16 0','none','#fff',2),
+ motor:()=>R(-40,-16,80,42,'#8b9bae')+[-30,-12,6,24].map(x=>R(x,-30,12,14,'#b9c6d6')).join('')+[-24,-6,12,30].map(x=>C(x,6,6,'#dfe7f1')).join(''),
+ recuperador:()=>R(-30,-36,60,72,'#fde2c6','#c96a00',8)+P('M-20-24h34a6 6 0 0 1 0 12h-28a6 6 0 0 0 0 12h28a6 6 0 0 1 0 12h-34','none','#c0392b',4),
+ deposito:()=>R(-28,-34,56,68,'#f2f4f8','#33475f',18)+R(-24,-4,48,34,'#e8663d','none',12)+P('M-16-12q4-10 12-5 6-10 14 0 10-2 8 7z','#fff','#99a'),
+ usos:()=>P('M-38 30V-6l18 12V-6L-2 6V-28h12V30z','#c9d2de')+R(16,-4,24,34,'#e8663d')+P('M22 2v22M28 2v22M34 2v22','none','#fff',2.5),
+ helios:()=>[-28,0,28].map(x=>P(`M${x} 6V24`,'none','#555',3)+P(`M${x-14} 8 ${x+10} -12 ${x+14} -6 ${x-10} 14z`,'#a9d4f5')).join(''),
+ receptor:()=>P('M-14 44V-22h28v66z','#cfd5dd')+R(-24,-44,48,24,'#ffb000','#a56200')+P('M-16-38h32v6h-32v6h32','none','#c0392b',2.5),
+ sol:()=>C(0,0,18,'#ffd23f','#e59b00')+`<g>${[0,45,90,135,180,225,270,315].map(a=>`<g transform="rotate(${a})">${P('M0-24V-34','none','#e59b00',3.5)}</g>`).join('')}</g>`,
+ paneles:()=>[-26,14].map(x=>P(`M${x-10} 20 ${x+4} -22H${x+34}L${x+20} 20z`,'#24508f')+P(`M${x-3}-1h30M${x+14}-22 ${x} 20`,'none','#a9c8f0')+P(`M${x+10} 20v12`,'none','#555',3)).join(''),
+ inversor:()=>R(-28,-28,56,56,'#eef2f7')+P('M-28 28 28-28')+P('M-18-12h18M-18-5h18','none','#1257a6',2.5)+P('M2 14q6-12 11 0t11 0','none','#c0392b',2.5),
+ helice:()=>`<g class="spin">${C(0,0,46,'none','none')}${[0,120,240].map(a=>`<g transform="rotate(${a})">${P('M-4-4C-10-22-4-40 1-46 8-32 6-16 4-4z','#fff')}</g>`).join('')}${C(0,0,7,'#c9d2de')}</g>`,
+ multiplicadora:()=>R(-28,-28,56,56,'#8fa6d6')+`<g transform="translate(-7,-5)"><g class="spin">${C(0,0,14,'#eef','#333')}${P('M-14 0H14M0-14V14')}</g></g>`+`<g transform="translate(13,11)"><g class="spin">${C(0,0,9,'#eef','#333')}${P('M-9 0H9M0-9V9')}</g></g>`,
+ torreeolica:()=>P('M-12-40h24l8 82h-40z','#eef1f5')+P('M-4-40v82M4-40v82','none','#222',2),
+ embalse:()=>P('M-40-30H18L34 34H-40z','#5fa8e8','#1c6fbf')+P('M14-36h12l20 70H30z','#b8b2a7'),
+ tuberia:()=>P('M-26-26 26 26','none','#5d6d81',18)+P('M-26-26 26 26','none','#5fa8e8',9),
+ turbinah:()=>C(0,0,28,'#dfe7f1')+`<g class="spin">${C(0,0,22,'none','none')}${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a})">${P('M0 0C10-6 10-16 4-22','none','#8a5a34',5)}</g>`).join('')}${C(0,0,5,'#555')}</g>`,
+ casa:()=>P('M-28 34V-4L0-28 28-4v38z','#ffe9c7')+P('M-34 0 0-30 34 0','none','#a53b23',5)+R(-8,10,16,24,'#8a5a34')+R(12,4,10,10,'#a9d4f5'),
+ industria:()=>ICON.usos(),
+ ct:()=>R(-24,-20,48,52,'#d9d3c7')+P('M-28-20 0-36 28-20z','#8a5a34')+P('M3-12-7 8h7l-3 16 11-22H4z','#f2a300','#8a6000')
+};
+
+/* ---------- centrales: datos ---------- */
+const FL={vapor:['#d6453c','Vapor / fluido caliente'],agua:['#2b83d6','Agua'],elec:['#e59b00','Electricidad'],comb:['#6b8f23','Combustible'],humo:['#8d939c','Gases'],eje:['#4a4a55','Eje (movimiento)'],luz:['#ffc61a','Radiación solar'],calor:['#f07c23','Calor útil']};
+// nodo: [id, icono, nombre, x, y, descripción]   flujo: [tipo, path]
+const PLANTS={
+ nuclear:{n:'☢️ Nuclear',nodes:[
+  ['reactor','reactor','Reactor',85,200,'En la vasija, los núcleos de uranio se fisionan y liberan mucho calor. Las barras de control absorben neutrones para regular la reacción. Está dentro del edificio de contención.'],
+  ['gv','genvapor','Generador de vapor',215,200,'El agua del circuito primario (radiactiva) cede calor al agua del secundario, que se convierte en vapor. Los dos circuitos no se mezclan.'],
+  ['turb','turbina','Turbina',375,120,'El vapor a presión hace girar sus álabes: energía térmica → mecánica.'],
+  ['alt','alternador','Alternador',490,120,'Gira unido a la turbina y produce corriente alterna por inducción electromagnética.'],
+  ['trafo','transformador','Transformador',600,120,'Eleva la tensión para reducir las pérdidas en el transporte.'],
+  ['red','red','Red eléctrica',710,110,'Lleva la electricidad hasta los consumidores.'],
+  ['cond','condensador','Condensador',375,300,'Enfría el vapor que sale de la turbina y lo convierte de nuevo en agua.'],
+  ['torre','torre','Torre de refrigeración',720,290,'Enfría el agua de refrigeración. Lo que sale por arriba es vapor de agua, no humo.'],
+  ['bomba','bomba','Bomba',215,335,'Devuelve el agua al generador de vapor.']],
+  flows:[['vapor','M105 175H200'],['agua','M200 230H105'],['vapor','M228 170V95H375V100'],['agua','M375 140V275'],['agua','M350 310Q290 335 232 335'],['agua','M215 318V235'],['eje','M414 120H455'],['elec','M525 120H572'],['elec','M628 100H675'],['agua','M411 290H695'],['agua','M695 325H411']]},
+ termica:{n:'🔥 Térmica',nodes:[
+  ['comb','combustible','Combustible',70,300,'Carbón, fuelóleo, gas natural o biomasa: almacenan energía química.'],
+  ['cald','caldera','Caldera',220,230,'Al quemar el combustible, el calor convierte el agua en vapor a alta presión.'],
+  ['chim','chimenea','Chimenea',95,100,'Expulsa los gases de la combustión (CO₂, SO₂, NOx y partículas), que se filtran en parte.'],
+  ['turb','turbina','Turbina',380,120,'El vapor la hace girar: energía térmica → mecánica.'],
+  ['alt','alternador','Generador',500,120,'Convierte la energía mecánica en eléctrica.'],
+  ['trafo','transformador','Transformador',615,120,'Eleva la tensión para el transporte.'],
+  ['red','red','Red eléctrica',730,110,'Transporta la electricidad.'],
+  ['cond','condensador','Condensador',380,300,'Vuelve a convertir el vapor en agua enfriándolo.'],
+  ['rio','rio','Agua fría (río o mar)',640,300,'Foco frío: absorbe el calor sobrante del condensador.'],
+  ['bomba','bomba','Bomba',300,350,'Impulsa el agua de vuelta a la caldera.']],
+  flows:[['comb','M112 300H155V252H188'],['humo','M188 200H95V150'],['vapor','M235 188V75H380V98'],['agua','M380 140V272'],['agua','M360 326Q350 350 318 350'],['agua','M282 350H235V272'],['eje','M420 120H465'],['elec','M535 120H585'],['elec','M645 100H696'],['agua','M416 290H600'],['agua','M600 318H416']]},
+ cogeneracion:{n:'♨️ Cogeneración',nodes:[
+  ['comb','combustible','Combustible',75,110,'Gas natural o biomasa.'],
+  ['motor','motor','Motor o turbina de gas',235,110,'Quema el combustible y genera movimiento. También produce mucho calor residual.'],
+  ['alt','alternador','Generador',380,110,'Movido por el motor, produce la electricidad.'],
+  ['uso','transformador','Uso local y transformador',530,110,'La electricidad se consume en la propia instalación y el excedente va a la red.'],
+  ['red','red','Red eléctrica',690,105,'Distribuye la electricidad sobrante.'],
+  ['rec','recuperador','Recuperador de calor',235,300,'Aprovecha el calor de los gases y de la refrigeración del motor, que en otra central se perdería.'],
+  ['dep','deposito','Depósito de calor útil',440,300,'Acumula agua caliente o vapor.'],
+  ['usos','usos','Usos térmicos',660,300,'Calefacción urbana, procesos industriales o refrigeración por absorción.']],
+  flows:[['comb','M112 110H192'],['eje','M278 110H346'],['elec','M415 110H500'],['elec','M560 100H655'],['vapor','M220 140V262'],['agua','M250 264V140'],['calor','M266 280H411'],['agua','M411 325H266'],['calor','M470 285H620'],['agua','M620 325H470']]},
+ hidraulica:{n:'💧 Hidroeléctrica',nodes:[
+  ['emb','embalse','Embalse y presa',80,130,'La presa retiene el agua, que acumula energía potencial gracias a la altura.'],
+  ['tub','tuberia','Tubería forzada',200,210,'El agua baja a gran velocidad: la energía potencial se convierte en cinética.'],
+  ['turb','turbinah','Turbina hidráulica',320,290,'El agua golpea sus álabes y la hace girar (Pelton, Francis o Kaplan).'],
+  ['alt','alternador','Generador',320,155,'Unido a la turbina por un eje, produce corriente alterna.'],
+  ['trafo','transformador','Transformador',500,155,'Eleva la tensión.'],
+  ['red','red','Red eléctrica',670,145,'Transporta la electricidad.'],
+  ['rio','rio','Río (desagüe)',520,310,'El agua vuelve al río sin consumirse.']],
+  flows:[['agua','M108 155 180 190'],['agua','M222 232 292 290'],['eje','M320 262V182'],['elec','M358 155H470'],['elec','M530 135H636'],['agua','M350 305H482']]},
+ eolica:{n:'🌬️ Eólica',nodes:[
+  ['helice','helice','Aspas y buje (rotor)',110,150,'El viento empuja las aspas y hace girar el rotor lentamente (unas 8–20 rpm).'],
+  ['mult','multiplicadora','Multiplicadora',270,150,'Caja de engranajes que aumenta la velocidad de giro hasta unas 1500 rpm.'],
+  ['alt','alternador','Generador',400,150,'Convierte el giro en electricidad. Va dentro de la góndola.'],
+  ['torre','torreeolica','Torre y cables',400,290,'Sostiene la góndola a gran altura y por su interior bajan los cables.'],
+  ['trafo','transformador','Transformador',550,300,'Eleva la tensión.'],
+  ['red','red','Red eléctrica',700,290,'Transporta la electricidad.']],
+  flows:[['eje','M120 150H242'],['eje','M298 150H365'],['elec','M400 175V250'],['elec','M415 325H520'],['elec','M578 290H665']]},
+ solar:{n:'🔆 Solar termoeléctrica',nodes:[
+  ['sol','sol','Sol',70,60,'Fuente de energía radiante.'],
+  ['helio','helios','Helióstatos',100,300,'Espejos que siguen al Sol y concentran la luz en lo alto de la torre.'],
+  ['rec','receptor','Horno solar (receptor)',245,115,'Recibe la luz concentrada y calienta un fluido (sales fundidas o aceite) a cientos de grados.'],
+  ['gv','genvapor','Generador de vapor',345,270,'El fluido caliente transforma agua en vapor.'],
+  ['turb','turbina','Turbina',465,175,'El vapor a presión la hace girar.'],
+  ['alt','alternador','Generador',575,175,'Produce la electricidad.'],
+  ['trafo','transformador','Transformador',675,175,'Eleva la tensión.'],
+  ['red','red','Tendido eléctrico',740,80,'Transporta la electricidad.'],
+  ['cond','condensador','Condensador',490,330,'Enfría el vapor para convertirlo en agua.']],
+  flows:[['luz','M90 75 105 280'],['luz','M105 278 225 80'],['vapor','M255 138Q290 250 325 265'],['agua','M325 300Q235 300 235 160'],['vapor','M350 232V175H425'],['agua','M480 200V304'],['agua','M454 335H345V306'],['eje','M505 175H540'],['elec','M610 175H645'],['elec','M695 143 724 112']]},
+ fotovoltaica:{n:'🟦 Fotovoltaica',nodes:[
+  ['sol','sol','Sol',70,70,'Emite radiación electromagnética (fotones).'],
+  ['pan','paneles','Paneles fotovoltaicos',170,240,'Sus celdas de silicio absorben fotones y liberan electrones: producen corriente continua.'],
+  ['inv','inversor','Inversor',340,240,'Transforma la corriente continua (CC) en corriente alterna (CA).'],
+  ['trafo','transformador','Transformador',500,240,'Eleva la tensión a media tensión (hasta 36 kV).'],
+  ['red','red','Líneas de transmisión',670,230,'Distribuyen la energía alterna.']],
+  flows:[['luz','M95 90 160 200'],['elec','M215 240H312'],['elec','M368 240H470'],['elec','M530 220H636']]}
+};
+
+function drawPlant(key,opts={}){
+  const p=PLANTS[key];
+  let s=`<svg viewBox="0 0 800 400" role="img" aria-label="Esquema de central">`;
+  p.flows.forEach(([t,d])=>s+=`<g data-flow="${t}"><path class="flow" d="${d}" stroke="${FL[t][0]}"/><path class="dash" d="${d}"/></g>`);
+  p.nodes.forEach(([id,ic,name,x,y],i)=>{
+    if(opts.hidden&&opts.hidden.includes(id)){
+      s+=`<g transform="translate(${x},${y})">${R(-42,-42,84,84,'#fff','#1257a6',12)}<text y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#1257a6">?</text><g class="num" transform="translate(-40,-40)"><circle r="12"/><text y="4.5">${opts.hidden.indexOf(id)+1}</text></g></g>`;
+    }else{
+      const ny=Math.min(y+54,394);
+      s+=`<g class="node" data-id="${id}" transform="translate(${x},${y})" tabindex="0"><rect class="hit" x="-46" y="-48" width="92" height="94" rx="10"/>${ICON[ic]()}${opts.labels===false?'':`<text class="nl" y="${ny-y}">${name}</text>`}${opts.numbers?`<g class="num" transform="translate(-36,-34)"><circle r="12"/><text y="4.5">${i+1}</text></g>`:''}</g>`;
+    }
+  });
+  return s+'</svg>';
+}
+</script>
+<script>
+"use strict";
+/* ================= SIMULADOR DE CENTRALES ================= */
+const SIM={
+ nuclear:{
+  ctl:()=>slider('nb','Barras de control introducidas',0,100,30,1,'%')+
+    `<label class="ctl"><input type="checkbox" id="nr" checked> Bomba de refrigeración encendida</label>`+
+    `<button class="btn danger" id="scram">⛔ Parada de emergencia (SCRAM)</button>`,
+  run(v){
+    const pot=Math.max(0,1-v.nb/100), e=v.nr?1000*pot:0;
+    return {e,state:{pot,cool:v.nr,e},flow:pot>0?pot:0,off:v.nr?[]:['agua'],
+      m:[['Potencia térmica',fmt(3000*pot)+' MWt'],['Potencia eléctrica',fmt(e)+' MW'],['Rendimiento',e?'33 %':'0 %'],['U-235 fisionado al día',fmt(3.16*pot,2)+' kg'],['CO₂ en operación','≈ 0 t/h']],
+      a:!v.nr&&pot>0.05?['ko','⚠️ ¡Sin refrigeración! La temperatura del núcleo sube. Introduce las barras o enciende la bomba. En un reactor real saltarían los sistemas de seguridad.']:pot===0?['','Reactor parado. Aun así hay que seguir refrigerando por el calor residual.']:['ok','Funcionamiento estable.']};
+  },
+  chal:[{id:'n1',t:'Genera entre 600 y 650 MW eléctricos.',f:s=>s.cool&&s.e>=600&&s.e<=650},{id:'n2',t:'Detén por completo la reacción en cadena con la refrigeración encendida.',f:s=>s.pot===0&&s.cool}]},
+ termica:{
+  F:{carbon:['Carbón',.37,.34],fuel:['Fuelóleo',.38,.27],gas:['Gas natural',.39,.20],bio:['Biomasa',.30,.39]},
+  ctl:()=>`<label class="ctl">Combustible<br><select id="tf"><option value="carbon">Carbón</option><option value="fuel">Fuelóleo</option><option value="gas">Gas natural</option><option value="bio">Biomasa</option></select></label>`+slider('tc','Carga de la caldera',0,100,70,1,'%'),
+  run(v){
+    const [name,eta,co2]=SIM.termica.F[v.tf], e=500*v.tc/100, th=e/eta, em=th*co2;
+    return {e,state:{e,f:v.tf},flow:v.tc/100,
+      m:[['Potencia eléctrica',fmt(e)+' MW'],['Energía del combustible',fmt(th)+' MW'],['Calor perdido',fmt(th-e)+' MW'],['Rendimiento',fmt(eta*100)+' %'],['CO₂ emitido',fmt(em)+' t/h']],
+      a:v.tf==='bio'?['ok','La biomasa emite CO₂ al arder, pero se considera casi neutra si se repone la vegetación que lo absorbe.']:['',`${name}: combustible fósil, no renovable. Cada hora emite unas ${fmt(em)} toneladas de CO₂.`]};
+  },
+  chal:[{id:'t1',t:'Produce al menos 400 MW con el combustible fósil que menos CO₂ emite.',f:s=>s.f==='gas'&&s.e>=400}]},
+ cogeneracion:{
+  ctl:()=>slider('cc','Combustible consumido',0,100,60,1,'MW')+slider('ch','Calor residual aprovechado',0,100,80,1,'%')+
+    `<label class="ctl">Destino del calor<br><select id="cd"><option>Calefacción urbana</option><option>Procesos industriales</option><option>Refrigeración por absorción</option></select></label>`,
+  run(v){
+    const e=v.cc*.40, q=v.cc*.45*v.ch/100, tot=v.cc?(e+q)/v.cc:0, sep=e/.50+q/.90, sav=sep?(1-v.cc/sep)*100:0;
+    return {e,state:{tot,sav},flow:v.cc/100,off:v.ch==0?['calor']:[],
+      m:[['Electricidad',fmt(e,1)+' MW'],['Calor útil',fmt(q,1)+' MW'],['Rendimiento global',fmt(tot*100)+' %'],['Ahorro frente a producir por separado',fmt(sav)+' %']],
+      a:sav>0?['ok',`Produciendo por separado (central al 50 % y caldera al 90 %) harían falta ${fmt(sep,1)} MW de combustible en lugar de ${fmt(v.cc)} MW. Calor destinado a: ${v.cd.toLowerCase()}.`]:['ko','Si apenas se aprovecha el calor, la cogeneración no compensa.']};
+  },
+  chal:[{id:'c1',t:'Consigue un rendimiento global de al menos el 80 %.',f:s=>s.tot>=.8},{id:'c2',t:'Encuentra una situación en la que no haya ahorro (0 % o menos).',f:s=>s.tot>0&&s.sav<=0}]},
+ hidraulica:{
+  ctl:()=>slider('hh','Altura del salto',10,200,80,1,'m')+slider('hq','Caudal turbinado',0,200,60,1,'m³/s'),
+  run(v){
+    const e=0.9*1000*9.81*v.hq*v.hh/1e6;
+    return {e,state:{e,h:v.hh,q:v.hq},flow:v.hq/200,
+      m:[['Potencia eléctrica',fmt(e,1)+' MW'],['Rendimiento','90 %'],['Energía en 1 hora',fmt(e,1)+' MWh'],['Hogares abastecidos*',fmt(e*1000/0.4)]],
+      a:['','P = η · ρ · g · Q · h. *Suponiendo un consumo medio de 0,4 kW por hogar.']};
+  },
+  chal:[{id:'h1',t:'Genera 100 MW (±5) usando menos de 80 m³/s.',f:s=>Math.abs(s.e-100)<=5&&s.q<80}]},
+ eolica:{
+  ctl:()=>slider('ev','Velocidad del viento',0,30,8,0.5,'m/s')+slider('el','Longitud de las aspas',20,80,40,1,'m'),
+  run(v){
+    const on=v.ev>=3&&v.ev<=25, pw=.5*1.225*Math.PI*v.el**2*v.ev**3/1e6, rated=2*(v.el/40)**2, e=on?Math.min(pw*.45,rated):0;
+    return {e,state:{e,v:v.ev},flow:on?Math.min(v.ev/12,1):0,
+      m:[['Potencia del viento',fmt(pw,2)+' MW'],['Potencia eléctrica',fmt(e,2)+' MW'],['Potencia nominal',fmt(rated,2)+' MW'],['Giro del rotor',fmt(on?Math.min(v.ev*1.5,17):0)+' rpm']],
+      a:v.ev<3?['','Con menos de 3 m/s el aerogenerador no arranca.']:v.ev>25?['ko','⚠️ Viento excesivo: el aerogenerador se frena y orienta las aspas para protegerse.']:e>=rated-1e-9?['ok','A potencia nominal: se regula el ángulo de las aspas para no superarla.']:['','Si la velocidad del viento se duplica, su potencia se multiplica por 8.']};
+  },
+  chal:[{id:'e1',t:'Alcanza al menos 4 MW.',f:s=>s.e>=4},{id:'e2',t:'Provoca la parada de seguridad por viento fuerte.',f:s=>s.v>25}]},
+ solar:{
+  ctl:()=>slider('sr','Irradiancia solar',0,1000,800,10,'W/m²')+slider('sn','Número de helióstatos',200,2000,1000,50,'')+
+    `<label class="ctl"><input type="checkbox" id="ss"> Usar el almacén de sales fundidas</label>`,
+  run(v){
+    const direct=v.sr*v.sn*120*.6*.38/1e6, e=v.ss&&v.sr<200?Math.max(direct,20):direct;
+    return {e,state:{e,r:v.sr,s:v.ss},flow:Math.min(e/50,1),off:v.sr<10?['luz']:[],
+      m:[['Superficie de espejos',fmt(v.sn*120)+' m²'],['Potencia solar captada',fmt(v.sr*v.sn*120/1e6,1)+' MW'],['Potencia eléctrica',fmt(e,1)+' MW'],['Rendimiento óptico × térmico','60 % × 38 %']],
+      a:v.ss&&v.sr<200?['ok','Las sales fundidas guardan calor: la central sigue produciendo con nubes o de noche (durante unas horas).']:e<1?['ko','Sin sol y sin almacenamiento no hay producción.']:['','Los helióstatos concentran la radiación en el receptor de la torre.']};
+  },
+  chal:[{id:'s1',t:'Sigue produciendo electricidad de noche (irradiancia 0).',f:s=>s.r===0&&s.e>0},{id:'s2',t:'Supera los 50 MW.',f:s=>s.e>50}]},
+ fotovoltaica:{
+  ctl:()=>slider('fr','Irradiancia solar',0,1100,800,10,'W/m²')+slider('ft','Temperatura ambiente',-10,45,20,1,'°C')+slider('fp','Número de paneles de 500 W',1000,40000,20000,1000,''),
+  run(v){
+    const tc=v.ft+v.fr*.031, cc=v.fp*500*(v.fr/1000)*(1-.004*(tc-25))/1e6, e=cc*.97;
+    return {e,state:{e,r:v.fr,tc,n:v.fp},flow:Math.min(v.fr/1000,1),off:v.fr===0?['luz','elec']:[],
+      m:[['Temperatura de la celda',fmt(tc)+' °C'],['Potencia en CC',fmt(cc,2)+' MW'],['Potencia en CA (inversor 97 %)',fmt(e,2)+' MW'],['Potencia pico instalada',fmt(v.fp*.0005,1)+' MWp']],
+      a:v.fr===0?['ko','De noche los paneles no producen.']:['','Curiosidad: con el mismo sol, un panel rinde más cuando está frío.']};
+  },
+  chal:[{id:'f1',t:'Consigue que los paneles superen su potencia pico (en CC): busca mucho sol y mucho frío.',f:s=>s.r>=1000&&s.tc<25&&s.e/0.97>s.n*.0005}]}
+};
+
+let plant='nuclear', checkPlant;
+function initPlants(){
+  const tabs=$('#plantTabs');
+  Object.entries(PLANTS).forEach(([k,p])=>{const b=el('button','',p.n);b.dataset.k=k;b.onclick=()=>setPlant(k);tabs.append(b)});
+  setPlant(plant);
+}
+function setPlant(k){
+  plant=k;
+  $$('#plantTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('#plantStage').innerHTML=drawPlant(k);
+  $('#legend').innerHTML=[...new Set(PLANTS[k].flows.map(f=>f[0]))].map(t=>`<span><i style="background:${FL[t][0]}"></i>${FL[t][1]}</span>`).join('');
+  $('#plantInfo').innerHTML='👆 Pulsa un elemento del esquema para saber qué hace.';
+  bindNodes($('#plantStage'),k,$('#plantInfo'));
+  $('#plantCtl').innerHTML=SIM[k].ctl();
+  checkPlant=challenges($('#plantChal'),SIM[k].chal);
+  bindSliders($('#plantCtl'),()=>runPlant(true));
+  const sc=$('#scram'); if(sc)sc.onclick=()=>{$('#nb').value=100;$('#nr').checked=true;$('#nbO').textContent='100 %';runPlant(true)};
+  runPlant(false);
+}
+function bindNodes(stage,key,info){
+  $$('.node',stage).forEach(n=>{
+    const go=()=>{const d=PLANTS[key].nodes.find(x=>x[0]===n.dataset.id);$$('.node',stage).forEach(m=>m.classList.toggle('sel',m===n));info.innerHTML=`<b>${d[2]}.</b> ${d[5]}`};
+    n.addEventListener('click',go); n.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  });
+}
+function runPlant(user){
+  const v={};
+  $$('#plantCtl input,#plantCtl select').forEach(i=>v[i.id]=i.type==='checkbox'?i.checked:i.type==='range'?+i.value:i.value);
+  const r=SIM[plant].run(v), stage=$('#plantStage');
+  meters($('#plantMeters'),r.m);
+  $('#plantAlert').innerHTML=`<div class="msg ${r.a[0]}">${r.a[1]}</div>`;
+  const dur=r.flow>0?(0.3/(r.flow+.05)+.2).toFixed(2):0;
+  $$('[data-flow] .dash',stage).forEach(p=>{const t=p.parentNode.dataset.flow;p.style.display=(r.flow<=0&&t!=='luz')||(r.off||[]).includes(t)?'none':'';p.style.setProperty('--dur',(dur||1)+'s')});
+  $$('.spin',stage).forEach(s=>{s.style.animationPlayState=r.flow>0?'running':'paused';s.style.setProperty('--spin',(2.2/(r.flow+.1))+'s')});
+  if(user)checkPlant(r.state);
+}
+
+/* ================= GENERADOR ================= */
+let gen={rpm:1500,N:100,B:0.5,S:0.02,p:1}, genAngle=0, genLast=0, checkGen;
+function initGen(){
+  $('#genCtl').innerHTML=slider('grpm','Velocidad de giro',0,3600,1500,50,'rpm')+slider('gN','Espiras de la bobina',10,300,100,10,'')+
+    slider('gB','Campo magnético',0.05,1,0.5,0.05,'T')+slider('gS','Área de la espira',0.005,0.05,0.02,0.005,'m²')+
+    `<label class="ctl">Pares de polos<br><select id="gp"><option value="1">1 (un imán)</option><option value="2">2 (dos imanes en cruz)</option></select></label>`;
+  checkGen=challenges($('#genChal'),[
+    {id:'g1',t:'Genera corriente a la frecuencia de la red europea: 50 Hz.',f:s=>s.f===50},
+    {id:'g2',t:'Consigue 50 Hz girando a solo 1500 rpm.',f:s=>s.f===50&&s.rpm===1500},
+    {id:'g3',t:'Obtén una tensión eficaz de 230 V (±5) a 50 Hz.',f:s=>s.f===50&&Math.abs(s.vef-230)<=5}]);
+  bindSliders($('#genCtl'),()=>updGen(true));
+  updGen(false);
+  requestAnimationFrame(animGen);
+}
+function updGen(user){
+  gen={rpm:+$('#grpm').value,N:+$('#gN').value,B:+$('#gB').value,S:+$('#gS').value,p:+$('#gp').value};
+  const f=gen.rpm*gen.p/60, e0=gen.N*gen.B*gen.S*2*Math.PI*f, vef=e0/Math.SQRT2;
+  meters($('#genMeters'),[['Frecuencia',fmt(f,1)+' Hz'],['Tensión máxima',fmt(e0)+' V'],['Tensión eficaz',fmt(vef)+' V'],['Periodo',f?fmt(1000/f,1)+' ms':'—']]);
+  // osciloscopio
+  let s='';for(let x=0;x<=520;x+=52)s+=`<path d="M${x} 0V220" stroke="#1d3a57"/>`;for(let y=10;y<=210;y+=50)s+=`<path d="M0 ${y}H520" stroke="#1d3a57"/>`;
+  const full=Math.max(500,Math.ceil(e0/500)*500);
+  let d='';for(let x=0;x<=520;x+=2){const t=x/520*.1;d+=(x?'L':'M')+x+' '+(110-e0/full*100*Math.sin(2*Math.PI*f*t)).toFixed(1)}
+  s+=`<path d="M0 110H520" stroke="#47698c"/><path d="${d}" fill="none" stroke="#5cff9d" stroke-width="2.5"/><text x="6" y="16" fill="#9fc3e8" font-size="12">+${full} V</text><text x="6" y="208" fill="#9fc3e8" font-size="12">−${full} V</text>`;
+  $('#scope').innerHTML=s;
+  const mags=[...Array(gen.p)].map((_,i)=>`<g transform="rotate(${i*90})"><rect x="-58" y="-17" width="58" height="34" fill="#d6453c"/><rect x="0" y="-17" width="58" height="34" fill="#2b6fd6"/><text x="-40" y="6" fill="#fff" font-weight="700" font-size="18">N</text><text x="28" y="6" fill="#fff" font-weight="700" font-size="18">S</text></g>`).join('');
+  const turns=Math.max(2,Math.round(gen.N/30));
+  let coils='';for(let i=0;i<turns;i++){const o=i*3;coils+=`<path d="M${88+o} 55h24v150h-24M${252-o} 55h-24v150h24" fill="none" stroke="#c9772e" stroke-width="2.2"/>`}
+  $('#genSvg').innerHTML=`<circle cx="170" cy="130" r="108" fill="#e3e8ef" stroke="#667" stroke-width="3"/><circle cx="170" cy="130" r="74" fill="#fff" stroke="#99a"/>
+   ${coils}<g transform="translate(170,130)"><g id="rotor">${mags}</g><circle r="9" fill="#444"/></g>
+   <path d="M270 70H380V105M270 190H380V155" fill="none" stroke="#c9772e" stroke-width="4"/>
+   <circle id="glow" cx="380" cy="130" r="55" fill="#ffd23f" opacity="0"/><circle id="bulb" cx="380" cy="130" r="26" fill="#eee" stroke="#555" stroke-width="2"/>
+   <path d="M368 140l6-20 6 14 6-14 6 20" fill="none" stroke="#555" stroke-width="2"/>
+   <text x="170" y="255" text-anchor="middle" font-size="13">Estator (bobina) y rotor (imán)</text><text x="380" y="210" text-anchor="middle" font-size="13">Lámpara</text>`;
+  gen.bright=Math.min(vef/400,1)*(f?1:0); gen.f=f;
+  if(user)checkGen({f,vef,rpm:gen.rpm});
+}
+function animGen(t){
+  const dt=Math.min((t-genLast)/1000,.05); genLast=t;
+  if($('#s-generador').classList.contains('on')){
+    genAngle=(genAngle+dt*gen.rpm/3600*540)%360; // giro a cámara lenta
+    const r=$('#rotor'); if(r)r.setAttribute('transform',`rotate(${genAngle})`);
+    const k=gen.bright*Math.abs(Math.sin(genAngle*gen.p*Math.PI/180));
+    const g=$('#glow'); if(g){g.setAttribute('opacity',(k*.7).toFixed(2));$('#bulb').setAttribute('fill',gen.bright>.02?'#fff2a8':'#eee')}
+  }
+  requestAnimationFrame(animGen);
+}
+
+/* ================= TRANSFORMADOR ================= */
+let checkTr;
+function initTr(){
+  $('#trCtl').innerHTML=`<label class="ctl">Tipo de corriente de entrada<br><select id="tt"><option value="ca">Alterna (CA, 50 Hz)</option><option value="cc">Continua (CC)</option></select></label>`+
+    slider('tv','Tensión del primario V₁',10,400,230,5,'V')+slider('t1','Espiras del primario N₁',50,2000,1000,50,'')+
+    slider('t2','Espiras del secundario N₂',50,2000,200,50,'')+slider('tr','Resistencia de la carga',5,500,50,5,'Ω')+
+    slider('te','Rendimiento',90,100,100,1,'%');
+  checkTr=challenges($('#trChal'),[
+    {id:'r1',t:'Cargador: obtén entre 11 y 13 V partiendo de 230 V.',f:s=>s.ca&&s.v1===230&&s.v2>=11&&s.v2<=13},
+    {id:'r2',t:'Diseña un elevador que multiplique la tensión por 10.',f:s=>s.ca&&s.n2/s.n1===10},
+    {id:'r3',t:'Comprueba qué ocurre al conectar corriente continua.',f:s=>!s.ca}]);
+  bindSliders($('#trCtl'),()=>updTr(true));
+  updTr(false);
+}
+function updTr(user){
+  const ca=$('#tt').value==='ca', v1=+$('#tv').value, n1=+$('#t1').value, n2=+$('#t2').value, Rl=+$('#tr').value, eta=+$('#te').value/100;
+  const v2=ca?v1*n2/n1:0, i2=v2/Rl, p2=v2*i2, p1=p2/eta, i1=p1/v1;
+  const turns=n=>Math.max(3,Math.min(22,Math.round(n/90)));
+  const winding=(x,n,col)=>{const k=turns(n),step=170/k;let s='';for(let i=0;i<k;i++){const y=75+i*step+step/2;s+=`<path d="M${x} ${y}q35 ${step*.9} 70 0" fill="none" stroke="${col}" stroke-width="${Math.min(6,step*.55)}" stroke-linecap="round"/>`}return s};
+  const flux=ca?`<path class="dash" style="stroke:#8e44ad;stroke-width:5;--dur:.6s" d="M225 60H415V260H225Z"/>`:'';
+  $('#trSvg').innerHTML=`<path fill="#8b96a5" stroke="#4d5866" stroke-width="2" fill-rule="evenodd" d="M190 30H450V290H190ZM255 90V230H385V90Z"/>${flux}
+   ${winding(188,n1,'#c9772e')}${winding(383,n2,'#b4531f')}
+   <path d="M188 78H60M188 242H60" stroke="#e59b00" stroke-width="4"/><path d="M453 78H560V135M453 242H560V185" fill="none" stroke="#2e8b57" stroke-width="4"/>
+   <circle cx="60" cy="160" r="30" fill="#fff" stroke="#333" stroke-width="2"/><path d="M60 78V130M60 190V242" stroke="#e59b00" stroke-width="4"/>
+   <text x="60" y="${ca?168:167}" text-anchor="middle" font-size="26" font-weight="700">${ca?'∼':'⎓'}</text>
+   <rect x="540" y="135" width="40" height="50" fill="#fff" stroke="#333" stroke-width="2"/><text x="560" y="165" text-anchor="middle" font-size="16">R</text>
+   <text x="70" y="290" text-anchor="middle" font-weight="700">V₁ = ${fmt(v1)} V</text><text x="560" y="290" text-anchor="middle" font-weight="700">V₂ = ${fmt(v2,1)} V</text>
+   <text x="225" y="312" text-anchor="middle" font-size="13">Primario: ${n1} espiras</text><text x="420" y="312" text-anchor="middle" font-size="13">Secundario: ${n2} espiras</text>
+   <text x="320" y="20" text-anchor="middle" font-size="13">Núcleo magnético</text>`;
+  const tipo=n2>n1?'ELEVADOR (V₂ > V₁, I₂ < I₁)':n2<n1?'REDUCTOR (V₂ < V₁, I₂ > I₁)':'de AISLAMIENTO (V₂ = V₁)';
+  $('#trMsg').className='msg'+(ca?'':' ko');
+  $('#trMsg').innerHTML=ca?`Transformador <b>${tipo}</b>. Relación de transformación m = N₁/N₂ = ${fmt(n1/n2,2)}.`:'Con corriente continua el flujo magnético no varía: <b>no se induce tensión en el secundario</b>. Además, el primario podría sobrecalentarse.';
+  meters($('#trMeters'),[['Intensidad I₁',ca?fmt(i1,2)+' A':'—'],['Intensidad I₂',fmt(i2,2)+' A'],['Potencia de entrada P₁',ca?fmt(p1,1)+' W':'—'],['Potencia de salida P₂',fmt(p2,1)+' W'],['Pérdidas',ca?fmt(p1-p2,1)+' W':'—']]);
+  if(user)checkTr({ca,v1,v2,n1,n2});
+}
+
+/* ================= TRANSPORTE ================= */
+const KV=[20,66,132,220,400]; let checkNet;
+const losses=(P,kv,km)=>P*P*(0.05*km)/(kv*kv); // MW
+function initNet(){
+  $('#netCtl').innerHTML=slider('lp','Potencia que sale de la central',10,500,100,10,'MW')+slider('lk','Longitud de la línea',10,600,100,10,'km')+
+    `<label class="ctl">Tensión de transporte<br><select id="lv">${KV.map(k=>`<option value="${k}"${k===132?' selected':''}>${k} kV</option>`).join('')}</select></label>`;
+  checkNet=challenges($('#netChal'),[
+    {id:'l1',t:'Transporta 300 MW a 400 km perdiendo menos del 5 %.',f:s=>s.P>=300&&s.km>=400&&s.pct<5},
+    {id:'l2',t:'Encuentra un caso en el que sea imposible transportar la energía.',f:s=>s.pct>=100}]);
+  bindSliders($('#netCtl'),()=>updNet(true));
+  updNet(false);
+}
+function updNet(user){
+  const P=+$('#lp').value, km=+$('#lk').value, kv=+$('#lv').value, L=losses(P,kv,km), pct=L/P*100, arr=Math.max(P-L,0);
+  const node=(ic,x,y,a,b)=>`<g transform="translate(${x},${y})">${ICON[ic]()}<text class="nl" y="58">${a}</text><text class="nl" y="74">${b}</text></g>`;
+  const col=pct<5?'#e59b00':pct<20?'#e0661a':'#c0342b';
+  const line=d=>`<path class="flow" d="${d}" stroke="${col}"/>${pct<100?`<path class="dash" d="${d}"/>`:''}`;
+  $('#gridStage').innerHTML=`<svg viewBox="0 0 800 230">${line('M90 100H190')}${line('M230 75Q300 110 360 75Q430 110 500 75')}${line('M530 100H620L720 110')}
+   ${node('alternador',60,110,'Central','20 kV')}${node('transformador',190,120,'Elevadora',`→ ${kv} kV`)}${node('red',310,100,'Red de transporte',`${kv} kV`)}${node('red',440,100,`${km} km`,pct<100?`se pierde ${fmt(pct,1)} %`:'línea inviable')}${node('transformador',570,120,'Subestación y CT','→ 230 V')}${node('casa',730,110,'Consumo',`${fmt(arr,1)} MW`)}</svg>`;
+  meters($('#netMeters'),[['Intensidad en la línea',fmt(P*1000/(Math.sqrt(3)*kv))+' A'],['Pérdidas por efecto Joule',pct<100?fmt(L,2)+' MW':'> 100 %'],['Porcentaje perdido',pct<100?fmt(pct,2)+' %':'inviable'],['Potencia que llega',fmt(arr,1)+' MW']]);
+  $('#netMsg').className='msg '+(pct<5?'ok':pct<20?'':'ko');
+  $('#netMsg').textContent=pct<5?'Buen transporte: casi toda la energía llega a destino.':pct<20?'Pérdidas elevadas. Prueba a subir la tensión.':pct<100?'¡Los cables se calientan muchísimo! Hace falta más tensión.':'Los cables disiparían más potencia de la que produce la central: así no se puede.';
+  $('#netBars').innerHTML=KV.map(k=>{const q=losses(P,k,km)/P*100;return `<div style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:.88rem"><span style="width:58px">${k} kV</span><div style="flex:1;background:#eef2f7;border-radius:5px"><div style="width:${Math.min(q,100)}%;min-width:2px;height:14px;border-radius:5px;background:${k===kv?'#f2a300':'#7ea6d6'}"></div></div><span style="width:66px;text-align:right">${q>=100?'≥100':fmt(q,q<1?2:1)} %</span></div>`}).join('');
+  if(user)checkNet({P,km,pct});
+}
+</script>
+<script>
+"use strict";
+/* ================= MOTOR DE ARRASTRAR / PULSAR ================= */
+// root: contenedor; los huecos son [data-slot][data-ans]; las etiquetas .chip en .bank
+let picked=null;
+function pick(chip){ $$('.chip.sel').forEach(c=>c.classList.remove('sel')); picked=chip===picked?null:chip; if(picked)picked.classList.add('sel'); }
+function makeChip(text){
+  const c=el('button','chip',text); c.type='button'; c.draggable=true; c.dataset.v=text;
+  c.addEventListener('click',e=>{ e.stopPropagation(); const box=c.closest('[data-slot]'); if(box){emptySlot(box);return} const bin=c.closest('.bin'); if(bin&&picked&&picked!==c){drop(bin);return} pick(c) });
+  c.addEventListener('dragstart',e=>{picked=null;pick(c);e.dataTransfer.setData('text/plain',text)});
+  return c;
+}
+function emptySlot(slot){
+  const chip=$('.chip',slot); if(!chip)return;
+  slot.classList.remove('ok','ko'); chip.classList.remove('ok','ko');
+  chip.closest('.act').querySelector('.bank').append(chip); if(picked)pick(picked);
+}
+function drop(target){
+  if(!picked)return;
+  if(picked.closest('.act')!==target.closest('.act'))return;
+  const from=picked.closest('[data-slot]'); if(from)from.classList.remove('ok','ko');
+  if(target.matches('[data-slot]')){const old=$('.chip',target); if(old&&old!==picked)emptySlot(target)}
+  picked.classList.remove('ok','ko','sel'); ($('.drophere',target)||target).append(picked); target.classList.remove('ok','ko'); picked=null;
+}
+function wireTargets(root){
+  $$('[data-slot],.bin',root).forEach(t=>{
+    t.tabIndex=0;
+    t.addEventListener('click',()=>drop(t));
+    t.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===t){picked?drop(t):emptySlot(t)}});
+    t.addEventListener('dragover',e=>e.preventDefault());
+    t.addEventListener('drop',e=>{e.preventDefault();drop(t)});
+  });
+}
+function record(id,title,ok,total){
+  const score=Math.round(ok/total*10), prev=prog.acts[id];
+  prog.acts[id]={title,last:`${ok}/${total}`,best:Math.max(score,prev?prev.best:0),tries:(prev?prev.tries:0)+1}; save();
+}
+function actionBar(card,id,title,check,reset){
+  const bar=el('div','actions noprint'), res=el('span','res'), a=el('button','btn pri','Comprobar'), b=el('button','btn','Reiniciar');
+  a.onclick=()=>{const [ok,total,extra]=check(); res.textContent=`${ok===total?'🎉 ':''}${ok} de ${total} correctas${ok<total?'. Corrige las rojas.':'.'}`; record(id,title,ok,total); if(extra)extra()};
+  b.onclick=reset; bar.append(a,b,res); card.append(bar);
+}
+const checkSlots=card=>()=>{
+  const slots=$$('[data-slot]',card); let ok=0;
+  slots.forEach(s=>{const c=$('.chip',s); const good=c&&s.dataset.ans.split('|').includes(c.dataset.v); s.classList.remove('ok','ko'); s.classList.add(good?'ok':'ko'); if(good)ok++});
+  return [ok,slots.length];
+};
+function newCard(area,title,intro){ const c=el('div','card act',`<h3>${title}</h3><p class="lead">${intro}</p>`); area.append(c); return c; }
+
+/* ---------- 1. Rellenar huecos: texto ---------- */
+const CLOZE=[
+ ['nuc','Central nuclear','En el [reactor] se produce la fisión del [uranio]. La reacción se regula con las [barras de control]. El calor llega al [generador de vapor], y el vapor hace girar la [turbina], unida al [alternador]. Después, el vapor vuelve a ser agua en el [condensador].',['chimenea','inversor']],
+ ['cog','Cogeneración','Una planta de cogeneración produce a la vez [electricidad] y [calor] útil. Se alimenta normalmente con [gas natural] o [biomasa]. El motor mueve un [generador] y el calor [residual] se recupera para calefacción, procesos industriales o refrigeración por [absorción].',['uranio','viento']],
+ ['fv','Planta fotovoltaica','Los paneles están formados por [celdas] que absorben [fotones] y producen corriente [continua]. Los [inversores] la convierten en corriente [alterna]. Después, los [transformadores] elevan la tensión y las [líneas de transmisión] distribuyen la energía.',['turbinas','calderas']],
+ ['st','Solar termoeléctrica','Los [helióstatos] reflejan la luz del Sol hacia el [horno solar]. Allí se calienta un [fluido] que, en el [generador de vapor], produce vapor a presión. El vapor mueve una [turbina] acoplada al [generador].',['paneles','reactor']],
+ ['eol','Aerogenerador','El viento mueve las [aspas]. La [multiplicadora] aumenta la velocidad de giro antes de llegar al [generador]. Todo ello está dentro de la [góndola]. La [veleta] indica la dirección del viento y el [anemómetro] mide su velocidad.',['presa','caldera']],
+ ['tra','Transporte y transformador','Para reducir las pérdidas por efecto [Joule], la electricidad se transporta en [alta] tensión, con lo que disminuye la [intensidad]. Esto se consigue con un [transformador], formado por un [núcleo] magnético y dos bobinas: el [primario] y el [secundario]. Solo funciona con corriente [alterna].',['continua','baja','batería']]
+];
+function actCloze(area){
+  CLOZE.forEach(([id,title,text,extra])=>{
+    const card=newCard(area,title,'Completa el texto.'), words=[];
+    const bank=el('div','bank'), p=el('p','cloze');
+    p.innerHTML=text.replace(/\[([^\]]+)\]/g,(_,w)=>{words.push(w);return `<span class="gap" data-slot data-ans="${w}"></span>`});
+    card.append(bank,p);
+    shuffle([...words,...extra]).forEach(w=>bank.append(makeChip(w)));
+    wireTargets(card);
+    actionBar(card,'cloze-'+id,'Huecos: '+title,checkSlots(card),()=>$$('[data-slot]',card).forEach(emptySlot));
+  });
+}
+
+/* ---------- 2. Montar centrales (incorporar elementos) ---------- */
+function actBuild(area){
+  const card=newCard(area,'Monta la central','Faltan piezas en el esquema. Fíjate en los flujos y coloca cada elemento en su número.');
+  const sel=el('select'); sel.id='buildSel'; sel.setAttribute('aria-label','Central');
+  sel.innerHTML=Object.entries(PLANTS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');
+  const body=el('div'); card.append(sel,body);
+  const build=k=>{
+    body.innerHTML='';
+    const p=PLANTS[k], hidden=shuffle(p.nodes.filter(n=>n[0]!=='sol')).slice(0,Math.min(6,p.nodes.length-1));
+    const stage=el('div','stage',drawPlant(k,{hidden:hidden.map(n=>n[0])})); stage.style.marginTop='10px';
+    const bank=el('div','bank'), slots=el('div','slots');
+    hidden.forEach((n,i)=>{const r=el('div','slotrow',`<b>${i+1}</b>`);const s=el('div','slotbox');s.dataset.slot='';s.dataset.ans=n[2];r.append(s);slots.append(r)});
+    shuffle(hidden).forEach(n=>bank.append(makeChip(n[2])));
+    body.append(stage,bank,slots); wireTargets(body);
+    actionBar(body,'build-'+k,'Montar: '+p.n,checkSlots(body),()=>build(k));
+  };
+  sel.onchange=()=>build(sel.value); build('nuclear');
+}
+
+/* ---------- 3. Identificar elementos ---------- */
+const marker=(n,x,y,tx,ty)=>`<path d="M${x} ${y}L${tx} ${ty}" stroke="#16263a" stroke-width="1.8"/><circle cx="${tx}" cy="${ty}" r="3.5" fill="#16263a"/><g class="num" transform="translate(${x},${y})"><circle r="13"/><text y="4.5">${n}</text></g>`;
+const aeroSvg=()=>`<svg viewBox="0 0 800 420">
+ ${P('M175 195 40 250q-12 18 6 22l140-35z','#fff')}${P('M185 180 225 12q22-10 24 8l-20 168z','#fff')}${P('M200 235 320 405q24 4 18-16L235 215z','#fff')}
+ ${P('M225 150H690q48 8 48 60t-48 62H225z','#f3f6fa','#33475f',2)}${P('M430 272h100l12 145H418z','#e6ebf2','#33475f',2)}
+ ${P('M455 290v120M480 290v120M505 290v120','none','#222',4)}
+ ${C(200,210,55,'#fff')}${R(250,235,290,14,'#aab6c6')}${R(255,192,130,32,'#c5ccd8')}${P('M265 200h110','none','#fff',4)}
+ ${R(385,170,80,68,'#8fa6d6')}${C(425,204,20,'#eef2f8')}${R(465,197,60,14,'#c5ccd8')}
+ ${R(525,178,110,56,'#d7dde7')}${[545,560,575,590,605].map(x=>P(`M${x} 180v52`)).join('')}${R(620,170,30,44,'#8fa6d6')}
+ ${P('M668 150 705 62','none','#33475f',5)}${P('M690 62h30M690 62v-14M720 62v-14','none','#33475f',4)}${C(690,46,6,'#8fa6d6')}${C(720,46,6,'#8fa6d6')}
+ ${marker(1,60,150,90,252)}${marker(2,130,80,190,180)}${marker(3,310,100,310,205)}${marker(4,440,95,430,180)}${marker(5,570,90,575,190)}${marker(6,620,40,688,47)}${marker(7,750,330,722,250)}${marker(8,620,370,530,370)}${marker(9,340,330,455,330)}</svg>`;
+const trafoSvg=()=>`<svg viewBox="0 0 800 420">
+ ${R(215,335,370,26,'#4a5f8a')}${P('M235 75H565V335H235Z','#dce8f5','#4a5f8a',3)}
+ <path fill="#8b96a5" stroke="#4d5866" stroke-width="2" fill-rule="evenodd" d="M260 95H540V320H260ZM325 150V265H475V150Z"/>
+ ${R(312,150,26,115,'#f0d79a')}${R(462,150,26,115,'#f0d79a')}
+ ${[0,1,2,3,4,5,6,7,8].map(i=>R(255,155+i*12,63,9,'#c9772e','#8a4b10',4)).join('')}
+ ${[0,1,2,3,4].map(i=>R(467,160+i*22,78,13,'#b4531f','#6f300c',6)).join('')}
+ ${P('M255 170H160M255 250H160','none','#e59b00',5)}${P('M545 175H640M545 250H640','none','#2e8b57',5)}${[170,250].map(y=>C(155,y,9,'#f2c200')).join('')}${[175,250].map(y=>C(645,y,9,'#2e8b57')).join('')}
+ ${marker(1,400,35,400,115)}${marker(2,150,90,285,180)}${marker(3,660,90,515,183)}${marker(4,70,300,152,255)}${marker(5,740,300,648,255)}${marker(6,400,395,328,250)}${marker(7,700,385,565,320)}</svg>`;
+const thermoSvg=()=>drawPlant('solar',{labels:false,numbers:true});
+const IDENT=[
+ ['aero','Partes de un aerogenerador',aeroSvg,['Aspas','Buje','Eje del rotor (lento)','Multiplicadora','Generador','Veleta y anemómetro','Góndola','Cables','Torre']],
+ ['trafo','Partes de un transformador',trafoSvg,['Núcleo magnético','Bobina primaria','Bobina secundaria','Terminales de entrada','Terminales de salida','Aislamiento eléctrico','Carcasa']],
+ ['solar','Central solar termoeléctrica',thermoSvg,PLANTS.solar.nodes.map(n=>n[2])],
+ ['term','Central térmica',()=>drawPlant('termica',{labels:false,numbers:true}),PLANTS.termica.nodes.map(n=>n[2])]
+];
+function actIdent(area){
+  IDENT.forEach(([id,title,svg,names])=>{
+    const card=newCard(area,title,'Identifica cada elemento numerado.');
+    const stage=el('div','stage',svg()), bank=el('div','bank'), slots=el('div','slots');
+    $$('.node',stage).forEach(n=>{n.classList.remove('node');n.removeAttribute('tabindex')});
+    names.forEach((n,i)=>{const r=el('div','slotrow',`<b>${i+1}</b>`);const s=el('div','slotbox');s.dataset.slot='';s.dataset.ans=n;r.append(s);slots.append(r)});
+    shuffle(names).forEach(n=>bank.append(makeChip(n)));
+    card.append(stage,bank,slots); wireTargets(card);
+    actionBar(card,'id-'+id,'Identificar: '+title,checkSlots(card),()=>$$('[data-slot]',card).forEach(emptySlot));
+  });
+}
+
+/* ---------- 4. La red: elementos y tensiones ---------- */
+function actRed(area){
+  const card=newCard(area,'De la central a tu casa','Completa el nombre de cada instalación y su tensión de salida o de funcionamiento.');
+  const items=[['alternador','Central generadora','3–36 kV'],['transformador','Estación elevadora',null],['red','Red de transporte','110–400 kV'],['transformador','Subestación de transformación',null],['red','Red de reparto','25–132 kV'],['transformador','Estación transformadora de distribución',null],['red','Red de media tensión','3–30 kV'],['ct','Centro de transformación',null],['casa','Cliente residencial','230 V']];
+  const bank=el('div','bank'), list=el('div'); const chips=[];
+  items.forEach(([ic,name,volt],i)=>{
+    const row=el('div','slotrow',`<b>${i+1}</b><svg viewBox="-46 -46 92 92" width="52" height="52" style="flex:none">${ICON[ic]()}</svg>`); row.style.marginBottom='8px';
+    const wrap=el('div','cloze'); wrap.style.flex='1';
+    wrap.innerHTML=`<span class="gap" data-slot data-ans="${name}" style="min-width:230px"></span>`+(volt?` a <span class="gap" data-slot data-ans="${volt}"></span>`:'');
+    chips.push(name); if(volt)chips.push(volt); row.append(wrap); list.append(row);
+  });
+  card.append(bank,list); shuffle(chips).forEach(c=>bank.append(makeChip(c))); wireTargets(card);
+  actionBar(card,'red','La red eléctrica',checkSlots(card),()=>$$('[data-slot]',card).forEach(emptySlot));
+}
+
+/* ---------- 5. Ordenar ---------- */
+const ORDER=[
+ ['o-term','Central térmica',['Se quema el combustible en la caldera','El agua se convierte en vapor a presión','El vapor hace girar la turbina','El generador produce electricidad','El transformador eleva la tensión','La red transporta la energía']],
+ ['o-fv','Planta fotovoltaica',['La radiación solar llega a los paneles','Los paneles producen corriente continua','El inversor la convierte en corriente alterna','El transformador eleva a media tensión','Las líneas distribuyen la energía']],
+ ['o-hid','Central hidroeléctrica',['El agua se acumula en el embalse','El agua baja por la tubería forzada','El agua mueve la turbina','El eje hace girar el generador','El transformador eleva la tensión']]
+];
+function actOrder(area){
+  ORDER.forEach(([id,title,steps])=>{
+    const card=newCard(area,title,'Ordena las etapas con las flechas.'), ul=el('ol','order');
+    const fill=()=>{let a;do a=shuffle(steps);while(a.join()===steps.join());ul.innerHTML='';
+      a.forEach(t=>{const li=el('li','',`<span>${t}</span>`);
+        [['▲',-1,'Subir'],['▼',1,'Bajar']].forEach(([s,d,l])=>{const b=el('button','btn',s);b.setAttribute('aria-label',l);b.onclick=()=>{const o=d<0?li.previousElementSibling:li.nextElementSibling;if(o){d<0?ul.insertBefore(li,o):ul.insertBefore(o,li);$$('li',ul).forEach(x=>x.className='')}};li.append(b)});
+        ul.append(li)})};
+    fill(); card.append(ul);
+    actionBar(card,id,'Ordenar: '+title,()=>{let ok=0;$$('li',ul).forEach((li,i)=>{const g=$('span',li).textContent===steps[i];li.className=g?'ok':'ko';if(g)ok++});return[ok,steps.length]},fill);
+  });
+}
+
+/* ---------- 6. Clasificar ---------- */
+function actClass(area){
+  const sets=[
+   ['cl-ren','¿Renovable o no renovable?',{'Renovables':['Hidroeléctrica','Eólica','Fotovoltaica','Solar termoeléctrica','Biomasa'],'No renovables':['Nuclear (uranio)','Carbón','Gas natural','Fuelóleo']}],
+   ['cl-giro','¿Usa turbina o rotor que gira?',{'Sí: algo gira para mover un generador':['Central térmica','Central nuclear','Parque eólico','Central hidroeléctrica','Central termosolar'],'No: electricidad directa':['Planta fotovoltaica']}],
+   ['cl-trafo','¿Elevador o reductor de tensión?',{'Elevador':['Salida de la central hacia la red','N₁ = 100, N₂ = 1000','Planta fotovoltaica hacia media tensión'],'Reductor':['Centro de transformación de un barrio','Cargador de móvil','N₁ = 2000, N₂ = 100','Subestación al final de la red de transporte']}]
+  ];
+  sets.forEach(([id,title,groups])=>{
+    const card=newCard(area,title,'Pulsa una etiqueta y luego la caja que le corresponde.'), bank=el('div','bank'), bins=el('div','bins');
+    const ans={}; Object.entries(groups).forEach(([g,items])=>{items.forEach(i=>ans[i]=g);const b=el('div','bin',`<h4>${g}</h4><div class="drophere"></div>`);b.dataset.g=g;bins.append(b)});
+    card.append(bank,bins); shuffle(Object.keys(ans)).forEach(i=>bank.append(makeChip(i))); wireTargets(card);
+    actionBar(card,id,'Clasificar: '+title,()=>{let ok=0;$$('.chip',card).forEach(c=>{const b=c.closest('.bin'),g=b&&ans[c.dataset.v]===b.dataset.g;c.classList.remove('ok','ko');c.classList.add(g?'ok':'ko');if(g)ok++});return[ok,Object.keys(ans).length]},
+      ()=>$$('.chip',card).forEach(c=>{c.classList.remove('ok','ko','sel');bank.append(c)}));
+  });
+}
+
+/* ---------- 7. Problemas numéricos ---------- */
+function actCalc(area){
+  const rnd=(a,b)=>a+(Math.random()*(b-a+1)|0);
+  const card=newCard(area,'Problemas de cálculo','Escribe solo el número (puedes usar coma decimal). Se admite un error del 2 %.');
+  const body=el('div'); card.append(body);
+  const gen_=()=>{
+    const n1=rnd(4,20)*100, k=[2,4,5,10][rnd(0,3)], f=rnd(2,6)*10, kv=[20,50,100,200][rnd(0,3)], P=rnd(1,8)*10, rpm=[750,1000,1500,3000][rnd(0,3)];
+    const q=[
+      [`Un transformador tiene N₁ = ${n1} espiras y N₂ = ${n1/k}. Si V₁ = 230 V, ¿cuánto vale V₂ (en V)?`,230/k],
+      [`En un transformador ideal, V₁ = 230 V, V₂ = 23 V e I₂ = ${f/10} A. ¿Cuánto vale I₁ (en A)?`,f/100],
+      [`Una línea transporta ${P} MW a ${kv} kV. Con P = V·I, ¿qué intensidad circula (en A)?`,P*1000/kv],
+      [`Por una línea de ${f/10} Ω circulan 200 A. ¿Cuánta potencia se pierde (en kW)?`,200*200*f/10/1000],
+      [`Un alternador con 2 pares de polos gira a ${rpm} rpm. ¿Qué frecuencia produce (en Hz)?`,rpm*2/60],
+      [`Una central consume ${P*10} MW de energía térmica y produce ${P*4} MW eléctricos. ¿Cuál es su rendimiento (en %)?`,40]];
+    body.innerHTML=q.map(([t,a],i)=>`<p>${i+1}. ${t}<br><input type="text" inputmode="decimal" data-n="${a}" aria-label="Respuesta ${i+1}"> <span></span></p>`).join('');
+  };
+  gen_();
+  actionBar(card,'calc','Problemas de cálculo',()=>{let ok=0;const L=$$('input',body);L.forEach(i=>{const a=+i.dataset.n,v=parseFloat(i.value.replace(',','.')),g=Math.abs(v-a)<=Math.abs(a)*.02;i.nextElementSibling.textContent=g?'✅':'❌';if(g)ok++});return[ok,L.length]},gen_);
+}
+
+const ACTS=[['✍️ Rellenar huecos',actCloze],['🧩 Montar centrales',actBuild],['🔎 Identificar',actIdent],['🏠 La red',actRed],['🔢 Ordenar',actOrder],['🗂️ Clasificar',actClass],['🧮 Cálculos',actCalc]];
+const actPanes=[];
+function setAct(i){
+  if(!actPanes[i]){actPanes[i]=el('div');$('#actArea').append(actPanes[i]);ACTS[i][1](actPanes[i])}
+  actPanes.forEach((p,j)=>p&&(p.style.display=i===j?'':'none'));
+  $$('#actTabs button').forEach((b,j)=>b.classList.toggle('on',i===j));
+}
+
+/* ================= RESULTADOS, NAVEGACIÓN, INICIO ================= */
+function renderResults(){
+  const rows=Object.values(prog.acts).map(a=>`<tr><td>${a.title}</td><td>${a.last}</td><td>${a.best}/10</td><td>${a.tries}</td></tr>`).join('');
+  const ch=Object.values(prog.chal);
+  $('#resTable').innerHTML=`<table><tr><th>Actividad</th><th>Último intento</th><th>Mejor nota</th><th>Intentos</th></tr>${rows||'<tr><td colspan="4">Todavía no has comprobado ninguna actividad.</td></tr>'}</table><h3 style="margin-top:14px">Retos de simulador superados: ${ch.length}</h3><ul>${ch.map(c=>`<li>${c}</li>`).join('')}</ul>`;
+}
+const PAGES=[['inicio','🏠 Inicio','El recorrido completo de la energía.'],['teoria','📘 Teoría','Centrales, transformador y red eléctrica.'],['centrales','🏭 Centrales','Simula siete tipos de central.'],['generador','🧲 Generador','Imán, bobina y corriente alterna.'],['transformador','🔁 Transformador','Eleva y reduce tensiones.'],['transporte','🗼 Transporte','Descubre por qué se usa alta tensión.'],['actividades','🎮 Actividades','Huecos, montaje, identificación y más.'],['resultados','🏆 Resultados','Tu progreso para entregar.']];
+function go(id){
+  if(!PAGES.some(p=>p[0]===id))id='inicio';
+  $$('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
+  if(id==='resultados')renderResults();
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  window.scrollTo(0,0);
+}
+function initHome(){
+  const H=[['alternador',60,'Central generadora','Produce la electricidad (3–36 kV).'],['transformador',180,'Elevadora','Sube la tensión a 110–400 kV para perder menos energía.'],['red',320,'Transporte','Líneas de muy alta tensión que recorren largas distancias.'],['transformador',460,'Subestación','Baja la tensión para repartirla.'],['ct',600,'Centro de transformación','Deja la tensión en 230/400 V cerca de los usuarios.'],['casa',730,'Consumo','Viviendas, comercios e industrias.']];
+  $('#heroStage').innerHTML=`<svg viewBox="0 0 800 190">${['M80 90H170','M200 60Q260 95 320 66Q390 95 450 80','M480 95H590','M620 95H720'].map(d=>`<path class="flow" d="${d}" stroke="#e59b00"/><path class="dash" d="${d}"/>`).join('')}${H.map((h,i)=>`<g class="node" data-i="${i}" tabindex="0" transform="translate(${h[1]},95)"><rect class="hit" x="-44" y="-46" width="88" height="94"/>${ICON[h[0]]()}<text class="nl" y="66">${h[2]}</text></g>`).join('')}</svg>`;
+  $$('#heroStage .node').forEach(n=>{const f=()=>{const h=H[n.dataset.i];$('#heroInfo').innerHTML=`<b>${h[2]}.</b> ${h[3]}`};n.onclick=f;n.onkeydown=e=>{if(e.key==='Enter')f()}});
+  PAGES.slice(1).forEach(([id,name,desc])=>{const c=el('div','card',`<h3>${name}</h3><p class="lead">${desc}</p><button class="btn pri">Entrar</button>`);$('button',c).onclick=()=>go(id);$('#homeCards').append(c)});
+}
+PAGES.forEach(([id,name])=>{const b=el('button','',name);b.dataset.p=id;b.onclick=()=>go(id);$('#nav').append(b)});
+ACTS.forEach(([n],i)=>{const b=el('button','',n);b.onclick=()=>setAct(i);$('#actTabs').append(b)});
+$('#studentName').value=prog.name;
+$('#studentName').oninput=e=>{prog.name=e.target.value;save()};
+$('#resetAll').onclick=()=>{if(confirm('¿Borrar todos tus resultados?')){prog={acts:{},chal:{},name:''};save();location.reload()}};
+initHome();initPlants();initGen();initTr();initNet();setAct(0);updateScore();
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));
+</script>
+</body>
+</html>
